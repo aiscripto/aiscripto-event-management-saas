@@ -1,0 +1,6 @@
+{
+  "name": "Enterprise AI Event & Workflow SaaS",
+  "description": "Enterprise AI-powered Event Management, Advanced Form Builder, Workflow Automation, Payments, CRM, and Business Process SaaS platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
