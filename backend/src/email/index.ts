@@ -13,10 +13,12 @@ export {
 } from './providers.ts';
 export { createEmailService, type EmailService, type EmailServiceOptions } from './service.ts';
 export {
+  renderOrganizationInvitationEmail,
   renderPasswordChangedEmail,
   renderPasswordResetEmail,
   renderSecurityAlertEmail,
   renderVerificationEmail,
+  type OrganizationInvitationEmailTemplateParams,
   type PasswordChangedEmailTemplateParams,
   type PasswordResetEmailTemplateParams,
   type RenderedEmailTemplate,

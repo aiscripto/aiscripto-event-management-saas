@@ -361,3 +361,66 @@ export function renderSecurityAlertEmail(
     text,
   };
 }
+
+export interface OrganizationInvitationEmailTemplateParams {
+  readonly organizationName: string;
+  readonly roleName: string;
+  readonly inviteUrl: string;
+  readonly expiresInDays: number;
+  readonly appName?: string;
+}
+
+export function renderOrganizationInvitationEmail(
+  params: OrganizationInvitationEmailTemplateParams
+): RenderedEmailTemplate {
+  const appName = sanitizeHeaderValue(params.appName ?? 'EventFlow OS');
+  const safeOrg = escapeHtml(params.organizationName.trim());
+  const safeRole = escapeHtml(params.roleName.trim());
+  const safeUrl = escapeHtml(params.inviteUrl);
+  const daysLabel = params.expiresInDays === 1 ? '1 day' : `${params.expiresInDays} days`;
+
+  const subject = `You're invited to join ${sanitizeHeaderValue(params.organizationName)} on ${appName}`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+        <tr><td style="padding:24px 32px;border-bottom:1px solid #e2e8f0;"><strong style="font-size:18px;">${escapeHtml(appName)}</strong></td></tr>
+        <tr><td style="padding:32px;">
+          <h1 style="margin:0 0 16px 0;font-size:20px;">Organization Invitation</h1>
+          <p style="margin:0 0 16px 0;font-size:15px;color:#334155;">
+            You have been invited to join <strong>${safeOrg}</strong> with the role <strong>${safeRole}</strong>.
+          </p>
+          <p style="margin:0 0 24px 0;">
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;background:#2563eb;color:#ffffff;font-weight:600;text-decoration:none;border-radius:8px;">
+              Accept Invitation
+            </a>
+          </p>
+          <p style="margin:0 0 8px 0;font-size:13px;color:#64748b;">This invitation expires in ${escapeHtml(daysLabel)} and can only be accepted once.</p>
+          <p style="margin:0;font-size:12px;word-break:break-all;color:#2563eb;">${safeUrl}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    `You have been invited to join ${params.organizationName.trim()} on ${appName} as ${params.roleName.trim()}.`,
+    '',
+    'Open the link below to accept or decline your invitation:',
+    params.inviteUrl,
+    '',
+    `This invitation expires in ${daysLabel} and can only be accepted once.`,
+  ].join('\n');
+
+  return {
+    templateName: 'organization_invitation',
+    subject,
+    html,
+    text,
+  };
+}

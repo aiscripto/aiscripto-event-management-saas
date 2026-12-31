@@ -7,6 +7,7 @@ import { buildAppConfig, getSafeConfigSummary } from './config/config.ts';
 import { loadEnvOrThrow } from './config/env.ts';
 import { createDatabaseManager } from './database/connection.ts';
 import { createPrismaClientManager } from './database/prisma.ts';
+import { createDefaultEmailService } from './email/index.ts';
 import { createLoggerFromConfig, setRootLogger } from './logging/logger.ts';
 import { createQueueManager } from './queue/queue.ts';
 import { createDefaultTenantService } from './tenancy/index.ts';
@@ -23,8 +24,15 @@ async function bootstrap(): Promise<void> {
   const prisma = createPrismaClientManager(config, logger, database);
   const redis = createRedisManager(config, logger);
   const queue = createQueueManager(config, logger);
-  const authService = createDefaultAuthService({ config, logger, prisma, redis });
-  const tenantService = createDefaultTenantService({ prisma, authService, logger });
+  const emailService = createDefaultEmailService(config, logger);
+  const authService = createDefaultAuthService({ config, logger, prisma, redis, emailService });
+  const tenantService = createDefaultTenantService({
+    prisma,
+    authService,
+    logger,
+    emailService,
+    appUrl: env.APP_URL,
+  });
 
   const app = createApp({
     env,

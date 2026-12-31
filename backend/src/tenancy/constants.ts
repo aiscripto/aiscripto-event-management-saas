@@ -80,6 +80,19 @@ export const ORG_AUDIT_ACTIONS = {
   MEMBER_SUSPENDED: 'member.suspended',
   MEMBER_REACTIVATED: 'member.reactivated',
   MEMBER_REMOVED: 'member.removed',
+  TEAM_CREATED: 'team.created',
+  TEAM_UPDATED: 'team.updated',
+  TEAM_ARCHIVED: 'team.archived',
+  TEAM_RESTORED: 'team.restored',
+  TEAM_DELETED: 'team.deleted',
+  TEAM_MEMBER_ADDED: 'team.member_added',
+  TEAM_MEMBER_UPDATED: 'team.member_updated',
+  TEAM_MEMBER_REMOVED: 'team.member_removed',
+  INVITATION_CREATED: 'invitation.created',
+  INVITATION_RESENT: 'invitation.resent',
+  INVITATION_REVOKED: 'invitation.revoked',
+  INVITATION_ACCEPTED: 'invitation.accepted',
+  INVITATION_DECLINED: 'invitation.declined',
 } as const;
 
 export const MEMBERSHIP_STATUSES = [

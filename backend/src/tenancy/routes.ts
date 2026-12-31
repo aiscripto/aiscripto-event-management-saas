@@ -80,6 +80,50 @@ const updateMemberRoleBodySchema = z
   })
   .strict();
 
+const createTeamBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    slug: z.string().trim().min(2).max(63).optional(),
+    description: z.string().trim().max(512).nullable().optional(),
+    teamType: z.string().trim().min(2).max(32).optional(),
+  })
+  .strict();
+
+const updateTeamBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    description: z.string().trim().max(512).nullable().optional(),
+    teamType: z.string().trim().min(2).max(32).optional(),
+  })
+  .strict();
+
+const addTeamMemberBodySchema = z
+  .object({
+    userId: z.string().uuid(),
+    teamRole: z.enum(['LEAD', 'MEMBER']).optional(),
+  })
+  .strict();
+
+const updateTeamMemberRoleBodySchema = z
+  .object({
+    teamRole: z.enum(['LEAD', 'MEMBER']),
+  })
+  .strict();
+
+const createInvitationBodySchema = z
+  .object({
+    email: z.string().trim().email().max(255),
+    roleCode: z.string().trim().min(2).max(64),
+    teamIds: z.array(z.string().uuid()).max(20).optional(),
+  })
+  .strict();
+
+const invitationTokenBodySchema = z
+  .object({
+    token: z.string().trim().min(16).max(256),
+  })
+  .strict();
+
 const createWorkspaceBodySchema = z
   .object({
     name: z.string().trim().min(2).max(120),
@@ -134,6 +178,75 @@ export function registerTenantRoutes(
     allowedOrigins: config.app.corsAllowedOrigins,
   });
   const tenantGuards = createTenantGuards(tenantService);
+
+  // Public/Recipient Invitation Routes (PROMPT 037)
+  app.get(
+    '/api/v1/invitations/preview',
+    (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const token = typeof req.query['token'] === 'string' ? req.query['token'] : '';
+      const preview = await tenantService.invitations.previewInvitation(token);
+      res.status(200).json({
+        data: { invitation: preview },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.post(
+    '/api/v1/invitations/accept',
+    (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+    authGuards.requireAuth,
+    authGuards.requireVerifiedEmail,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const input = parseBodyOrThrow(invitationTokenBodySchema, req.body);
+      const result = await tenantService.invitations.acceptInvitation(
+        req.auth!,
+        input.token,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.post(
+    '/api/v1/invitations/decline',
+    (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+    authGuards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const input = parseBodyOrThrow(invitationTokenBodySchema, req.body);
+      const result = await tenantService.invitations.declineInvitation(
+        req.auth!,
+        input.token,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
 
   // GET /api/v1/users/me/memberships — Retrieve current user's organizations and memberships
   app.get(
@@ -350,6 +463,325 @@ export function registerTenantRoutes(
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',
         },
+      });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Organization Teams & Invitations Routes (PROMPT 037)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/current/teams',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const teams = await tenantService.teams.listTeams(req.tenantContext!, { includeArchived });
+      res.status(200).json({
+        data: { teams },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/teams',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const input = parseBodyOrThrow(createTeamBodySchema, req.body);
+      const team = await tenantService.teams.createTeam(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({
+        data: { team },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/teams/:teamId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const team = await tenantService.teams.getTeamById(req.tenantContext!, tid.data);
+      const members = await tenantService.teams.listTeamMembers(req.tenantContext!, tid.data);
+      res.status(200).json({
+        data: { team, members },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/teams/:teamId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const patch = parseBodyOrThrow(updateTeamBodySchema, req.body);
+      const team = await tenantService.teams.updateTeam(req.tenantContext!, tid.data, patch, extractMeta(req));
+      res.status(200).json({
+        data: { team },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/teams/:teamId/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const team = await tenantService.teams.archiveTeam(req.tenantContext!, tid.data, extractMeta(req));
+      res.status(200).json({
+        data: { team },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/teams/:teamId/restore',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const team = await tenantService.teams.restoreTeam(req.tenantContext!, tid.data, extractMeta(req));
+      res.status(200).json({
+        data: { team },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/current/teams/:teamId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'delete'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const result = await tenantService.teams.deleteTeam(req.tenantContext!, tid.data, extractMeta(req));
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/teams/:teamId/members',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const members = await tenantService.teams.listTeamMembers(req.tenantContext!, tid.data);
+      res.status(200).json({
+        data: { members },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/teams/:teamId/members',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'teamId', rule: 'INVALID_UUID', message: 'Invalid teamId.' }]);
+      }
+      const input = parseBodyOrThrow(addTeamMemberBodySchema, req.body);
+      const member = await tenantService.teams.addTeamMember(
+        req.tenantContext!,
+        tid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/teams/:teamId/members/:userId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      const uid = uuidParamSchema.safeParse(req.params['userId']);
+      if (!tid.success || !uid.success) {
+        throw new ValidationError([{ field: 'id', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      }
+      const input = parseBodyOrThrow(updateTeamMemberRoleBodySchema, req.body);
+      const member = await tenantService.teams.updateTeamMemberRole(
+        req.tenantContext!,
+        tid.data,
+        uid.data,
+        input.teamRole,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/current/teams/:teamId/members/:userId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.teams) throw new ServiceUnavailableError('Team service is not configured.', 30);
+      const tid = uuidParamSchema.safeParse(req.params['teamId']);
+      const uid = uuidParamSchema.safeParse(req.params['userId']);
+      if (!tid.success || !uid.success) {
+        throw new ValidationError([{ field: 'id', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      }
+      const result = await tenantService.teams.removeTeamMember(
+        req.tenantContext!,
+        tid.data,
+        uid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/invitations',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const status = typeof req.query['status'] === 'string' ? req.query['status'] : undefined;
+      const invitations = await tenantService.invitations.listInvitations(req.tenantContext!, { status });
+      res.status(200).json({
+        data: { invitations },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/invitations',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const input = parseBodyOrThrow(createInvitationBodySchema, req.body);
+      const result = await tenantService.invitations.createInvitation(
+        req.tenantContext!,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/invitations/:invitationId/resend',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const iid = uuidParamSchema.safeParse(req.params['invitationId']);
+      if (!iid.success) {
+        throw new ValidationError([{ field: 'invitationId', rule: 'INVALID_UUID', message: 'Invalid invitationId.' }]);
+      }
+      const result = await tenantService.invitations.resendInvitation(
+        req.tenantContext!,
+        iid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/current/invitations/:invitationId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'delete'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.invitations) {
+        throw new ServiceUnavailableError('Invitation service is not configured.', 30);
+      }
+      const iid = uuidParamSchema.safeParse(req.params['invitationId']);
+      if (!iid.success) {
+        throw new ValidationError([{ field: 'invitationId', rule: 'INVALID_UUID', message: 'Invalid invitationId.' }]);
+      }
+      const result = await tenantService.invitations.revokeInvitation(
+        req.tenantContext!,
+        iid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
   );

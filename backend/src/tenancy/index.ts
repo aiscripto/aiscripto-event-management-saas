@@ -1,10 +1,13 @@
 import type { Logger } from 'pino';
 import type { AuthService } from '../auth/service.ts';
 import type { PrismaDatabaseClient } from '../database/prisma.ts';
+import type { EmailService } from '../email/index.ts';
+import { createOrganizationInvitationService } from './invitation-service.ts';
 import { createOrganizationMembershipService } from './membership-service.ts';
 import { createPrismaTenantRepository } from './repository.ts';
 import { createTenantService, type TenantService } from './service.ts';
 import { createOrganizationSettingsService } from './settings-service.ts';
+import { createOrganizationTeamService } from './team-service.ts';
 
 export {
   authorizeResourceOrThrow,
@@ -128,16 +131,31 @@ export {
 } from './settings-service.ts';
 
 export {
+  createOrganizationInvitationService,
+  hashInvitationToken,
+  type InvitationPreview,
+  type OrganizationInvitationRecord,
+  type OrganizationInvitationService,
+} from './invitation-service.ts';
+export {
   createOrganizationMembershipService,
   getRoleRank,
   type OrganizationMemberRecord,
   type OrganizationMembershipService,
 } from './membership-service.ts';
+export {
+  createOrganizationTeamService,
+  type OrganizationTeamRecord,
+  type OrganizationTeamService,
+  type TeamMemberRecord,
+} from './team-service.ts';
 
 export function createDefaultTenantService(params: {
   prisma: PrismaDatabaseClient;
   authService: AuthService;
   logger: Logger;
+  emailService?: EmailService;
+  appUrl?: string;
 }): TenantService {
   const repository = createPrismaTenantRepository(params.prisma);
   const settingsService = createOrganizationSettingsService({
@@ -148,11 +166,23 @@ export function createDefaultTenantService(params: {
     prisma: params.prisma,
     logger: params.logger,
   });
+  const teamService = createOrganizationTeamService({
+    prisma: params.prisma,
+    logger: params.logger,
+  });
+  const invitationService = createOrganizationInvitationService({
+    prisma: params.prisma,
+    emailService: params.emailService,
+    appUrl: params.appUrl ?? 'http://localhost:3000',
+    logger: params.logger,
+  });
   return createTenantService({
     repository,
     authService: params.authService,
     logger: params.logger,
     settingsService,
     membershipService,
+    teamService,
+    invitationService,
   });
 }

@@ -251,16 +251,19 @@ model Workspace {
 }
 
 model Team {
-  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId       String                @map("tenant_id") @db.Uuid // [SQL-RLS]
-  organizationId String                @map("organization_id") @db.Uuid
-  workspaceId    String?               @map("workspace_id") @db.Uuid
-  slug           Unsupported("citext")
-  name           String                @db.VarChar(120)
-  description    String?               @db.VarChar(512)
-  teamType       String                @default("OPERATIONS") @map("team_type") @db.VarChar(32)
-  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId  String                @map("organization_id") @db.Uuid
+  workspaceId     String?               @map("workspace_id") @db.Uuid
+  slug            Unsupported("citext")
+  name            String                @db.VarChar(120)
+  description     String?               @db.VarChar(512)
+  teamType        String                @default("OPERATIONS") @map("team_type") @db.VarChar(32)
+  status          String                @default("ACTIVE") @db.VarChar(16)
+  archivedAt      DateTime?             @map("archived_at") @db.Timestamptz(3)
+  createdByUserId String?               @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization     @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
   workspace    Workspace?       @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: SetNull)
@@ -345,6 +348,8 @@ model Invitation {
   expiresAt       DateTime              @map("expires_at") @db.Timestamptz(3)
   acceptedAt      DateTime?             @map("accepted_at") @db.Timestamptz(3)
   revokedAt       DateTime?             @map("revoked_at") @db.Timestamptz(3)
+  declinedAt      DateTime?             @map("declined_at") @db.Timestamptz(3)
+  resentAt        DateTime?             @map("resent_at") @db.Timestamptz(3)
   createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
