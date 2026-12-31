@@ -104,6 +104,8 @@ model Event {
   breakdownEndAt     DateTime?                @map("breakdown_end_at") @db.Timestamptz(3)
   timezone           String                   @default("UTC") @db.VarChar(64)
   capacity           Int?
+  reservedCapacity   Int                      @default(0) @map("reserved_capacity")
+  occupiedCapacity   Int                      @default(0) @map("occupied_capacity")
   regOpenAt          DateTime?                @map("reg_open_at") @db.Timestamptz(3)
   regCloseAt         DateTime?                @map("reg_close_at") @db.Timestamptz(3)
   virtualJoinUrl     String?                  @map("virtual_join_url") @db.Text
@@ -219,6 +221,8 @@ model EventRegistrationCategory {
   requiresApproval Boolean               @default(false) @map("requires_approval")
   inviteOnly       Boolean               @default(false) @map("invite_only")
   maxQuantity      Int?                  @map("max_quantity")
+  reservedQuantity Int                   @default(0) @map("reserved_quantity")
+  occupiedQuantity Int                   @default(0) @map("occupied_quantity")
   sortOrder        Int                   @default(0) @map("sort_order")
   restrictionsJson Json                  @default("{}") @map("restrictions_jsonb") @db.JsonB
   createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -272,6 +276,8 @@ model EventSession {
   startAt                      DateTime @map("start_at") @db.Timestamptz(3)
   endAt                        DateTime @map("end_at") @db.Timestamptz(3)
   capacity                     Int?
+  reservedCapacity             Int      @default(0) @map("reserved_capacity")
+  occupiedCapacity             Int      @default(0) @map("occupied_capacity")
   registrationRequired         Boolean  @default(false) @map("registration_required")
   allowWaitlist                Boolean  @default(false) @map("allow_waitlist")
   requiresTicketTypes          String[] @default([]) @map("requires_ticket_types") @db.Uuid

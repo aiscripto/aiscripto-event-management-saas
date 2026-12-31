@@ -499,3 +499,61 @@ export type UnpublishEventInput = z.infer<typeof unpublishEventBodySchema>;
 export type CancelEventInput = z.infer<typeof cancelEventBodySchema>;
 export type TransitionEventStatusInput = z.infer<typeof transitionEventStatusBodySchema>;
 export type UpdateRegistrationStatusInput = z.infer<typeof updateRegistrationStatusBodySchema>;
+
+export const updateEventCapacityBodySchema = z
+  .object({
+    capacity: z.number().int().min(0).max(5_000_000).nullable(),
+    reservedDelta: z.number().int().min(-1_000_000).max(1_000_000).optional(),
+    reason: z.string().trim().min(3).max(512),
+  })
+  .strict();
+
+export const updateCategoryCapacityBodySchema = z
+  .object({
+    maxQuantity: z.number().int().min(0).max(5_000_000).nullable(),
+    reason: z.string().trim().min(3).max(512),
+  })
+  .strict();
+
+export const updateSessionCapacityBodySchema = z
+  .object({
+    capacity: z.number().int().min(0).max(1_000_000).nullable(),
+    reason: z.string().trim().min(3).max(512),
+  })
+  .strict();
+
+export const allocateCapacityBodySchema = z
+  .object({
+    idempotencyKey: z.string().trim().min(4).max(160),
+    quantity: z.number().int().min(1).max(10_000),
+    allocationType: z.enum(['RESERVED', 'OCCUPIED']).default('OCCUPIED'),
+    categoryId: z.string().uuid().nullable().optional(),
+    sessionId: z.string().uuid().nullable().optional(),
+    reason: z.string().trim().max(512).optional(),
+  })
+  .strict();
+
+export const releaseCapacityBodySchema = z
+  .object({
+    reason: z.string().trim().min(3).max(512).optional(),
+  })
+  .strict();
+
+export const joinWaitlistBodySchema = z
+  .object({
+    email: z.string().trim().email().max(255),
+    fullName: z.string().trim().min(2).max(160),
+    quantityRequested: z.number().int().min(1).max(20).optional(),
+    categoryId: z.string().uuid().nullable().optional(),
+    sessionId: z.string().uuid().nullable().optional(),
+    notes: z.string().trim().max(512).nullable().optional(),
+  })
+  .strict();
+
+export const updateWaitlistStatusBodySchema = z
+  .object({
+    status: z.enum(['WAITING', 'OFFERED', 'ACCEPTED', 'EXPIRED', 'REMOVED', 'DECLINED']),
+    offerExpiryHours: z.number().int().min(1).max(720).optional(),
+    notes: z.string().trim().max(512).nullable().optional(),
+  })
+  .strict();

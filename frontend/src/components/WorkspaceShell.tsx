@@ -46,6 +46,7 @@ function resolvePageTitle(pathname: string): string {
   if (pathname.endsWith('/schedule')) return 'Event Schedule & Sessions';
   if (pathname.endsWith('/agenda')) return 'Tracks, Speakers & Agenda';
   if (pathname.endsWith('/registration')) return 'Registration Configuration';
+  if (pathname.endsWith('/capacity')) return 'Capacity, Availability & Waitlists';
   if (pathname.startsWith('/events/')) return 'Event Overview';
   if (pathname.startsWith('/speakers')) return 'Speakers Directory';
   if (pathname.startsWith('/venues')) return 'Venues & Rooms';

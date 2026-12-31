@@ -9,6 +9,7 @@ import { createTenantGuards, type TenantAuthenticatedRequest } from '../tenancy/
 import type { TenantService } from '../tenancy/service.ts';
 import {
   addEventSpeakerBodySchema,
+  allocateCapacityBodySchema,
   cancelEventBodySchema,
   createEventBodySchema,
   createEventCategoryBodySchema,
@@ -19,21 +20,27 @@ import {
   createVenueBodySchema,
   createVenueRoomBodySchema,
   eventReasonBodySchema,
+  joinWaitlistBodySchema,
   publishEventBodySchema,
+  releaseCapacityBodySchema,
   schedulePublishBodySchema,
   setSessionSpeakersBodySchema,
   transitionEventStatusBodySchema,
   unpublishEventBodySchema,
+  updateCategoryCapacityBodySchema,
   updateEventBodySchema,
+  updateEventCapacityBodySchema,
   updateEventSpeakerBodySchema,
   updateRegistrationCategoryBodySchema,
   updateRegistrationConfigBodySchema,
   updateRegistrationStatusBodySchema,
   updateSessionBodySchema,
+  updateSessionCapacityBodySchema,
   updateSpeakerProfileBodySchema,
   updateTrackBodySchema,
   updateVenueBodySchema,
   updateVenueRoomBodySchema,
+  updateWaitlistStatusBodySchema,
   uploadEventMediaBodySchema,
 } from './schemas.ts';
 import type { EventService } from './service.ts';
@@ -967,6 +974,269 @@ export function registerEventRoutes(
         extractMeta(req)
       );
       res.status(200).json({ data: result, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Event Capacity, Availability & Waitlists Routes (PROMPT 047)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/:eventId/capacity',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const capacity = await eventService.capacity.getCapacitySnapshot(req.tenantContext!, eid.data);
+      res.status(200).json({
+        data: { capacity },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId/capacity',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const input = parseBodyOrThrow(updateEventCapacityBodySchema, req.body);
+      const capacity = await eventService.capacity.updateEventCapacity(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { capacity },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId/availability',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const availability = await eventService.capacity.getAvailability(req.tenantContext!, eid.data);
+      res.status(200).json({
+        data: { availability },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId/registration-categories/:categoryId/capacity',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const cid = uuidParamSchema.safeParse(req.params['categoryId']);
+      if (!eid.success || !cid.success) {
+        throw new ValidationError([{ field: 'categoryId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const input = parseBodyOrThrow(updateCategoryCapacityBodySchema, req.body);
+      const category = await eventService.capacity.updateCategoryCapacity(
+        req.tenantContext!,
+        eid.data,
+        cid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { category },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId/sessions/:sessionId/capacity',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['sessionId']);
+      if (!eid.success || !sid.success) {
+        throw new ValidationError([{ field: 'sessionId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const input = parseBodyOrThrow(updateSessionCapacityBodySchema, req.body);
+      const session = await eventService.capacity.updateSessionCapacity(
+        req.tenantContext!,
+        eid.data,
+        sid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { session },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/capacity/allocate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const input = parseBodyOrThrow(allocateCapacityBodySchema, req.body);
+      const allocation = await eventService.capacity.allocateCapacity(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(allocation.deduplicated ? 200 : 201).json({
+        data: { allocation },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/capacity/allocations/:allocationId/release',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const aid = uuidParamSchema.safeParse(req.params['allocationId']);
+      if (!eid.success || !aid.success) {
+        throw new ValidationError([{ field: 'allocationId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const input = parseBodyOrThrow(releaseCapacityBodySchema, req.body ?? {});
+      const result = await eventService.capacity.releaseAllocation(
+        req.tenantContext!,
+        eid.data,
+        aid.data,
+        input.reason ?? 'Released by organizer',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId/waitlist',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const status = typeof req.query['status'] === 'string' ? req.query['status'] : undefined;
+      const categoryId = typeof req.query['categoryId'] === 'string' ? req.query['categoryId'] : undefined;
+      const sessionId = typeof req.query['sessionId'] === 'string' ? req.query['sessionId'] : undefined;
+      const entries = await eventService.capacity.listWaitlist(req.tenantContext!, eid.data, {
+        status,
+        categoryId,
+        sessionId,
+      });
+      res.status(200).json({
+        data: { entries },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/waitlist',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const input = parseBodyOrThrow(joinWaitlistBodySchema, req.body);
+      const entry = await eventService.capacity.joinWaitlist(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { entry },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId/waitlist/:entryId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const wid = uuidParamSchema.safeParse(req.params['entryId']);
+      if (!eid.success || !wid.success) {
+        throw new ValidationError([{ field: 'entryId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const input = parseBodyOrThrow(updateWaitlistStatusBodySchema, req.body);
+      const entry = await eventService.capacity.updateWaitlistStatus(
+        req.tenantContext!,
+        eid.data,
+        wid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { entry },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/waitlist/expire-overdue',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const result = await eventService.capacity.expireOverdueOffers(
+        req.tenantContext!,
+        eid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
     })
   );
 

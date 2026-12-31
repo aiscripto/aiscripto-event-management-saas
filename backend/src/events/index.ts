@@ -6,5 +6,6 @@ export * from './venue-service.ts';
 export * from './session-service.ts';
 export * from './program-service.ts';
 export * from './registration-config-service.ts';
+export * from './capacity-service.ts';
 export * from './service.ts';
 export * from './routes.ts';
