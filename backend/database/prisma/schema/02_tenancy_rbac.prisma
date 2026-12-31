@@ -139,8 +139,15 @@ model Organization {
   name               String                @db.VarChar(160)
   legalName          String?               @map("legal_name") @db.VarChar(200)
   taxId              String?               @map("tax_id") @db.VarChar(64)
+  organizationType   String?               @map("organization_type") @db.VarChar(48)
+  industry           String?               @db.VarChar(80)
+  organizationSize   String?               @map("organization_size") @db.VarChar(32)
+  description        String?               @db.Text
   websiteUrl         String?               @map("website_url") @db.Text
+  contactEmail       String?               @map("contact_email") @db.VarChar(255)
+  contactPhone       String?               @map("contact_phone") @db.VarChar(40)
   logoFileId         String?               @map("logo_file_id") @db.Uuid
+  logoUrl            String?               @map("logo_url") @db.Text
   billingAddressJson Json                  @default("{}") @map("billing_address_jsonb") @db.JsonB
   brandDefaultsJson  Json                  @default("{}") @map("brand_defaults_jsonb") @db.JsonB
   lockVersion        Int                   @default(1) @map("lock_version")

@@ -12,6 +12,7 @@ import {
 } from '../errors/app-error.ts';
 import {
   TENANT_OPERATIONAL_STATUSES,
+  VALID_TENANT_STATUS_TRANSITIONS,
   type TenantStatus,
 } from './constants.ts';
 import { authorizeResourceOrThrow } from './authorization.ts';
@@ -43,9 +44,23 @@ import type {
 export interface CreateTenantInput {
   readonly name: string;
   readonly slug?: string;
+  readonly organizationType?: string;
+  readonly industry?: string;
+  readonly organizationSize?: string;
+  readonly description?: string;
+  readonly websiteUrl?: string;
+  readonly contactEmail?: string;
+  readonly contactPhone?: string;
   readonly dataRegion?: string;
   readonly defaultCurrency?: string;
   readonly defaultTimezone?: string;
+}
+
+export interface SlugAvailabilityResult {
+  readonly normalizedSlug: string;
+  readonly valid: boolean;
+  readonly available: boolean;
+  readonly reason?: 'INVALID_FORMAT_OR_RESERVED' | 'ALREADY_TAKEN';
 }
 
 export interface SwitchTenantResult {
@@ -72,6 +87,7 @@ export interface TenantServiceOptions {
 
 export interface TenantService {
   readonly isDatabaseConfigured: boolean;
+  checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult>;
   listUserTenants(auth: AuthenticatedContext): Promise<readonly UserTenantSummary[]>;
   provisionTenant(
     auth: AuthenticatedContext,
@@ -110,10 +126,21 @@ export interface TenantService {
   ): Promise<OrganizationRecord>;
   updateTenantStatus(
     ctx: TrustedTenantContext,
-    targetStatus: 'ACTIVE' | 'SUSPENDED' | 'PENDING_DELETION',
+    targetStatus: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED' | 'PENDING_DELETION',
     reason: string,
     meta: AuthRequestMeta
   ): Promise<{ readonly tenantId: string; readonly status: TenantStatus }>;
+  archiveCurrentOrganization(
+    ctx: TrustedTenantContext,
+    reason: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly tenantId: string; readonly status: 'ARCHIVED' }>;
+  restoreOrganization(
+    auth: AuthenticatedContext,
+    tenantId: string,
+    reason: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly tenantId: string; readonly status: 'ACTIVE' }>;
   listWorkspaces(ctx: TrustedTenantContext): Promise<readonly WorkspaceRecord[]>;
   searchWorkspaces(
     ctx: TrustedTenantContext,
@@ -204,6 +231,32 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
       return repository.configured;
     },
 
+    async checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult> {
+      const normalizedSlug = normalizeTenantSlug(rawSlug);
+      if (!isValidTenantSlug(normalizedSlug)) {
+        return {
+          normalizedSlug,
+          valid: false,
+          available: false,
+          reason: 'INVALID_FORMAT_OR_RESERVED',
+        };
+      }
+      const taken = await repository.isSlugTaken(normalizedSlug);
+      if (taken) {
+        return {
+          normalizedSlug,
+          valid: true,
+          available: false,
+          reason: 'ALREADY_TAKEN',
+        };
+      }
+      return {
+        normalizedSlug,
+        valid: true,
+        available: true,
+      };
+    },
+
     async listUserTenants(auth: AuthenticatedContext): Promise<readonly UserTenantSummary[]> {
       return repository.listUserTenants(auth.userId);
     },
@@ -245,6 +298,13 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
         creatorUserId: auth.userId,
         name: cleanName,
         slug,
+        organizationType: input.organizationType?.trim() || null,
+        industry: input.industry?.trim() || null,
+        organizationSize: input.organizationSize?.trim() || null,
+        description: input.description?.trim() || null,
+        websiteUrl: input.websiteUrl?.trim() || null,
+        contactEmail: input.contactEmail?.trim().toLowerCase() || null,
+        contactPhone: input.contactPhone?.trim() || null,
         dataRegion: input.dataRegion?.trim() || 'us-east-1',
         defaultCurrency: (input.defaultCurrency?.trim() || 'USD').toUpperCase().slice(0, 3),
         defaultTimezone: input.defaultTimezone?.trim() || 'UTC',
@@ -343,7 +403,9 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
         throw new AccountSuspendedError(
           membership.tenantStatus === 'SUSPENDED'
             ? 'This organization is currently suspended. Contact platform support.'
-            : 'This organization is not currently active.'
+            : membership.tenantStatus === 'ARCHIVED'
+              ? 'This organization is archived. Restore it from the Organizations directory to resume access.'
+              : 'This organization is not currently active.'
         );
       }
 
@@ -458,10 +520,33 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
       patch: UpdateOrganizationPatch,
       meta: AuthRequestMeta
     ): Promise<OrganizationRecord> {
+      authorizeResourceOrThrow(ctx, { domain: 'organization', action: 'update' }, logger);
+
+      let normalizedSlug: string | undefined;
+      if (patch.slug !== undefined) {
+        normalizedSlug = normalizeTenantSlug(patch.slug);
+        if (!isValidTenantSlug(normalizedSlug)) {
+          throw new ValidationError([
+            {
+              field: 'slug',
+              rule: 'INVALID_SLUG',
+              message:
+                'Organization slug must be 3–63 lowercase alphanumeric characters or hyphens and cannot use a reserved name.',
+            },
+          ]);
+        }
+        if (normalizedSlug !== ctx.tenantSlug && (await repository.isSlugTaken(normalizedSlug))) {
+          throw new ConflictError('An organization with this slug already exists.');
+        }
+      }
+
       const updated = await repository.updateOrganization(
         toDbTenantContext(ctx),
         ctx.organizationId,
-        patch,
+        {
+          ...patch,
+          ...(normalizedSlug !== undefined ? { slug: normalizedSlug } : {}),
+        },
         toAuditMeta(ctx.userId, meta)
       );
       if (!updated) {
@@ -472,12 +557,19 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
 
     async updateTenantStatus(
       ctx: TrustedTenantContext,
-      targetStatus: 'ACTIVE' | 'SUSPENDED' | 'PENDING_DELETION',
+      targetStatus: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED' | 'PENDING_DELETION',
       reason: string,
       meta: AuthRequestMeta
     ): Promise<{ readonly tenantId: string; readonly status: TenantStatus }> {
+      authorizeResourceOrThrow(ctx, { domain: 'organization', action: 'admin' }, logger);
       if (ctx.tenantStatus === targetStatus) {
         throw new ConflictError(`Organization is already in ${targetStatus} status.`);
+      }
+      const allowedTargets = VALID_TENANT_STATUS_TRANSITIONS[ctx.tenantStatus] ?? [];
+      if (!allowedTargets.includes(targetStatus)) {
+        throw new ConflictError(
+          `Cannot transition organization from ${ctx.tenantStatus} to ${targetStatus}.`
+        );
       }
       await repository.updateTenantStatus({
         ctx: toDbTenantContext(ctx),
@@ -487,6 +579,75 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
         auditMeta: toAuditMeta(ctx.userId, meta),
       });
       return { tenantId: ctx.tenantId, status: targetStatus };
+    },
+
+    async archiveCurrentOrganization(
+      ctx: TrustedTenantContext,
+      reason: string,
+      meta: AuthRequestMeta
+    ): Promise<{ readonly tenantId: string; readonly status: 'ARCHIVED' }> {
+      authorizeResourceOrThrow(ctx, { domain: 'organization', action: 'archive' }, logger);
+      await this.updateTenantStatus(ctx, 'ARCHIVED', reason, meta);
+      return { tenantId: ctx.tenantId, status: 'ARCHIVED' };
+    },
+
+    async restoreOrganization(
+      auth: AuthenticatedContext,
+      tenantId: string,
+      reason: string,
+      meta: AuthRequestMeta
+    ): Promise<{ readonly tenantId: string; readonly status: 'ACTIVE' }> {
+      if (!isValidEntityUuid(tenantId)) {
+        throw new BadRequestError('Invalid organization/tenant identifier format.');
+      }
+      const membership = await repository.verifyUserTenantMembership(auth.userId, tenantId);
+      if (!membership || membership.membershipStatus !== 'ACTIVE') {
+        throw new ForbiddenError('You do not have active membership in this organization.');
+      }
+
+      const effectivePermissions =
+        membership.permissions.length > 0
+          ? new Set(membership.permissions)
+          : membership.roleCode === 'ORG_OWNER'
+            ? new Set<string>(DEFAULT_OWNER_PERMISSIONS)
+            : new Set<string>();
+
+      if (!effectivePermissions.has('org.manage')) {
+        throw new ForbiddenError('Only organization administrators can restore an organization.');
+      }
+
+      const allowedTargets = VALID_TENANT_STATUS_TRANSITIONS[membership.tenantStatus] ?? [];
+      if (
+        (membership.tenantStatus !== 'ARCHIVED' &&
+          membership.tenantStatus !== 'PENDING_DELETION' &&
+          membership.tenantStatus !== 'SUSPENDED') ||
+        !allowedTargets.includes('ACTIVE')
+      ) {
+        throw new ConflictError(
+          `Organization in ${membership.tenantStatus} status cannot be restored.`
+        );
+      }
+
+      await repository.updateTenantStatus({
+        ctx: { tenantId: membership.tenantId, userId: auth.userId, actorType: 'USER' },
+        fromStatus: membership.tenantStatus,
+        toStatus: 'ACTIVE',
+        reason: reason.trim(),
+        auditMeta: toAuditMeta(auth.userId, meta),
+      });
+
+      logger.info(
+        {
+          event: 'tenancy.tenant.restored',
+          tenantId: membership.tenantId,
+          fromStatus: membership.tenantStatus,
+          userId: auth.userId,
+          correlationId: meta.correlationId,
+        },
+        'Restored organization to ACTIVE status'
+      );
+
+      return { tenantId: membership.tenantId, status: 'ACTIVE' };
     },
 
     async listWorkspaces(ctx: TrustedTenantContext): Promise<readonly WorkspaceRecord[]> {

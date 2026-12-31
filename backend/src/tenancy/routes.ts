@@ -5,6 +5,7 @@ import type { AuthRequestMeta, AuthService } from '../auth/service.ts';
 import type { AppConfig } from '../config/config.ts';
 import { ValidationError } from '../errors/app-error.ts';
 import { asyncHandler } from '../middleware/error-handler.ts';
+import { ORGANIZATION_SIZES, ORGANIZATION_TYPES } from './constants.ts';
 import { createTenantGuards, type TenantAuthenticatedRequest } from './middleware.ts';
 import type { TenantService } from './service.ts';
 
@@ -12,6 +13,13 @@ const createTenantBodySchema = z
   .object({
     name: z.string().trim().min(2).max(160),
     slug: z.string().trim().min(3).max(63).optional(),
+    organizationType: z.enum(ORGANIZATION_TYPES).optional(),
+    industry: z.string().trim().min(2).max(80).optional(),
+    organizationSize: z.enum(ORGANIZATION_SIZES).optional(),
+    description: z.string().trim().max(1000).optional(),
+    websiteUrl: z.string().trim().url().max(512).optional(),
+    contactEmail: z.string().trim().email().max(255).optional(),
+    contactPhone: z.string().trim().min(5).max(40).optional(),
     dataRegion: z.string().trim().min(2).max(24).optional(),
     defaultCurrency: z.string().trim().length(3).optional(),
     defaultTimezone: z.string().trim().min(1).max(64).optional(),
@@ -27,15 +35,29 @@ const switchTenantBodySchema = z
 const updateOrganizationBodySchema = z
   .object({
     name: z.string().trim().min(2).max(160).optional(),
+    slug: z.string().trim().min(3).max(63).optional(),
     legalName: z.string().trim().max(200).nullable().optional(),
+    organizationType: z.enum(ORGANIZATION_TYPES).nullable().optional(),
+    industry: z.string().trim().min(2).max(80).nullable().optional(),
+    organizationSize: z.enum(ORGANIZATION_SIZES).nullable().optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
     websiteUrl: z.string().trim().url().max(512).nullable().optional(),
+    contactEmail: z.string().trim().email().max(255).nullable().optional(),
+    contactPhone: z.string().trim().min(5).max(40).nullable().optional(),
+    logoUrl: z.string().trim().url().max(512).nullable().optional(),
   })
   .strict();
 
 const updateTenantStatusBodySchema = z
   .object({
-    status: z.enum(['ACTIVE', 'SUSPENDED', 'PENDING_DELETION']),
+    status: z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED', 'PENDING_DELETION']),
     reason: z.string().trim().min(3).max(512),
+  })
+  .strict();
+
+const lifecycleReasonBodySchema = z
+  .object({
+    reason: z.string().trim().min(3).max(512).optional(),
   })
   .strict();
 
@@ -125,6 +147,23 @@ export function registerTenantRoutes(
     next();
   });
 
+  // GET /api/v1/tenants/slug-availability?slug=... — Validate & check organization slug uniqueness
+  router.get(
+    '/slug-availability',
+    authGuards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const rawSlug = typeof req.query['slug'] === 'string' ? req.query['slug'] : '';
+      const result = await tenantService.checkSlugAvailability(rawSlug);
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
   // GET /api/v1/tenants — List all authorized organizations/tenants for the current user
   router.get(
     '/',
@@ -209,13 +248,64 @@ export function registerTenantRoutes(
     '/current/status',
     authGuards.requireAuth,
     tenantGuards.requireTenantContext,
-    tenantGuards.requireTenantPermission('org.manage'),
+    tenantGuards.requireResourcePolicy('organization', 'admin'),
     asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
       const input = parseBodyOrThrow(updateTenantStatusBodySchema, req.body);
       const result = await tenantService.updateTenantStatus(
         req.tenantContext!,
         input.status,
         input.reason,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/tenants/current/archive — Archive active organization
+  router.post(
+    '/current/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(lifecycleReasonBodySchema, req.body ?? {});
+      const result = await tenantService.archiveCurrentOrganization(
+        req.tenantContext!,
+        input.reason ?? 'Archived by organization administrator',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/tenants/:tenantId/restore — Restore an archived/suspended/pending-deletion organization
+  router.post(
+    '/:tenantId/restore',
+    authGuards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const tid = uuidParamSchema.safeParse(req.params['tenantId']);
+      if (!tid.success) {
+        throw new ValidationError([
+          { field: 'tenantId', rule: 'INVALID_UUID', message: 'tenantId must be a valid UUID.' },
+        ]);
+      }
+      const input = parseBodyOrThrow(lifecycleReasonBodySchema, req.body ?? {});
+      const result = await tenantService.restoreOrganization(
+        req.auth!,
+        tid.data,
+        input.reason ?? 'Restored by organization administrator',
         extractMeta(req)
       );
       res.status(200).json({

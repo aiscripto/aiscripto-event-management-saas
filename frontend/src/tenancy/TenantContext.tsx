@@ -15,6 +15,7 @@ export type TenantStatus =
   | 'TRIAL'
   | 'ACTIVE'
   | 'SUSPENDED'
+  | 'ARCHIVED'
   | 'PENDING_DELETION'
   | 'PURGED';
 
@@ -47,6 +48,26 @@ export interface TenantWorkspace {
   updatedAt: string;
 }
 
+export interface CreateTenantPayload {
+  name: string;
+  slug?: string;
+  organizationType?: string;
+  industry?: string;
+  organizationSize?: string;
+  description?: string;
+  websiteUrl?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  defaultCurrency?: string;
+}
+
+export interface SlugAvailability {
+  normalizedSlug: string;
+  valid: boolean;
+  available: boolean;
+  reason?: 'INVALID_FORMAT_OR_RESERVED' | 'ALREADY_TAKEN';
+}
+
 interface TenantContextValue {
   tenants: TenantMembershipSummary[];
   activeTenant: TenantMembershipSummary | null;
@@ -60,11 +81,10 @@ interface TenantContextValue {
   refreshTenants: () => Promise<void>;
   switchTenant: (tenantId: string) => Promise<boolean>;
   selectWorkspace: (workspaceId: string) => void;
-  createTenant: (params: {
-    name: string;
-    slug?: string;
-    defaultCurrency?: string;
-  }) => Promise<{ ok: boolean; error?: string }>;
+  checkSlugAvailability: (slug: string) => Promise<SlugAvailability | null>;
+  createTenant: (params: CreateTenantPayload) => Promise<{ ok: boolean; tenantId?: string; error?: string }>;
+  archiveCurrentOrganization: (reason?: string) => Promise<{ ok: boolean; error?: string }>;
+  restoreOrganization: (tenantId: string, reason?: string) => Promise<{ ok: boolean; error?: string }>;
   tenantFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 
@@ -228,12 +248,27 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     [authFetch, updateAccessToken, tenants, loadWorkspacesForTenant, refreshTenants]
   );
 
+  const checkSlugAvailability = useCallback(
+    async (slug: string): Promise<SlugAvailability | null> => {
+      try {
+        const res = await authFetch(
+          `/api/v1/tenants/slug-availability?slug=${encodeURIComponent(slug)}`,
+          { method: 'GET', headers: { Accept: 'application/json' } }
+        );
+        if (!res.ok) return null;
+        const payload = (await res.json()) as { data?: SlugAvailability };
+        return payload.data ?? null;
+      } catch {
+        return null;
+      }
+    },
+    [authFetch]
+  );
+
   const createTenant = useCallback(
-    async (params: {
-      name: string;
-      slug?: string;
-      defaultCurrency?: string;
-    }): Promise<{ ok: boolean; error?: string }> => {
+    async (
+      params: CreateTenantPayload
+    ): Promise<{ ok: boolean; tenantId?: string; error?: string }> => {
       setError(null);
       try {
         const res = await authFetch('/api/v1/tenants', {
@@ -254,7 +289,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         const payload = (await res.json()) as { data: { tenantId: string } };
         await refreshTenants();
         await switchTenant(payload.data.tenantId);
-        return { ok: true };
+        return { ok: true, tenantId: payload.data.tenantId };
       } catch {
         const message = 'Unable to reach the server to create organization.';
         setError(message);
@@ -262,6 +297,58 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [authFetch, refreshTenants, switchTenant]
+  );
+
+  const archiveCurrentOrganization = useCallback(
+    async (reason?: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!activeTenantId) return { ok: false, error: 'No active organization selected.' };
+      try {
+        const res = await authFetch('/api/v1/tenants/current/archive', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Tenant-Id': activeTenantId,
+            ...CSRF_HEADER,
+          },
+          body: JSON.stringify(reason ? { reason } : {}),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => ({}))) as { detail?: string };
+          return { ok: false, error: errBody.detail ?? 'Unable to archive organization.' };
+        }
+        await refreshTenants();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach the server to archive organization.' };
+      }
+    },
+    [activeTenantId, authFetch, refreshTenants]
+  );
+
+  const restoreOrganization = useCallback(
+    async (tenantId: string, reason?: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await authFetch(`/api/v1/tenants/${encodeURIComponent(tenantId)}/restore`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            ...CSRF_HEADER,
+          },
+          body: JSON.stringify(reason ? { reason } : {}),
+        });
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => ({}))) as { detail?: string };
+          return { ok: false, error: errBody.detail ?? 'Unable to restore organization.' };
+        }
+        await refreshTenants();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach the server to restore organization.' };
+      }
+    },
+    [authFetch, refreshTenants]
   );
 
   const selectWorkspace = useCallback((workspaceId: string) => {
@@ -297,7 +384,10 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       refreshTenants,
       switchTenant,
       selectWorkspace,
+      checkSlugAvailability,
       createTenant,
+      archiveCurrentOrganization,
+      restoreOrganization,
       tenantFetch,
     }),
     [
@@ -312,7 +402,10 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       refreshTenants,
       switchTenant,
       selectWorkspace,
+      checkSlugAvailability,
       createTenant,
+      archiveCurrentOrganization,
+      restoreOrganization,
       tenantFetch,
     ]
   );

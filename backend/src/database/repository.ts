@@ -40,6 +40,43 @@ export function mapPrismaError(error: unknown): AppError {
         });
       case 'P2025':
         return new NotFoundError('The requested record was not found.', { cause: error });
+      case 'P2010': {
+        // Raw query failure ($queryRaw / $executeRaw): inspect underlying PostgreSQL SQLSTATE
+        // Prisma 7 + @prisma/adapter-pg may place SQLSTATE in meta.code, meta.driverAdapterError.cause.originalCode, or message
+        const driverCause = (
+          candidate.meta?.['driverAdapterError'] as
+            | { cause?: { originalCode?: unknown } }
+            | undefined
+        )?.cause;
+        const msgText =
+          error instanceof Error ? error.message : typeof candidate.meta?.['message'] === 'string' ? candidate.meta['message'] : '';
+        const msgCodeMatch = /Code:\s*`([0-9A-Z]{5})`/.exec(msgText);
+        const pgCode =
+          (typeof candidate.meta?.['code'] === 'string' ? candidate.meta['code'] : undefined) ??
+          (typeof driverCause?.originalCode === 'string' ? driverCause.originalCode : undefined) ??
+          msgCodeMatch?.[1];
+        if (pgCode === '23505') {
+          return new ConflictError('A record with the same unique value already exists.', {
+            cause: error,
+          });
+        }
+        if (pgCode === '23503') {
+          return new ConflictError('The operation references a missing or dependent record.', {
+            cause: error,
+          });
+        }
+        if (pgCode === '23514' || pgCode === '22P02' || pgCode === '23502') {
+          return new BadRequestError('The submitted data violates a required constraint.', {
+            cause: error,
+          });
+        }
+        if (pgCode === '40001' || pgCode === '40P01') {
+          return new ConflictError('Transaction write conflict detected. Please retry.', {
+            cause: error,
+          });
+        }
+        break;
+      }
       case 'P2000':
       case 'P2005':
       case 'P2006':

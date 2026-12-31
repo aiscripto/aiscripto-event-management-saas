@@ -17,12 +17,17 @@ export {
 } from './authorization.ts';
 export {
   ORG_AUDIT_ACTIONS,
+  ORGANIZATION_SIZES,
+  ORGANIZATION_TYPES,
   RESERVED_TENANT_SLUGS,
   TENANT_HEADERS,
   TENANT_OPERATIONAL_STATUSES,
   TENANT_STATUSES,
+  VALID_TENANT_STATUS_TRANSITIONS,
   WORKSPACE_STATUSES,
   type OrgAuditAction,
+  type OrganizationSize,
+  type OrganizationType,
   type TenantStatus,
   type WorkspaceStatus,
 } from './constants.ts';

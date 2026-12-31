@@ -48,7 +48,14 @@ export interface OrganizationRecord {
   readonly name: string;
   readonly legalName: string | null;
   readonly taxId: string | null;
+  readonly organizationType: string | null;
+  readonly industry: string | null;
+  readonly organizationSize: string | null;
+  readonly description: string | null;
   readonly websiteUrl: string | null;
+  readonly contactEmail: string | null;
+  readonly contactPhone: string | null;
+  readonly logoUrl: string | null;
   readonly brandDefaultsJson: Record<string, unknown>;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -71,6 +78,13 @@ export interface ProvisionTenantInput {
   readonly creatorUserId: string;
   readonly name: string;
   readonly slug: string;
+  readonly organizationType?: string | null;
+  readonly industry?: string | null;
+  readonly organizationSize?: string | null;
+  readonly description?: string | null;
+  readonly websiteUrl?: string | null;
+  readonly contactEmail?: string | null;
+  readonly contactPhone?: string | null;
   readonly dataRegion: string;
   readonly defaultCurrency: string;
   readonly defaultTimezone: string;
@@ -92,8 +106,16 @@ export interface ProvisionTenantResult {
 
 export interface UpdateOrganizationPatch {
   readonly name?: string;
+  readonly slug?: string;
   readonly legalName?: string | null;
+  readonly organizationType?: string | null;
+  readonly industry?: string | null;
+  readonly organizationSize?: string | null;
+  readonly description?: string | null;
   readonly websiteUrl?: string | null;
+  readonly contactEmail?: string | null;
+  readonly contactPhone?: string | null;
+  readonly logoUrl?: string | null;
   readonly brandDefaultsJson?: Record<string, unknown>;
 }
 
@@ -213,7 +235,14 @@ interface RawOrgRow {
   name: string;
   legal_name: string | null;
   tax_id: string | null;
+  organization_type: string | null;
+  industry: string | null;
+  organization_size: string | null;
+  description: string | null;
   website_url: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  logo_url: string | null;
   brand_defaults_jsonb: Record<string, unknown> | null;
   created_at: Date;
   updated_at: Date;
@@ -240,7 +269,14 @@ function mapOrgRow(row: RawOrgRow): OrganizationRecord {
     name: row.name,
     legalName: row.legal_name,
     taxId: row.tax_id,
+    organizationType: row.organization_type,
+    industry: row.industry,
+    organizationSize: row.organization_size,
+    description: row.description,
     websiteUrl: row.website_url,
+    contactEmail: row.contact_email,
+    contactPhone: row.contact_phone,
+    logoUrl: row.logo_url,
     brandDefaultsJson: row.brand_defaults_jsonb ?? {},
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
@@ -428,12 +464,22 @@ export function createPrismaTenantRepository(
 
           await tx.$executeRaw`
             INSERT INTO "organizations" (
-              "id", "tenant_id", "slug", "name", "created_at", "updated_at"
+              "id", "tenant_id", "slug", "name",
+              "organization_type", "industry", "organization_size", "description",
+              "website_url", "contact_email", "contact_phone",
+              "created_at", "updated_at"
             ) VALUES (
               ${organizationId}::uuid,
               ${tenantId}::uuid,
               ${input.slug}::citext,
               ${input.name},
+              ${input.organizationType ?? null},
+              ${input.industry ?? null},
+              ${input.organizationSize ?? null},
+              ${input.description ?? null},
+              ${input.websiteUrl ?? null},
+              ${input.contactEmail ?? null},
+              ${input.contactPhone ?? null},
               ${now},
               ${now}
             )
@@ -536,7 +582,14 @@ export function createPrismaTenantRepository(
               name: input.name,
               legalName: null,
               taxId: null,
-              websiteUrl: null,
+              organizationType: input.organizationType ?? null,
+              industry: input.industry ?? null,
+              organizationSize: input.organizationSize ?? null,
+              description: input.description ?? null,
+              websiteUrl: input.websiteUrl ?? null,
+              contactEmail: input.contactEmail ?? null,
+              contactPhone: input.contactPhone ?? null,
+              logoUrl: null,
               brandDefaultsJson: {},
               createdAt: now,
               updatedAt: now,
@@ -581,7 +634,9 @@ export function createPrismaTenantRepository(
         const rows = await tx.$queryRaw<RawOrgRow[]>`
           SELECT
             "id", "tenant_id", "slug"::text AS "slug", "name", "legal_name", "tax_id",
-            "website_url", "brand_defaults_jsonb", "created_at", "updated_at"
+            "organization_type", "industry", "organization_size", "description",
+            "website_url", "contact_email", "contact_phone", "logo_url",
+            "brand_defaults_jsonb", "created_at", "updated_at"
           FROM "organizations"
           WHERE "tenant_id" = ${ctx.tenantId}::uuid
           ORDER BY "created_at" ASC
@@ -607,7 +662,9 @@ export function createPrismaTenantRepository(
         const existingRows = await tx.$queryRaw<RawOrgRow[]>`
           SELECT
             "id", "tenant_id", "slug"::text AS "slug", "name", "legal_name", "tax_id",
-            "website_url", "brand_defaults_jsonb", "created_at", "updated_at"
+            "organization_type", "industry", "organization_size", "description",
+            "website_url", "contact_email", "contact_phone", "logo_url",
+            "brand_defaults_jsonb", "created_at", "updated_at"
           FROM "organizations"
           WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${organizationId}::uuid
           LIMIT 1
@@ -616,10 +673,29 @@ export function createPrismaTenantRepository(
         if (!existing) return null;
 
         const nextName = patch.name ?? existing.name;
+        const nextSlug = patch.slug ?? String(existing.slug);
         const nextLegalName =
           patch.legalName !== undefined ? patch.legalName : existing.legal_name;
+        const nextOrgType =
+          patch.organizationType !== undefined
+            ? patch.organizationType
+            : existing.organization_type;
+        const nextIndustry =
+          patch.industry !== undefined ? patch.industry : existing.industry;
+        const nextOrgSize =
+          patch.organizationSize !== undefined
+            ? patch.organizationSize
+            : existing.organization_size;
+        const nextDescription =
+          patch.description !== undefined ? patch.description : existing.description;
         const nextWebsite =
           patch.websiteUrl !== undefined ? patch.websiteUrl : existing.website_url;
+        const nextContactEmail =
+          patch.contactEmail !== undefined ? patch.contactEmail : existing.contact_email;
+        const nextContactPhone =
+          patch.contactPhone !== undefined ? patch.contactPhone : existing.contact_phone;
+        const nextLogoUrl =
+          patch.logoUrl !== undefined ? patch.logoUrl : existing.logo_url;
         const nextBrand =
           patch.brandDefaultsJson !== undefined
             ? patch.brandDefaultsJson
@@ -630,18 +706,26 @@ export function createPrismaTenantRepository(
           UPDATE "organizations"
           SET
             "name" = ${nextName},
+            "slug" = ${nextSlug}::citext,
             "legal_name" = ${nextLegalName},
+            "organization_type" = ${nextOrgType},
+            "industry" = ${nextIndustry},
+            "organization_size" = ${nextOrgSize},
+            "description" = ${nextDescription},
             "website_url" = ${nextWebsite},
+            "contact_email" = ${nextContactEmail},
+            "contact_phone" = ${nextContactPhone},
+            "logo_url" = ${nextLogoUrl},
             "brand_defaults_jsonb" = ${JSON.stringify(nextBrand)}::jsonb,
             "lock_version" = "lock_version" + 1,
             "updated_at" = ${now}
           WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${organizationId}::uuid
         `;
 
-        if (patch.name) {
+        if (patch.name || patch.slug) {
           await tx.$executeRaw`
             UPDATE "tenants"
-            SET "name" = ${patch.name}, "updated_at" = ${now}
+            SET "name" = ${nextName}, "slug" = ${nextSlug}::citext, "updated_at" = ${now}
             WHERE "id" = ${ctx.tenantId}::uuid
           `;
         }
@@ -658,8 +742,8 @@ export function createPrismaTenantRepository(
             ${ORG_AUDIT_ACTIONS.ORGANIZATION_UPDATED},
             'ORGANIZATION',
             ${organizationId}::uuid,
-            ${JSON.stringify({ name: existing.name, legalName: existing.legal_name })}::jsonb,
-            ${JSON.stringify({ name: nextName, legalName: nextLegalName })}::jsonb,
+            ${JSON.stringify({ name: existing.name, slug: String(existing.slug), legalName: existing.legal_name })}::jsonb,
+            ${JSON.stringify({ name: nextName, slug: nextSlug, legalName: nextLegalName })}::jsonb,
             ${auditMeta.ipHash},
             ${auditMeta.userAgent},
             ${auditMeta.correlationId}
@@ -670,8 +754,16 @@ export function createPrismaTenantRepository(
           {
             ...mapOrgRow(existing),
             name: nextName,
+            slug: nextSlug,
             legalName: nextLegalName,
+            organizationType: nextOrgType,
+            industry: nextIndustry,
+            organizationSize: nextOrgSize,
+            description: nextDescription,
             websiteUrl: nextWebsite,
+            contactEmail: nextContactEmail,
+            contactPhone: nextContactPhone,
+            logoUrl: nextLogoUrl,
             brandDefaultsJson: nextBrand,
             updatedAt: now,
           },
