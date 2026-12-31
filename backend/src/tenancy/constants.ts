@@ -75,7 +75,43 @@ export const ORG_AUDIT_ACTIONS = {
   TENANT_SWITCHED: 'tenant.switched',
   SETTINGS_UPDATED: 'organization.settings_updated',
   SETTINGS_RESET: 'organization.settings_reset',
+  MEMBER_ADDED: 'member.added',
+  MEMBER_ROLE_UPDATED: 'member.role_updated',
+  MEMBER_SUSPENDED: 'member.suspended',
+  MEMBER_REACTIVATED: 'member.reactivated',
+  MEMBER_REMOVED: 'member.removed',
 } as const;
+
+export const MEMBERSHIP_STATUSES = [
+  'PENDING',
+  'ACTIVE',
+  'SUSPENDED',
+  'REMOVED',
+  'DECLINED',
+  'EXPIRED',
+] as const;
+
+export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
+
+export const VALID_MEMBERSHIP_STATUS_TRANSITIONS: Readonly<
+  Record<MembershipStatus, readonly MembershipStatus[]>
+> = Object.freeze({
+  PENDING: ['ACTIVE', 'DECLINED', 'EXPIRED', 'REMOVED'],
+  ACTIVE: ['SUSPENDED', 'REMOVED'],
+  SUSPENDED: ['ACTIVE', 'REMOVED'],
+  REMOVED: ['ACTIVE'],
+  DECLINED: ['PENDING'],
+  EXPIRED: ['PENDING'],
+});
+
+export const CANONICAL_ROLE_RANKS: Readonly<Record<string, number>> = Object.freeze({
+  ORG_OWNER: 100,
+  ORG_ADMIN: 80,
+  EVENT_MANAGER: 60,
+  FINANCE_MANAGER: 50,
+  STAFF: 30,
+  VIEWER: 10,
+});
 
 export type OrgAuditAction = (typeof ORG_AUDIT_ACTIONS)[keyof typeof ORG_AUDIT_ACTIONS];
 

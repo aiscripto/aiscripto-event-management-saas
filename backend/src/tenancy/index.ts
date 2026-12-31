@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { AuthService } from '../auth/service.ts';
 import type { PrismaDatabaseClient } from '../database/prisma.ts';
+import { createOrganizationMembershipService } from './membership-service.ts';
 import { createPrismaTenantRepository } from './repository.ts';
 import { createTenantService, type TenantService } from './service.ts';
 import { createOrganizationSettingsService } from './settings-service.ts';
@@ -17,6 +18,8 @@ export {
   type ResourcePolicyRequest,
 } from './authorization.ts';
 export {
+  CANONICAL_ROLE_RANKS,
+  MEMBERSHIP_STATUSES,
   ORG_AUDIT_ACTIONS,
   ORGANIZATION_SIZES,
   ORGANIZATION_TYPES,
@@ -24,8 +27,10 @@ export {
   TENANT_HEADERS,
   TENANT_OPERATIONAL_STATUSES,
   TENANT_STATUSES,
+  VALID_MEMBERSHIP_STATUS_TRANSITIONS,
   VALID_TENANT_STATUS_TRANSITIONS,
   WORKSPACE_STATUSES,
+  type MembershipStatus,
   type OrgAuditAction,
   type OrganizationSize,
   type OrganizationType,
@@ -122,6 +127,13 @@ export {
   type OrganizationSettingsService,
 } from './settings-service.ts';
 
+export {
+  createOrganizationMembershipService,
+  getRoleRank,
+  type OrganizationMemberRecord,
+  type OrganizationMembershipService,
+} from './membership-service.ts';
+
 export function createDefaultTenantService(params: {
   prisma: PrismaDatabaseClient;
   authService: AuthService;
@@ -132,10 +144,15 @@ export function createDefaultTenantService(params: {
     prisma: params.prisma,
     logger: params.logger,
   });
+  const membershipService = createOrganizationMembershipService({
+    prisma: params.prisma,
+    logger: params.logger,
+  });
   return createTenantService({
     repository,
     authService: params.authService,
     logger: params.logger,
     settingsService,
+    membershipService,
   });
 }

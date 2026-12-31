@@ -288,15 +288,20 @@ model TeamMembership {
 }
 
 model OrgMembership {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
-  organizationId  String   @map("organization_id") @db.Uuid
-  userId          String   @map("user_id") @db.Uuid
-  roleId          String   @map("role_id") @db.Uuid
-  status          String   @default("ACTIVE") @db.VarChar(16)
-  invitedByUserId String?  @map("invited_by_user_id") @db.Uuid
-  joinedAt        DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
-  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId  String    @map("organization_id") @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  roleId          String    @map("role_id") @db.Uuid
+  status          String    @default("ACTIVE") @db.VarChar(16)
+  invitedByUserId String?   @map("invited_by_user_id") @db.Uuid
+  invitedAt       DateTime? @map("invited_at") @db.Timestamptz(3)
+  joinedAt        DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz(3)
+  removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)
+  lastActiveAt    DateTime? @map("last_active_at") @db.Timestamptz(3)
+  statusReason    String?   @map("status_reason") @db.VarChar(512)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)

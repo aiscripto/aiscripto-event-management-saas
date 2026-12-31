@@ -5,7 +5,12 @@ import type { AuthRequestMeta, AuthService } from '../auth/service.ts';
 import type { AppConfig } from '../config/config.ts';
 import { BadRequestError, ServiceUnavailableError, ValidationError } from '../errors/app-error.ts';
 import { asyncHandler } from '../middleware/error-handler.ts';
-import { ORGANIZATION_SIZES, ORGANIZATION_TYPES } from './constants.ts';
+import {
+  MEMBERSHIP_STATUSES,
+  ORGANIZATION_SIZES,
+  ORGANIZATION_TYPES,
+  type MembershipStatus,
+} from './constants.ts';
 import { createTenantGuards, type TenantAuthenticatedRequest } from './middleware.ts';
 import type { TenantService } from './service.ts';
 import { isSettingsCategory } from './settings-service.ts';
@@ -59,6 +64,19 @@ const updateTenantStatusBodySchema = z
 const lifecycleReasonBodySchema = z
   .object({
     reason: z.string().trim().min(3).max(512).optional(),
+  })
+  .strict();
+
+const addMemberBodySchema = z
+  .object({
+    email: z.string().trim().email().max(255),
+    roleCode: z.string().trim().min(2).max(64),
+  })
+  .strict();
+
+const updateMemberRoleBodySchema = z
+  .object({
+    roleCode: z.string().trim().min(2).max(64),
   })
   .strict();
 
@@ -116,6 +134,23 @@ export function registerTenantRoutes(
     allowedOrigins: config.app.corsAllowedOrigins,
   });
   const tenantGuards = createTenantGuards(tenantService);
+
+  // GET /api/v1/users/me/memberships — Retrieve current user's organizations and memberships
+  app.get(
+    '/api/v1/users/me/memberships',
+    (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+    authGuards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const memberships = await tenantService.listUserTenants(req.auth!);
+      res.status(200).json({
+        data: { memberships },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
 
   // POST /api/v1/auth/switch-tenant — Re-scope active tenant JWT after membership verification
   app.post(
@@ -315,6 +350,227 @@ export function registerTenantRoutes(
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',
         },
+      });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Organization Membership Management Routes (PROMPT 036)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/current/members/me',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const ctx = req.tenantContext!;
+      res.status(200).json({
+        data: {
+          membership: {
+            id: ctx.membershipId,
+            tenantId: ctx.tenantId,
+            organizationId: ctx.organizationId,
+            userId: ctx.userId,
+            roleId: ctx.roleId,
+            roleCode: ctx.roleCode,
+            roleName: ctx.roleName,
+            status: 'ACTIVE',
+            permissions: Array.from(ctx.permissions),
+          },
+        },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/members',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const cursorId = typeof req.query['cursor'] === 'string' ? req.query['cursor'] : undefined;
+      const rawLimit = typeof req.query['limit'] === 'string' ? Number(req.query['limit']) : undefined;
+      const rawStatus = typeof req.query['status'] === 'string' ? req.query['status'].toUpperCase() : undefined;
+      const status =
+        rawStatus && (MEMBERSHIP_STATUSES as readonly string[]).includes(rawStatus)
+          ? (rawStatus as MembershipStatus)
+          : undefined;
+
+      const page = await tenantService.memberships.listMembers(req.tenantContext!, {
+        q,
+        status,
+        cursorId,
+        limit: rawLimit,
+      });
+      res.status(200).json({
+        data: { members: page.items, pageInfo: page.pageInfo },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/members',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const input = parseBodyOrThrow(addMemberBodySchema, req.body);
+      const member = await tenantService.memberships.addMember(
+        req.tenantContext!,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/members/:membershipId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const mid = uuidParamSchema.safeParse(req.params['membershipId']);
+      if (!mid.success) {
+        throw new ValidationError([
+          { field: 'membershipId', rule: 'INVALID_UUID', message: 'membershipId must be a valid UUID.' },
+        ]);
+      }
+      const member = await tenantService.memberships.getMemberById(req.tenantContext!, mid.data);
+      res.status(200).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/members/:membershipId/role',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'admin'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const mid = uuidParamSchema.safeParse(req.params['membershipId']);
+      if (!mid.success) {
+        throw new ValidationError([
+          { field: 'membershipId', rule: 'INVALID_UUID', message: 'membershipId must be a valid UUID.' },
+        ]);
+      }
+      const input = parseBodyOrThrow(updateMemberRoleBodySchema, req.body);
+      const member = await tenantService.memberships.updateMemberRole(
+        req.tenantContext!,
+        mid.data,
+        input.roleCode,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/members/:membershipId/suspend',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const mid = uuidParamSchema.safeParse(req.params['membershipId']);
+      if (!mid.success) {
+        throw new ValidationError([
+          { field: 'membershipId', rule: 'INVALID_UUID', message: 'membershipId must be a valid UUID.' },
+        ]);
+      }
+      const input = parseBodyOrThrow(lifecycleReasonBodySchema, req.body ?? {});
+      const member = await tenantService.memberships.suspendMember(
+        req.tenantContext!,
+        mid.data,
+        input.reason ?? 'Suspended by organization administrator',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/members/:membershipId/reactivate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const mid = uuidParamSchema.safeParse(req.params['membershipId']);
+      if (!mid.success) {
+        throw new ValidationError([
+          { field: 'membershipId', rule: 'INVALID_UUID', message: 'membershipId must be a valid UUID.' },
+        ]);
+      }
+      const input = parseBodyOrThrow(lifecycleReasonBodySchema, req.body ?? {});
+      const member = await tenantService.memberships.reactivateMember(
+        req.tenantContext!,
+        mid.data,
+        input.reason ?? 'Reactivated by organization administrator',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { member },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/current/members/:membershipId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('member', 'delete'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.memberships) {
+        throw new ServiceUnavailableError('Membership service is not configured.', 30);
+      }
+      const mid = uuidParamSchema.safeParse(req.params['membershipId']);
+      if (!mid.success) {
+        throw new ValidationError([
+          { field: 'membershipId', rule: 'INVALID_UUID', message: 'membershipId must be a valid UUID.' },
+        ]);
+      }
+      const input = parseBodyOrThrow(lifecycleReasonBodySchema, req.body ?? {});
+      const result = await tenantService.memberships.removeMember(
+        req.tenantContext!,
+        mid.data,
+        input.reason ?? 'Removed by organization administrator',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
   );

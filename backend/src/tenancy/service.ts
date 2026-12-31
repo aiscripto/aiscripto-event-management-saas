@@ -30,6 +30,7 @@ import {
   sanitizeTenantSearchQuery,
   type TenantPaginatedResult,
 } from './data-access.ts';
+import type { OrganizationMembershipService } from './membership-service.ts';
 import type { OrganizationSettingsService } from './settings-service.ts';
 import type {
   OrganizationRecord,
@@ -85,11 +86,13 @@ export interface TenantServiceOptions {
   readonly authService: AuthService;
   readonly logger: Logger;
   readonly settingsService?: OrganizationSettingsService;
+  readonly membershipService?: OrganizationMembershipService;
 }
 
 export interface TenantService {
   readonly isDatabaseConfigured: boolean;
   readonly settings?: OrganizationSettingsService;
+  readonly memberships?: OrganizationMembershipService;
   checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult>;
   listUserTenants(auth: AuthenticatedContext): Promise<readonly UserTenantSummary[]>;
   provisionTenant(
@@ -234,6 +237,7 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
       return repository.configured;
     },
     settings: options.settingsService,
+    memberships: options.membershipService,
 
     async checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult> {
       const normalizedSlug = normalizeTenantSlug(rawSlug);
