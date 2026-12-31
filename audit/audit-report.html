@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EventFlow OS — Baseline Security &amp; Architecture Audit</title>
+<style>
+:root{
+  --bg:#F6F8FC;--surface:#fff;--surface-2:#EEF2F9;--line:#D5DCE8;--ink:#0B1630;--ink-2:#3D4A63;--ink-3:#5A6780;
+  --accent:#1D46F3;--accent-ink:#0A2DC1;--accent-soft:#EAF0FF;
+  --crit:#B91C1C;--crit-bg:#FEE2E2;--high:#C2410C;--high-bg:#FFEDD5;--med:#A15C07;--med-bg:#FEF3C7;--low:#475569;--low-bg:#E2E8F0;
+  --ok:#15803D;--bad:#B91C1C;--warn:#A15C07;
+  --display:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;--radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0F1E;--surface:#111827;--surface-2:#1A2234;--line:#2A3550;--ink:#F3F6FC;--ink-2:#C5CEDF;--ink-3:#98A3B8;
+  --accent:#2F5BFF;--accent-ink:#7AA2FF;--accent-soft:#14204A;
+  --crit:#F87171;--crit-bg:#450A0A;--high:#FB923C;--high-bg:#431407;--med:#FBBF24;--med-bg:#3D2604;--low:#CBD5E1;--low-bg:#243049;
+  --ok:#4ADE80;--bad:#F87171;--warn:#FBBF24;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0F1E;--surface:#111827;--surface-2:#1A2234;--line:#2A3550;--ink:#F3F6FC;--ink-2:#C5CEDF;--ink-3:#98A3B8;
+  --accent:#2F5BFF;--accent-ink:#7AA2FF;--accent-soft:#14204A;
+  --crit:#F87171;--crit-bg:#450A0A;--high:#FB923C;--high-bg:#431407;--med:#FBBF24;--med-bg:#3D2604;--low:#CBD5E1;--low-bg:#243049;
+  --ok:#4ADE80;--bad:#F87171;--warn:#FBBF24;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding:0 16px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:0;align-self:start;padding-top:32px;max-height:100vh;overflow:auto}
+nav.toc .brand{font:800 14px/1 var(--display);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+nav.toc a{display:block;color:var(--ink-3);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:6px}
+nav.toc a:hover{color:var(--ink);background:var(--surface-2)}
+#themeBtn{font:600 12px var(--body);background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.mobile-toc{display:none;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.mobile-toc a{white-space:nowrap;font-size:13px;color:var(--ink-2);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+@media (max-width:960px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{display:none}.mobile-toc{display:flex}}
+main{min-width:0;padding-top:32px}
+section{padding-block:36px 8px;border-top:1px solid var(--line);scroll-margin-top:56px}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.12;font-weight:800}
+h2{font-size:23px;font-weight:700;margin-bottom:6px}
+h3{font-size:16px;font-weight:700;margin-bottom:6px}
+h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:14px 0 6px}
+p{margin:0 0 10px;color:var(--ink-2);max-width:78ch}
+.sub{color:var(--ink-3);margin-bottom:16px}
+.muted{color:var(--ink-3)}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--accent-ink)}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
+.top{padding-bottom:20px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:13.5px;color:var(--ink-3)}
+.meta b{color:var(--ink);font-weight:600}
+.banner{margin-top:16px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--high);background:var(--surface);border-radius:8px;font-size:13.5px;color:var(--ink-2)}
+.lead{font-size:17px;color:var(--ink);max-width:68ch;margin:0 0 8px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:12px}
+.grade{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;border:6px solid var(--line)}
+.grade .g{font:800 40px/1 var(--display)}
+.grade .gl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-top:-14px}
+.grade-a,.grade-b{border-color:var(--ok)}.grade-c{border-color:var(--med)}.grade-d{border-color:var(--high)}.grade-f{border-color:var(--crit)}
+@media (max-width:640px){.verdict{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.tile .n{font:800 28px/1 var(--display)}.tile .l{font-size:13px;color:var(--ink-3);margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card ol,.card ul{margin:6px 0 0;padding-left:20px;color:var(--ink-2)}.card li{margin-bottom:6px}
+.ids{white-space:nowrap}
+.idlink{font-family:var(--mono);font-size:.86em;text-decoration:none;border-bottom:1px dotted var(--accent-ink)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+td.num{width:44px;font-weight:700;white-space:nowrap}
+.idlink{white-space:nowrap}
+@media (max-width:760px){table{display:block;overflow-x:auto}}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--body);padding:4px 8px;border-radius:999px;background:var(--low-bg);color:var(--low);white-space:nowrap}
+.pill b{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1.5px solid currentColor;font-size:10px}
+.sev-critical.pill,.chip.sev-critical{background:var(--crit-bg);color:var(--crit)}
+.sev-high.pill,.chip.sev-high{background:var(--high-bg);color:var(--high)}
+.sev-medium.pill,.chip.sev-medium{background:var(--med-bg);color:var(--med)}
+.sev-low.pill,.chip.sev-low{background:var(--low-bg);color:var(--low)}
+.pill.urg{background:var(--accent-soft);color:var(--accent-ink)}
+.pill.area{background:var(--surface-2);color:var(--ink-2)}
+.pill.qw{background:var(--accent);color:#fff}
+.pill.chk{background:var(--high-bg);color:var(--high)}
+.pill.seq{background:var(--ink);color:var(--bg)}
+.pill.conf-confirmed{background:var(--surface-2);color:var(--ok)}.pill.conf-suspected{background:var(--surface-2);color:var(--warn)}.pill.conf-likely{background:var(--surface-2);color:var(--ink-2)}
+.pill.diff-new{background:var(--accent);color:#fff}.pill.diff-reg{background:var(--crit);color:#fff}
+.score-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 40px;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.score-row .name{font-weight:600}.score-row .why{display:block;font-weight:400;font-size:13px;color:var(--ink-3)}
+.bar{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px}
+.bar .bad{background:var(--bad)}.bar .warn{background:var(--warn)}.bar .good{background:var(--accent)}
+.score-row .v{font:700 15px var(--display);text-align:right}
+@media (max-width:640px){.score-row{grid-template-columns:1fr 40px}.score-row .bar{grid-column:1/-1;order:3}}
+table.heat td,table.heat th{text-align:center;height:64px}
+table.heat th[scope=row]{width:80px}
+.hm{font-size:12px}.hm-0,.hm-1{background:var(--low-bg)}.hm-2{background:var(--med-bg)}.hm-3{background:var(--high-bg)}.hm-4{background:var(--crit-bg)}
+.wave-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.wave-id{font:700 12px var(--mono);background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:6px}
+.why-order{border-left:3px solid var(--accent);padding-left:10px}
+.wlist{padding-left:20px;margin:0}.wlist li{margin-bottom:4px}
+.steps{padding-left:20px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;font:600 13px var(--body);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip b{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;border:1.5px solid currentColor;font-size:10px}
+.chip[aria-pressed=false]{opacity:.45;background:var(--surface);color:var(--ink-3)}
+select,input[type=search]{font:14px var(--body);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input[type=search]{min-width:220px;flex:1}
+.f{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--low);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.f.sev-critical{border-left-color:var(--crit)}.f.sev-high{border-left-color:var(--high)}.f.sev-medium{border-left-color:var(--med)}
+.f[hidden]{display:none}
+.f-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.f-id{font:700 12px var(--mono);color:var(--ink-3)}.f-title{font:700 16px var(--display)}
+.f-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.f-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:4px 20px}
+.f-body>div{min-width:0}
+.f-body p,.f-foot span,.f-title,.card p,.card li,td{overflow-wrap:anywhere}
+.f-body p{margin-bottom:6px}
+.f{min-width:0}
+.locs{display:flex;gap:6px;flex-wrap:wrap}
+.f-foot{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.diffline{color:var(--ink-2)}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--ink-2:#222;--ink-3:#444}
+  nav.toc,.mobile-toc,.toolbar,#themeBtn{display:none}
+  .wrap{display:block}body{padding:0}
+  .f,.card,table,tr{break-inside:avoid}
+  h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Sections"><div class="brand"><span>Audit report</span><button id="themeBtn" type="button" aria-label="Switch theme">Theme</button></div><a href="#summary">Summary</a><a href="#fix-first">Fix first</a><a href="#scorecard">Scorecard</a><a href="#heatmap">Heat map</a><a href="#plan">Fix plan</a><a href="#chains">Attack chains</a><a href="#findings">Findings</a><a href="#strengths">Strengths</a><a href="#coverage">Coverage</a><a href="#tools">Tools</a><a href="#appendix">Appendix</a></nav>
+<main>
+<nav class="mobile-toc" aria-label="Sections"><a href="#summary">Summary</a><a href="#fix-first">Fix first</a><a href="#scorecard">Scorecard</a><a href="#heatmap">Heat map</a><a href="#plan">Fix plan</a><a href="#chains">Attack chains</a><a href="#findings">Findings</a><a href="#strengths">Strengths</a><a href="#coverage">Coverage</a><a href="#tools">Tools</a><a href="#appendix">Appendix</a></nav>
+<header class="top">
+  <div class="eyebrow">Confidential · Audit report</div>
+  <h1>EventFlow OS — Baseline Security &amp; Architecture Audit</h1>
+  <div class="meta"><span><b>Date</b> 2026-12-31</span><span><b>Mode</b> AUDIT-ONLY</span><span><b>Scope</b> Separated frontend/ (Next.js 16) and backend/ (Express + Prisma 7 + PostgreSQL 18), standard depth</span><span><b>Auditor</b> AI audit agent, verified against live repository checks</span><span><b>Kit</b> 0.1.0</span><span><b>backend</b> main <code>43d0529</code></span><span><b>frontend</b> main <code>43d0529</code></span></div>
+  <div class="banner" role="note">This report describes weaknesses in a system. Share it only with people who need it. Secret values are masked.</div>
+</header><section id="summary"><h2>Executive summary</h2>
+    <div class="verdict">
+      <div class="grade grade-b" aria-label="Overall grade B"><div class="g">B</div><div class="gl">Overall grade</div></div>
+      <div>
+        <p class="lead">Separated Next.js 16 + Express/Prisma 7 baseline passes CI/security checks with zero Critical findings; 6 Medium/Low items tracked for upcoming phases.</p>
+        <p class="sub">Zero Critical or High findings open; frontend CVE posture is clean (0 vulnerabilities); 6 tracked Medium/Low improvements across audit RLS, nonce CSP, ESLint parity, and Phase 10+ domain persistence.</p>
+        
+      </div>
+    </div>
+    <div class="tiles"><div class="tile sev-critical"><div class="n">0</div><div class="l"><span class="pill sev-critical" title="Critical"><b aria-hidden="true">C</b>Critical</span></div></div><div class="tile sev-high"><div class="n">0</div><div class="l"><span class="pill sev-high" title="High"><b aria-hidden="true">H</b>High</span></div></div><div class="tile sev-medium"><div class="n">3</div><div class="l"><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></div></div><div class="tile sev-low"><div class="n">3</div><div class="l"><span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span></div></div><div class="tile"><div class="n">6</div><div class="l">Open findings</div></div><div class="tile"><div class="n">0</div><div class="l">Quick wins</div></div></div>
+    <div class="two">
+      <div class="card"><h3>Top risks</h3><ol><li>Pre-tenant auth events (tenant_id IS NULL) fail auth_audit_logs RLS insert under app_runtime until Phase 08 policy update. <span class="ids"><a class="idlink" href="#f-DATA-001">DATA-001</a></span></li><li>Frontend CSP currently permits unsafe-inline/unsafe-eval for Next.js runtime; production should enforce per-request nonces. <span class="ids"><a class="idlink" href="#f-SEC-001">SEC-001</a></span></li><li>Live PostgreSQL RLS integration tests skip when TEST_DATABASE_URL is not passed to Vitest. <span class="ids"><a class="idlink" href="#f-TST-001">TST-001</a></span></li></ol></div>
+      <div class="card"><h3>Do this week</h3><ul><li>Enable nonce-based CSP in Next.js middleware before staging/production launch (SEC-001).</li><li>Provision a dedicated audit-writer or Phase 08 policy rule for pre-tenant auth_audit_logs rows (DATA-001).</li><li>Wire ESLint flat config for Next.js 16 + TypeScript in frontend/ (QLT-001).</li></ul></div>
+    </div></section><section id="fix-first"><h2>Fix first</h2><p class="sub">The best order to start. The full order is in the fix plan and the findings list.</p><table><thead><tr><th>#</th><th>ID</th><th>Issue</th><th>Severity</th><th>Urgency</th><th>Effort</th><th>Why now</th></tr></thead><tbody><tr><td class="num">1</td><td><a class="idlink" href="#f-DATA-001">DATA-001</a></td><td>Pre-tenant auth_audit_logs inserts fail RLS under app_runtime</td><td><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></td><td><span class="pill urg" title="Next release">U2 Next release</span></td><td>S</td><td class="muted">Ensures pre-tenant registration and login failures persist to PostgreSQL auth_audit_logs under app_runtime.</td></tr><tr><td class="num">2</td><td><a class="idlink" href="#f-TST-001">TST-001</a></td><td>Live PostgreSQL RLS integration test skips by default and seeds via app_runtime</td><td><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></td><td><span class="pill urg" title="This sprint">U1 This sprint</span></td><td>S</td><td class="muted">Runs live PostgreSQL RLS &amp; constraint checks automatically in CI alongside unit tests.</td></tr><tr><td class="num">3</td><td><a class="idlink" href="#f-SEC-001">SEC-001</a></td><td>Frontend CSP includes unsafe-inline and unsafe-eval</td><td><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></td><td><span class="pill urg" title="Next release">U2 Next release</span></td><td>M</td><td class="muted">Hardens frontend CSP by removing unsafe-inline and unsafe-eval in production.</td></tr></tbody></table></section><section id="scorecard"><h2>Scorecard</h2><p class="sub">0 = absent or broken · 3 = acceptable · 5 = excellent</p><div class="score"><div class="score-row"><div class="name">Security<span class="why">Argon2id + EdDSA JWTs in memory, rotating HttpOnly cookies, CSRF checks, BFF proxy path validation, zero frontend CVEs, and zero secrets in git.</span></div><div class="bar" role="img" aria-label="Security: 4.5 out of 5"><span class="good" style="width:90%"></span></div><div class="v">4.5</div></div><div class="score-row"><div class="name">Architecture<span class="why">Cleanly separated Next.js 16 frontend and Express + Prisma 7 backend with strict boundary checks; starter UI modules await Phase 10-22 backend APIs.</span></div><div class="bar" role="img" aria-label="Architecture: 4.5 out of 5"><span class="good" style="width:90%"></span></div><div class="v">4.5</div></div><div class="score-row"><div class="name">Data<span class="why">186-table PostgreSQL 18 schema, FORCE RLS, composite FKs, and 4 applied migrations; pre-tenant auth_audit_logs insert under app_runtime deferred to Phase 08.</span></div><div class="bar" role="img" aria-label="Data: 4 out of 5"><span class="good" style="width:80%"></span></div><div class="v">4.0</div></div><div class="score-row"><div class="name">Testing<span class="why">77 unit and Supertest integration tests pass; live PostgreSQL RLS suite requires explicit TEST_DATABASE_URL.</span></div><div class="bar" role="img" aria-label="Testing: 4 out of 5"><span class="good" style="width:80%"></span></div><div class="v">4.0</div></div><div class="score-row"><div class="name">Dependencies<span class="why">Frontend has 0 vulnerabilities on Next.js 16.5.3; backend carries 4 transitive dev-CLI advisories under pinned Prisma 7.10.1.</span></div><div class="bar" role="img" aria-label="Dependencies: 4 out of 5"><span class="good" style="width:80%"></span></div><div class="v">4.0</div></div><div class="score-row"><div class="name">Code health<span class="why">Strict TypeScript checks pass on both tiers; ESLint gate in frontend/ awaits ESLint v9 flat config setup.</span></div><div class="bar" role="img" aria-label="Code health: 4 out of 5"><span class="good" style="width:80%"></span></div><div class="v">4.0</div></div><div class="score-row"><div class="name">CI/CD and supply chain<span class="why">Separate frontend-ci, backend-ci, hygiene-and-security, and non-root Dockerfiles with secret scanning.</span></div><div class="bar" role="img" aria-label="CI/CD and supply chain: 4.5 out of 5"><span class="good" style="width:90%"></span></div><div class="v">4.5</div></div><div class="score-row"><div class="name">Documentation<span class="why">Comprehensive specs across docs/ (Prompts 001-026) and synchronized audit/ kit.</span></div><div class="bar" role="img" aria-label="Documentation: 5 out of 5"><span class="good" style="width:100%"></span></div><div class="v">5.0</div></div></div></section><section id="heatmap"><h2>Risk heat map</h2><table class="heat"><thead><tr><th></th><th scope="col">Low</th><th scope="col">Medium</th><th scope="col">High</th></tr></thead><tbody><tr><th scope="row">High</th><td class="hm hm-2"></td><td class="hm hm-3"></td><td class="hm hm-4"></td></tr><tr><th scope="row">Medium</th><td class="hm hm-1"><a class="idlink" href="#f-SEC-001">SEC-001</a></td><td class="hm hm-2"><a class="idlink" href="#f-TST-001">TST-001</a></td><td class="hm hm-3"></td></tr><tr><th scope="row">Low</th><td class="hm hm-0"><a class="idlink" href="#f-ARC-001">ARC-001</a> <a class="idlink" href="#f-QLT-001">QLT-001</a> <a class="idlink" href="#f-DEP-001">DEP-001</a></td><td class="hm hm-1"></td><td class="hm hm-2"><a class="idlink" href="#f-DATA-001">DATA-001</a></td></tr></tbody></table><p class="sub">Rows: impact. Columns: likelihood. Only findings with both ratings appear.</p></section><section id="plan"><h2>Fix plan</h2><p class="sub">Waves run in order. A wave ends in a checkpoint when marked. The order is a recommendation based on urgency, dependencies, effort and risk.</p><div class="waves"><article class="card wave" id="w-W1">
+      <div class="wave-head"><span class="wave-id">W1</span><h3>Testing, Lint &amp; RLS Audit Trail Hardening</h3><span class="pill area">Engineering</span><span class="pill chk">Checkpoint</span></div>
+      <p>Enable live RLS tests in CI, add frontend ESLint + jsx-a11y gate, and prepare Phase 08 audit writer.</p>
+      <p class="muted"><b>3</b> findings (2 Medium · 1 Low) · effort about 1 day</p>
+      <p class="why-order"><b>Why this order:</b> Quick wins with low regression risk that harden automated test and audit verification.</p>
+      <h4>Exit criteria</h4><ul><li>database-rls-and-constraints.test.ts passes all 4 tests against live PostgreSQL.</li><li>frontend lint passes with zero warnings in CI.</li><li>Pre-tenant auth_audit_logs inserts persist cleanly under app_runtime or SECURITY DEFINER.</li></ul>
+      <h4>Findings, in order</h4>
+      <ol class="wlist"><li><a class="idlink" href="#f-TST-001">TST-001</a> Live PostgreSQL RLS integration test skips by default and seeds via app_runtime <span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></li><li><a class="idlink" href="#f-DATA-001">DATA-001</a> Pre-tenant auth_audit_logs inserts fail RLS under app_runtime <span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></li><li><a class="idlink" href="#f-QLT-001">QLT-001</a> Frontend ESLint runner is configured without installed ESLint dependencies <span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span></li></ol>
+    </article><article class="card wave" id="w-W2">
+      <div class="wave-head"><span class="wave-id">W2</span><h3>Production CSP &amp; Sequential Domain Persistence</h3><span class="pill area">Platform</span><span class="pill chk">Checkpoint</span></div>
+      <p>Move frontend CSP to per-request nonces and migrate workspace modules to PostgreSQL across Phases 10-22.</p>
+      <p class="muted"><b>3</b> findings (1 Medium · 2 Low) · effort Phased across roadmap</p>
+      <p class="why-order"><b>Why this order:</b> SEC-001 is needed before staging/production exposure; ARC-001 tracks upcoming roadmap phases.</p>
+      <h4>Exit criteria</h4><ul><li>Production Next.js responses use nonce-based script-src without unsafe-eval.</li><li>Domain UI views read/write PostgreSQL via /api/v1 endpoints.</li></ul>
+      <h4>Findings, in order</h4>
+      <ol class="wlist"><li><a class="idlink" href="#f-SEC-001">SEC-001</a> Frontend CSP includes unsafe-inline and unsafe-eval <span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span></li><li><a class="idlink" href="#f-DEP-001">DEP-001</a> Backend transitive Prisma 7 CLI dependencies flag 4 npm audit advisories <span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span></li><li><a class="idlink" href="#f-ARC-001">ARC-001</a> Starter workspace views still persist demo data in browser localStorage <span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span></li></ol>
+    </article></div></section><section id="chains"><h2>Attack chains</h2><p class="sub">Combinations of findings that are worse together.</p><article class="card"><h3>CHAIN-1 · Pre-tenant auth events rely on Pino logs only while live DB audit test skips</h3><ol class="steps"><li>User registers or fails login before belonging to a tenant (tenant_id IS NULL).</li><li>auth_audit_logs RLS INSERT policy blocks app_runtime when current_setting(&#39;app.current_tenant_id&#39;) is empty (DATA-001).</li><li>Default npm test skips live RLS suite without TEST_DATABASE_URL (TST-001).</li></ol><p class="muted">Findings: <a class="idlink" href="#f-DATA-001">DATA-001</a> <a class="idlink" href="#f-TST-001">TST-001</a></p><p><b>Cheapest place to break it:</b> <a class="idlink" href="#f-DATA-001">DATA-001</a></p></article></section><section id="findings"><h2>Findings</h2>
+    <div class="toolbar">
+      <div class="chips" id="sevChips"><button type="button" class="chip sev-critical" aria-pressed="true" data-k="Critical"><b aria-hidden="true">C</b>Critical</button><button type="button" class="chip sev-high" aria-pressed="true" data-k="High"><b aria-hidden="true">H</b>High</button><button type="button" class="chip sev-medium" aria-pressed="true" data-k="Medium"><b aria-hidden="true">M</b>Medium</button><button type="button" class="chip sev-low" aria-pressed="true" data-k="Low"><b aria-hidden="true">L</b>Low</button></div>
+      <select id="fUrg" aria-label="Urgency"><option value="">All urgency</option><option value="U0">U0 Now</option><option value="U1">U1 This sprint</option><option value="U2">U2 Next release</option><option value="U3">U3 Planned</option><option value="U4">U4 Backlog</option></select>
+      <select id="fDim" aria-label="Dimension"><option value="">All dimensions</option><option value="architecture">Architecture</option><option value="code-health">Code health</option><option value="data">Data</option><option value="dependencies">Dependencies</option><option value="security">Security</option><option value="testing">Testing</option></select>
+      <select id="fRepo" aria-label="Repository"><option value="">All repositories</option><option value="backend">backend</option><option value="frontend">frontend</option></select>
+      <select id="fSort" aria-label="Sort"><option value="seq">Recommended order</option><option value="sev">Severity</option></select>
+      <input id="fSearch" type="search" placeholder="Search ID, file or word" aria-label="Search findings">
+    </div>
+    <p class="sub" id="fCount" aria-live="polite">Showing 6 of 6 findings</p>
+    <div id="fList"><article class="f sev-medium" id="f-TST-001" data-sev="Medium" data-urg="U1" data-dim="testing" data-repo="backend" data-seq="1" data-sevrank="2" data-q="tst-001 live postgresql rls integration test skips by default and seeds via app_runtime running npm test skips database-rls-and-constraints.test.ts when test_database_url/database_url is absent from process.env; running with app_runtime fails on seedtier1systemreference inserting tenant_id=null into role_permissions. use direct_database_url for seeding inside database-rls-and-constraints.test.ts while running tenant isolation assertions under app_runtime, and add a postgres service container in ci. testing backend/tests/integration/database-rls-and-constraints.test.ts:52">
+      <div class="f-head"><span class="f-id">TST-001</span><span class="f-title">Live PostgreSQL RLS integration test skips by default and seeds via app_runtime</span></div>
+      <div class="f-pills"><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span><span class="pill urg" title="This sprint">U1 This sprint</span><span class="pill area">Testing</span><span class="pill area">backend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort S (~2h)</span><span class="pill area">Fix risk low</span><span class="pill seq" title="Recommended order">#1</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>Running npm test skips database-rls-and-constraints.test.ts when TEST_DATABASE_URL/DATABASE_URL is absent from process.env; running with app_runtime fails on seedTier1SystemReference inserting tenant_id=NULL into role_permissions.</p><p class="locs"><code>backend/tests/integration/database-rls-and-constraints.test.ts:52</code></p></div>
+        <div><b>Fix</b><p>Use DIRECT_DATABASE_URL for seeding inside database-rls-and-constraints.test.ts while running tenant isolation assertions under app_runtime, and add a Postgres service container in CI.</p><p><b>Proof test:</b> Execute TEST_DATABASE_URL=... npm --prefix backend run test:integration and verify all 4 RLS tests pass.</p></div>
+        <div><b>Why it matters</b><p>Automated RLS and composite FK constraint tests do not execute during default npm test runs without explicit env setup.</p></div>
+        <div><b>Root cause</b><p>Test file calls seedTier1SystemReference with DATABASE_URL (app_runtime) instead of DIRECT_DATABASE_URL, and Vitest does not load backend/.env automatically.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> Keeping live RLS verification active in local/CI runs prevents silent schema or policy regressions.</span><span><b>Wave:</b> <a href="#w-W1">W1</a></span></div>
+    </article><article class="f sev-medium" id="f-DATA-001" data-sev="Medium" data-urg="U2" data-dim="data" data-repo="backend" data-seq="2" data-sevrank="2" data-q="data-001 pre-tenant auth_audit_logs inserts fail rls under app_runtime pol_auth_audit_logs_hybrid_insert checks tenant_id = nullif(current_setting(&#39;app.current_tenant_id&#39;, true), &#39;&#39;)::uuid. when tenant_id is null during pre-tenant register/login, postgresql raises 42501 rls violation, caught by createauthauditlogger. in phase 08 (prompt 033), introduce a security definer audit-insert helper or allow controlled pre-tenant audit writes via app_audit_writer. data backend/database/migrations/20261231000300_checks_triggers_rls_and_grants/migration.sql:719 backend/src/auth/repository.ts:609">
+      <div class="f-head"><span class="f-id">DATA-001</span><span class="f-title">Pre-tenant auth_audit_logs inserts fail RLS under app_runtime</span></div>
+      <div class="f-pills"><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span><span class="pill urg" title="Next release">U2 Next release</span><span class="pill area">Data</span><span class="pill area">backend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort S (~2h)</span><span class="pill area">Fix risk low</span><span class="pill seq" title="Recommended order">#2</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>pol_auth_audit_logs_hybrid_insert checks tenant_id = NULLIF(current_setting(&#39;app.current_tenant_id&#39;, true), &#39;&#39;)::uuid. When tenant_id is NULL during pre-tenant register/login, PostgreSQL raises 42501 RLS violation, caught by createAuthAuditLogger.</p><p class="locs"><code>backend/database/migrations/20261231000300_checks_triggers_rls_and_grants/migration.sql:719</code> <code>backend/src/auth/repository.ts:609</code></p></div>
+        <div><b>Fix</b><p>In Phase 08 (Prompt 033), introduce a SECURITY DEFINER audit-insert helper or allow controlled pre-tenant audit writes via app_audit_writer.</p><p><b>Proof test:</b> Integration test verifying POST /api/v1/auth/register writes a row into auth_audit_logs under app_runtime.</p></div>
+        <div><b>Why it matters</b><p>Pre-tenant registration and login audit rows log via Pino stdout/stderr but are not stored in auth_audit_logs until a tenant context exists or a SECURITY DEFINER writer is used.</p></div>
+        <div><b>Root cause</b><p>INSERT RLS policy on auth_audit_logs does not allow tenant_id IS NULL or route inserts through an app_audit_writer SECURITY DEFINER function.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> Documented for Phase 08 RLS rollout (DOC-026); Pino dual-sink logging still captures all events and auth flows succeed.</span><span><b>Wave:</b> <a href="#w-W1">W1</a></span></div>
+    </article><article class="f sev-low" id="f-QLT-001" data-sev="Low" data-urg="U2" data-dim="code-health" data-repo="frontend" data-seq="3" data-sevrank="3" data-q="qlt-001 frontend eslint runner is configured without installed eslint dependencies frontend/package.json defines &quot;lint&quot;: &quot;next lint&quot;, while eslint and eslint-config-next are not installed in frontend/package.json devdependencies. install eslint, eslint-config-next, and eslint-plugin-jsx-a11y in frontend/ and wire npm --prefix frontend run lint into .github/workflows/ci.yml. code-health frontend/package.json:15">
+      <div class="f-head"><span class="f-id">QLT-001</span><span class="f-title">Frontend ESLint runner is configured without installed ESLint dependencies</span></div>
+      <div class="f-pills"><span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span><span class="pill urg" title="Next release">U2 Next release</span><span class="pill area">Code health</span><span class="pill area">frontend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort S (~1.5h)</span><span class="pill area">Fix risk low</span><span class="pill seq" title="Recommended order">#3</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>frontend/package.json defines &quot;lint&quot;: &quot;next lint&quot;, while eslint and eslint-config-next are not installed in frontend/package.json devDependencies.</p><p class="locs"><code>frontend/package.json:15</code></p></div>
+        <div><b>Fix</b><p>Install eslint, eslint-config-next, and eslint-plugin-jsx-a11y in frontend/ and wire npm --prefix frontend run lint into .github/workflows/ci.yml.</p><p><b>Proof test:</b> Run npm --prefix frontend run lint with zero warnings.</p></div>
+        <div><b>Why it matters</b><p>Accessibility lint rules (eslint-plugin-jsx-a11y) and React hook lint checks are not run automatically in frontend CI.</p></div>
+        <div><b>Root cause</b><p>Deferred ESLint setup during initial Next.js separation.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> tsc --noEmit and Next.js build type-check pass cleanly, but ESLint and jsx-a11y rules are not enforced yet.</span><span><b>Wave:</b> <a href="#w-W1">W1</a></span></div>
+    </article><article class="f sev-medium" id="f-SEC-001" data-sev="Medium" data-urg="U2" data-dim="security" data-repo="frontend" data-seq="4" data-sevrank="2" data-q="sec-001 frontend csp includes unsafe-inline and unsafe-eval content-security-policy header in next.config.ts sets script-src &#39;self&#39; &#39;unsafe-inline&#39; &#39;unsafe-eval&#39; and style-src &#39;self&#39; &#39;unsafe-inline&#39;. generate a cryptographic per-request nonce in frontend/src/middleware.ts for production builds and drop unsafe-eval and unsafe-inline from script-src. security frontend/next.config.ts:14 frontend/next.config.ts:15">
+      <div class="f-head"><span class="f-id">SEC-001</span><span class="f-title">Frontend CSP includes unsafe-inline and unsafe-eval</span></div>
+      <div class="f-pills"><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span><span class="pill urg" title="Next release">U2 Next release</span><span class="pill area">Security</span><span class="pill area">frontend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort M (~4h)</span><span class="pill area">Fix risk medium</span><span class="pill seq" title="Recommended order">#4</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>Content-Security-Policy header in next.config.ts sets script-src &#39;self&#39; &#39;unsafe-inline&#39; &#39;unsafe-eval&#39; and style-src &#39;self&#39; &#39;unsafe-inline&#39;.</p><p class="locs"><code>frontend/next.config.ts:14</code> <code>frontend/next.config.ts:15</code></p></div>
+        <div><b>Fix</b><p>Generate a cryptographic per-request nonce in frontend/src/middleware.ts for production builds and drop unsafe-eval and unsafe-inline from script-src.</p><p><b>Proof test:</b> Verify response headers in production Next.js server omit unsafe-eval and enforce nonce-based script-src.</p></div>
+        <div><b>Why it matters</b><p>Weakens defense-in-depth script execution restrictions if an XSS vector were ever introduced in future UI modules.</p></div>
+        <div><b>Root cause</b><p>Static header configuration in next.config.ts rather than dynamic nonce generation in Next.js middleware.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> Required during Next.js dev/bootstrap phase; tighten with per-request nonces before production release.</span><span><b>Wave:</b> <a href="#w-W2">W2</a></span></div>
+    </article><article class="f sev-low" id="f-DEP-001" data-sev="Low" data-urg="U3" data-dim="dependencies" data-repo="backend" data-seq="5" data-sevrank="3" data-q="dep-001 backend transitive prisma 7 cli dependencies flag 4 npm audit advisories npm --prefix backend audit --omit=dev reports 4 high advisories in effect &lt;=3.22.0 and mysql2 &lt;=3.24.6 pulled by prisma 7.10.1; remediation requires major upgrade to prisma@8.0.2. evaluate prisma 7 minor patch or audited prisma 8 migration gate (ud-08) once ecosystem plugins stabilize. dependencies backend/package.json:61">
+      <div class="f-head"><span class="f-id">DEP-001</span><span class="f-title">Backend transitive Prisma 7 CLI dependencies flag 4 npm audit advisories</span></div>
+      <div class="f-pills"><span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span><span class="pill urg" title="Planned">U3 Planned</span><span class="pill area">Dependencies</span><span class="pill area">backend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort M (~4h)</span><span class="pill area">Fix risk medium</span><span class="pill area">deferred</span><span class="pill seq" title="Recommended order">#5</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>npm --prefix backend audit --omit=dev reports 4 high advisories in effect &lt;=3.22.0 and mysql2 &lt;=3.24.6 pulled by prisma 7.10.1; remediation requires major upgrade to prisma@8.0.2.</p><p class="locs"><code>backend/package.json:61</code></p></div>
+        <div><b>Fix</b><p>Evaluate Prisma 7 minor patch or audited Prisma 8 migration gate (UD-08) once ecosystem plugins stabilize.</p><p><b>Proof test:</b> Re-run npm --prefix backend audit --omit=dev and npm --prefix backend test after upgrade.</p></div>
+        <div><b>Why it matters</b><p>No runtime exposure (application uses PostgreSQL via @prisma/adapter-pg, not mysql2 or effect template literals), but npm audit flags the lockfile.</p></div>
+        <div><b>Root cause</b><p>Prisma 7 CLI bundles @prisma/config with optional multi-DB drivers.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> Transitive advisories exist in @prisma/config (effect, mysql2) which is unused at runtime; Prisma 7 is pinned per DOC-013.</span><span><b>Wave:</b> <a href="#w-W2">W2</a></span></div>
+    </article><article class="f sev-low" id="f-ARC-001" data-sev="Low" data-urg="U4" data-dim="architecture" data-repo="frontend" data-seq="6" data-sevrank="3" data-q="arc-001 starter workspace views still persist demo data in browser localstorage eventflowapp.tsx reads and writes ef_events_v1, ef_form_fields_v1, ef_submissions_v1, ef_workflows_v1, ef_approvals_v1, ef_contacts_v1, and ef_ledger_v1 via window.localstorage. replace localstorage persistence per domain sequentially during phases 10-22 using real postgresql-backed api endpoints. architecture frontend/src/components/eventflowapp.tsx:105 frontend/src/components/eventflowapp.tsx:111">
+      <div class="f-head"><span class="f-id">ARC-001</span><span class="f-title">Starter workspace views still persist demo data in browser localStorage</span></div>
+      <div class="f-pills"><span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span><span class="pill urg" title="Backlog">U4 Backlog</span><span class="pill area">Architecture</span><span class="pill area">frontend</span><span class="pill conf conf-confirmed">confirmed</span><span class="pill area">Effort L (~40h)</span><span class="pill area">Fix risk low</span><span class="pill seq" title="Recommended order">#6</span></div>
+      <div class="f-body">
+        <div><b>Evidence</b><p>EventFlowApp.tsx reads and writes ef_events_v1, ef_form_fields_v1, ef_submissions_v1, ef_workflows_v1, ef_approvals_v1, ef_contacts_v1, and ef_ledger_v1 via window.localStorage.</p><p class="locs"><code>frontend/src/components/EventFlowApp.tsx:105</code> <code>frontend/src/components/EventFlowApp.tsx:111</code></p></div>
+        <div><b>Fix</b><p>Replace localStorage persistence per domain sequentially during Phases 10-22 using real PostgreSQL-backed API endpoints.</p><p><b>Proof test:</b> End-to-end tests confirming created events, forms, and bookings persist across browsers via PostgreSQL.</p></div>
+        <div><b>Why it matters</b><p>Events, forms, workflows, CRM, and ledger views inside the starter shell remain browser-local until their respective backend phases are built.</p></div>
+        <div><b>Root cause</b><p>Implementation is currently at Phase 07 (Prompt 026 Authentication); Phases 10-22 are scheduled sequentially.</p></div>
+      </div>
+      <div class="f-foot"><span><b>Urgency:</b> Expected starter workspace state until Phases 10-22 domain APIs are implemented.</span><span><b>Wave:</b> <a href="#w-W2">W2</a></span></div>
+    </article></div></section><section id="strengths"><h2>Strengths to keep</h2><div class="two"><div class="card"><h3>Zero-vulnerability Next.js 16 frontend with hardened BFF proxy</h3><p>Frontend runs Next.js 16.5.3 (0 npm audit advisories), emits X-Frame-Options, CSP, nosniff, and Referrer-Policy headers, and proxies /api/v1/* server-side with path traversal and SSRF prefix guards.</p><p class="locs"><code>frontend/next.config.ts:4</code> <code>frontend/src/app/api/v1/[...path]/route.ts:42</code></p></div><div class="card"><h3>Enterprise Argon2id + EdDSA JWT + rotating refresh session auth</h3><p>Access tokens stay strictly in JS memory, refresh tokens are 256-bit CSPRNG hashed with SHA-256 and rotated with 5s grace + family replay revocation, and DB unavailability fails closed with 503.</p><p class="locs"><code>backend/src/auth/service.ts:181</code> <code>backend/src/auth/jwt.ts:95</code></p></div><div class="card"><h3>PostgreSQL 18 schema with 186 models and FORCE ROW LEVEL SECURITY</h3><p>4 checked-in migrations, 73 CHECK constraints, 22 immutable tables, and transaction-local withTenantContext() isolation via app_runtime (NOBYPASSRLS).</p><p class="locs"><code>backend/database/rls/tenant_rls_policies.sql:1</code> <code>backend/src/database/tenant-context.ts:1</code></p></div></div></section><section id="coverage"><h2>Coverage and gaps</h2><p class="sub">What this audit did and did not look at. Gaps are stated, not hidden.</p>
+      <div class="two">
+        <div class="card"><h3>Reviewed</h3><ul><li><b></b></li><li><b></b></li><li><b></b></li><li><b></b></li><li><b></b></li><li><b></b></li><li><b></b></li><li><b></b></li></ul></div>
+        <div class="card"><h3>Not reviewed</h3><ul><li><b></b>: </li><li><b></b>: </li></ul></div>
+      </div><p>Dynamic DAST (OWASP ZAP) and k6 load tests are scheduled in Phase 31 (Prompt 159).</p></section><section id="tools"><h2>Tools and baselines</h2><p class="sub">Numbers come from the tools listed. Nothing here is estimated.</p>
+      <table><thead><tr><th>Tool</th><th>Version</th><th>Purpose</th><th>Result</th></tr></thead><tbody><tr><td>npm run ci:check</td><td>10.9.9</td><td>Repo hygiene, workflows, boundaries, env, Prisma validate, type-check, tests, build</td><td>Passed (77 tests passed, 6 env-gated skipped)</td></tr><tr><td>npm audit (frontend)</td><td>10.9.9</td><td>Production dependency vulnerability scan</td><td>0 vulnerabilities (Next.js 16.5.3)</td></tr><tr><td>npm audit (backend)</td><td>10.9.9</td><td>Production dependency vulnerability scan</td><td>4 high transitive advisories in Prisma 7 CLI config (mysql2/effect)</td></tr></tbody></table>
+      <h3>Baselines</h3><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody><tr><td>grade</td><td>B</td></tr><tr><td>counts</td><td>{&quot;Critical&quot;:0,&quot;High&quot;:0,&quot;Medium&quot;:3,&quot;Low&quot;:3}</td></tr></tbody></table></section><section id="appendix"><h2>Appendix: how to read this report</h2>
+  <div class="two">
+    <div class="card"><h3>Severity (how bad)</h3><ul>
+      <li><span class="pill sev-critical" title="Critical"><b aria-hidden="true">C</b>Critical</span> Direct path to serious breach, data loss or outage with little precondition.</li>
+      <li><span class="pill sev-high" title="High"><b aria-hidden="true">H</b>High</span> Likely significant incident or a broken core guarantee, with some precondition.</li>
+      <li><span class="pill sev-medium" title="Medium"><b aria-hidden="true">M</b>Medium</span> Real weakness with limited reach or unusual conditions.</li>
+      <li><span class="pill sev-low" title="Low"><b aria-hidden="true">L</b>Low</span> Hardening, polish or small maintainability issue.</li></ul></div>
+    <div class="card"><h3>Urgency (how soon)</h3><ul><li><span class="pill urg" title="Now">U0 Now</span></li><li><span class="pill urg" title="This sprint">U1 This sprint</span></li><li><span class="pill urg" title="Next release">U2 Next release</span></li><li><span class="pill urg" title="Planned">U3 Planned</span></li><li><span class="pill urg" title="Backlog">U4 Backlog</span></li></ul>
+      <p class="muted">U0 within 24 to 72 hours · U1 this sprint · U2 next 1 to 2 releases · U3 this quarter · U4 backlog.</p></div>
+  </div>
+  <p><b>Sequence</b> is the recommended order to fix things. It follows urgency first, then dependencies (blocked-by), then quick wins, and puts risky changes last. It is a recommendation, not an instruction.</p>
+  <p><b>Confidence:</b> confirmed (traced or reproduced) · likely (strong evidence, not fully traced) · suspected (worth a human look).</p>
+  <p><b>Quick win:</b> high impact, small effort, low fix risk.</p></section>
+</main>
+</div>
+<script>
+(function(){
+  try{var t=localStorage.getItem('auditTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+  var btn=document.getElementById('themeBtn');
+  if(btn)btn.addEventListener('click',function(){
+    var el=document.documentElement,cur=el.getAttribute('data-theme');
+    var dark=cur==='dark'||(!cur&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark';el.setAttribute('data-theme',next);
+    try{localStorage.setItem('auditTheme',next)}catch(e){}
+  });
+  var list=document.getElementById('fList');if(!list)return;
+  var cards=[].slice.call(list.querySelectorAll('.f'));
+  var chips=[].slice.call(document.querySelectorAll('#sevChips .chip'));
+  var on={};chips.forEach(function(c){on[c.dataset.k]=true});
+  var $=function(id){return document.getElementById(id)};
+  function apply(){
+    var urg=$('fUrg').value,dim=$('fDim').value,repo=$('fRepo')?$('fRepo').value:'',q=$('fSearch').value.trim().toLowerCase(),sort=$('fSort').value;
+    var shown=0;
+    cards.sort(function(a,b){return sort==='sev'?(a.dataset.sevrank-b.dataset.sevrank)||(a.dataset.seq-b.dataset.seq):a.dataset.seq-b.dataset.seq})
+      .forEach(function(c){
+        var ok=on[c.dataset.sev]&&(!urg||c.dataset.urg===urg)&&(!dim||c.dataset.dim===dim)&&(!repo||c.dataset.repo===repo)&&(!q||c.dataset.q.indexOf(q)>-1);
+        c.hidden=!ok;if(ok)shown++;list.appendChild(c);
+      });
+    $('fCount').textContent='Showing '+shown+' of '+cards.length+' findings';
+    try{
+      var off=chips.filter(function(c){return !on[c.dataset.k]}).map(function(c){return c.dataset.k});
+      var p=[];if(urg)p.push('urg='+urg);if(dim)p.push('dim='+dim);if(repo)p.push('repo='+encodeURIComponent(repo));if(q)p.push('q='+encodeURIComponent(q));if(sort!=='seq')p.push('sort='+sort);if(off.length)p.push('hide='+off.join(','));
+      history.replaceState(null,'',p.length?'#findings?'+p.join('&'):location.pathname+location.search);
+    }catch(e){}
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    on[c.dataset.k]=!on[c.dataset.k];
+    if(!chips.some(function(x){return on[x.dataset.k]})){on[c.dataset.k]=true}
+    c.setAttribute('aria-pressed',on[c.dataset.k]?'true':'false');apply();
+  })});
+  ['fUrg','fDim','fRepo','fSort'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',apply)});
+  $('fSearch').addEventListener('input',apply);
+  try{
+    var h=location.hash;if(h.indexOf('#findings?')===0){
+      h.slice(10).split('&').forEach(function(kv){var s=kv.split('='),k=s[0],v=decodeURIComponent(s[1]||'');
+        if(k==='urg')$('fUrg').value=v;if(k==='dim')$('fDim').value=v;if(k==='repo'&&$('fRepo'))$('fRepo').value=v;
+        if(k==='q')$('fSearch').value=v;if(k==='sort')$('fSort').value=v;
+        if(k==='hide')v.split(',').forEach(function(x){if(on[x]!==undefined){on[x]=false;var c=chips.filter(function(y){return y.dataset.k===x})[0];if(c)c.setAttribute('aria-pressed','false')}});
+      });apply();
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

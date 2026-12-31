@@ -1,0 +1,4 @@
+audit-results/
+results/
+*.log
+.DS_Store

@@ -1,0 +1,395 @@
+{
+  "summary": {
+    "headline": "Separated Next.js 16 + Express/Prisma 7 baseline passes CI/security checks with zero Critical findings; 6 Medium/Low items tracked for upcoming phases.",
+    "overall_grade": "B",
+    "grade_note": "Zero Critical or High findings open; frontend CVE posture is clean (0 vulnerabilities); 6 tracked Medium/Low improvements across audit RLS, nonce CSP, ESLint parity, and Phase 10+ domain persistence.",
+    "top_risks": [
+      {
+        "text": "Pre-tenant auth events (tenant_id IS NULL) fail auth_audit_logs RLS insert under app_runtime until Phase 08 policy update.",
+        "ids": [
+          "DATA-001"
+        ]
+      },
+      {
+        "text": "Frontend CSP currently permits unsafe-inline/unsafe-eval for Next.js runtime; production should enforce per-request nonces.",
+        "ids": [
+          "SEC-001"
+        ]
+      },
+      {
+        "text": "Live PostgreSQL RLS integration tests skip when TEST_DATABASE_URL is not passed to Vitest.",
+        "ids": [
+          "TST-001"
+        ]
+      }
+    ],
+    "do_this_week": [
+      "Enable nonce-based CSP in Next.js middleware before staging/production launch (SEC-001).",
+      "Provision a dedicated audit-writer or Phase 08 policy rule for pre-tenant auth_audit_logs rows (DATA-001).",
+      "Wire ESLint flat config for Next.js 16 + TypeScript in frontend/ (QLT-001)."
+    ],
+    "fix_first": [
+      {
+        "id": "DATA-001",
+        "reason": "Ensures pre-tenant registration and login failures persist to PostgreSQL auth_audit_logs under app_runtime."
+      },
+      {
+        "id": "TST-001",
+        "reason": "Runs live PostgreSQL RLS & constraint checks automatically in CI alongside unit tests."
+      },
+      {
+        "id": "SEC-001",
+        "reason": "Hardens frontend CSP by removing unsafe-inline and unsafe-eval in production."
+      }
+    ]
+  },
+  "scorecard": [
+    {
+      "dimension": "security",
+      "score": 4.5,
+      "why": "Argon2id + EdDSA JWTs in memory, rotating HttpOnly cookies, CSRF checks, BFF proxy path validation, zero frontend CVEs, and zero secrets in git."
+    },
+    {
+      "dimension": "architecture",
+      "score": 4.5,
+      "why": "Cleanly separated Next.js 16 frontend and Express + Prisma 7 backend with strict boundary checks; starter UI modules await Phase 10-22 backend APIs."
+    },
+    {
+      "dimension": "data",
+      "score": 4,
+      "why": "186-table PostgreSQL 18 schema, FORCE RLS, composite FKs, and 4 applied migrations; pre-tenant auth_audit_logs insert under app_runtime deferred to Phase 08."
+    },
+    {
+      "dimension": "testing",
+      "score": 4,
+      "why": "77 unit and Supertest integration tests pass; live PostgreSQL RLS suite requires explicit TEST_DATABASE_URL."
+    },
+    {
+      "dimension": "dependencies",
+      "score": 4,
+      "why": "Frontend has 0 vulnerabilities on Next.js 16.5.3; backend carries 4 transitive dev-CLI advisories under pinned Prisma 7.10.1."
+    },
+    {
+      "dimension": "code-health",
+      "score": 4,
+      "why": "Strict TypeScript checks pass on both tiers; ESLint gate in frontend/ awaits ESLint v9 flat config setup."
+    },
+    {
+      "dimension": "cicd-supply-chain",
+      "score": 4.5,
+      "why": "Separate frontend-ci, backend-ci, hygiene-and-security, and non-root Dockerfiles with secret scanning."
+    },
+    {
+      "dimension": "documentation",
+      "score": 5,
+      "why": "Comprehensive specs across docs/ (Prompts 001-026) and synchronized audit/ kit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "TST-001",
+      "title": "Live PostgreSQL RLS integration test skips by default and seeds via app_runtime",
+      "dimension": "testing",
+      "repo": "backend",
+      "severity": "Medium",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "confidence": "confirmed",
+      "urgency": "U1",
+      "urgency_reason": "Keeping live RLS verification active in local/CI runs prevents silent schema or policy regressions.",
+      "evidence": "Running npm test skips database-rls-and-constraints.test.ts when TEST_DATABASE_URL/DATABASE_URL is absent from process.env; running with app_runtime fails on seedTier1SystemReference inserting tenant_id=NULL into role_permissions.",
+      "locations": [
+        "backend/tests/integration/database-rls-and-constraints.test.ts:52"
+      ],
+      "impact_text": "Automated RLS and composite FK constraint tests do not execute during default npm test runs without explicit env setup.",
+      "root_cause": "Test file calls seedTier1SystemReference with DATABASE_URL (app_runtime) instead of DIRECT_DATABASE_URL, and Vitest does not load backend/.env automatically.",
+      "fix": "Use DIRECT_DATABASE_URL for seeding inside database-rls-and-constraints.test.ts while running tenant isolation assertions under app_runtime, and add a Postgres service container in CI.",
+      "test": "Execute TEST_DATABASE_URL=... npm --prefix backend run test:integration and verify all 4 RLS tests pass.",
+      "effort": "S",
+      "effort_hours": 2,
+      "fix_risk": "low",
+      "blocked_by": [],
+      "status": "open",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W1",
+      "sequence": 1
+    },
+    {
+      "id": "DATA-001",
+      "title": "Pre-tenant auth_audit_logs inserts fail RLS under app_runtime",
+      "dimension": "data",
+      "repo": "backend",
+      "severity": "Medium",
+      "likelihood": "High",
+      "impact": "Low",
+      "confidence": "confirmed",
+      "urgency": "U2",
+      "urgency_reason": "Documented for Phase 08 RLS rollout (DOC-026); Pino dual-sink logging still captures all events and auth flows succeed.",
+      "evidence": "pol_auth_audit_logs_hybrid_insert checks tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid. When tenant_id is NULL during pre-tenant register/login, PostgreSQL raises 42501 RLS violation, caught by createAuthAuditLogger.",
+      "locations": [
+        "backend/database/migrations/20261231000300_checks_triggers_rls_and_grants/migration.sql:719",
+        "backend/src/auth/repository.ts:609"
+      ],
+      "impact_text": "Pre-tenant registration and login audit rows log via Pino stdout/stderr but are not stored in auth_audit_logs until a tenant context exists or a SECURITY DEFINER writer is used.",
+      "root_cause": "INSERT RLS policy on auth_audit_logs does not allow tenant_id IS NULL or route inserts through an app_audit_writer SECURITY DEFINER function.",
+      "fix": "In Phase 08 (Prompt 033), introduce a SECURITY DEFINER audit-insert helper or allow controlled pre-tenant audit writes via app_audit_writer.",
+      "test": "Integration test verifying POST /api/v1/auth/register writes a row into auth_audit_logs under app_runtime.",
+      "effort": "S",
+      "effort_hours": 2,
+      "fix_risk": "low",
+      "blocked_by": [],
+      "status": "open",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W1",
+      "sequence": 2
+    },
+    {
+      "id": "QLT-001",
+      "title": "Frontend ESLint runner is configured without installed ESLint dependencies",
+      "dimension": "code-health",
+      "repo": "frontend",
+      "severity": "Low",
+      "likelihood": "Low",
+      "impact": "Low",
+      "confidence": "confirmed",
+      "urgency": "U2",
+      "urgency_reason": "tsc --noEmit and Next.js build type-check pass cleanly, but ESLint and jsx-a11y rules are not enforced yet.",
+      "evidence": "frontend/package.json defines \"lint\": \"next lint\", while eslint and eslint-config-next are not installed in frontend/package.json devDependencies.",
+      "locations": [
+        "frontend/package.json:15"
+      ],
+      "impact_text": "Accessibility lint rules (eslint-plugin-jsx-a11y) and React hook lint checks are not run automatically in frontend CI.",
+      "root_cause": "Deferred ESLint setup during initial Next.js separation.",
+      "fix": "Install eslint, eslint-config-next, and eslint-plugin-jsx-a11y in frontend/ and wire npm --prefix frontend run lint into .github/workflows/ci.yml.",
+      "test": "Run npm --prefix frontend run lint with zero warnings.",
+      "effort": "S",
+      "effort_hours": 1.5,
+      "fix_risk": "low",
+      "blocked_by": [],
+      "status": "open",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W1",
+      "sequence": 3
+    },
+    {
+      "id": "SEC-001",
+      "title": "Frontend CSP includes unsafe-inline and unsafe-eval",
+      "dimension": "security",
+      "repo": "frontend",
+      "severity": "Medium",
+      "likelihood": "Low",
+      "impact": "Medium",
+      "confidence": "confirmed",
+      "urgency": "U2",
+      "urgency_reason": "Required during Next.js dev/bootstrap phase; tighten with per-request nonces before production release.",
+      "evidence": "Content-Security-Policy header in next.config.ts sets script-src 'self' 'unsafe-inline' 'unsafe-eval' and style-src 'self' 'unsafe-inline'.",
+      "locations": [
+        "frontend/next.config.ts:14",
+        "frontend/next.config.ts:15"
+      ],
+      "impact_text": "Weakens defense-in-depth script execution restrictions if an XSS vector were ever introduced in future UI modules.",
+      "root_cause": "Static header configuration in next.config.ts rather than dynamic nonce generation in Next.js middleware.",
+      "fix": "Generate a cryptographic per-request nonce in frontend/src/middleware.ts for production builds and drop unsafe-eval and unsafe-inline from script-src.",
+      "test": "Verify response headers in production Next.js server omit unsafe-eval and enforce nonce-based script-src.",
+      "effort": "M",
+      "effort_hours": 4,
+      "fix_risk": "medium",
+      "blocked_by": [],
+      "status": "open",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W2",
+      "sequence": 4
+    },
+    {
+      "id": "DEP-001",
+      "title": "Backend transitive Prisma 7 CLI dependencies flag 4 npm audit advisories",
+      "dimension": "dependencies",
+      "repo": "backend",
+      "severity": "Low",
+      "likelihood": "Low",
+      "impact": "Low",
+      "confidence": "confirmed",
+      "urgency": "U3",
+      "urgency_reason": "Transitive advisories exist in @prisma/config (effect, mysql2) which is unused at runtime; Prisma 7 is pinned per DOC-013.",
+      "evidence": "npm --prefix backend audit --omit=dev reports 4 high advisories in effect <=3.22.0 and mysql2 <=3.24.6 pulled by prisma 7.10.1; remediation requires major upgrade to prisma@8.0.2.",
+      "locations": [
+        "backend/package.json:61"
+      ],
+      "impact_text": "No runtime exposure (application uses PostgreSQL via @prisma/adapter-pg, not mysql2 or effect template literals), but npm audit flags the lockfile.",
+      "root_cause": "Prisma 7 CLI bundles @prisma/config with optional multi-DB drivers.",
+      "fix": "Evaluate Prisma 7 minor patch or audited Prisma 8 migration gate (UD-08) once ecosystem plugins stabilize.",
+      "test": "Re-run npm --prefix backend audit --omit=dev and npm --prefix backend test after upgrade.",
+      "effort": "M",
+      "effort_hours": 4,
+      "fix_risk": "medium",
+      "blocked_by": [],
+      "status": "deferred",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W2",
+      "sequence": 5
+    },
+    {
+      "id": "ARC-001",
+      "title": "Starter workspace views still persist demo data in browser localStorage",
+      "dimension": "architecture",
+      "repo": "frontend",
+      "severity": "Low",
+      "likelihood": "Low",
+      "impact": "Low",
+      "confidence": "confirmed",
+      "urgency": "U4",
+      "urgency_reason": "Expected starter workspace state until Phases 10-22 domain APIs are implemented.",
+      "evidence": "EventFlowApp.tsx reads and writes ef_events_v1, ef_form_fields_v1, ef_submissions_v1, ef_workflows_v1, ef_approvals_v1, ef_contacts_v1, and ef_ledger_v1 via window.localStorage.",
+      "locations": [
+        "frontend/src/components/EventFlowApp.tsx:105",
+        "frontend/src/components/EventFlowApp.tsx:111"
+      ],
+      "impact_text": "Events, forms, workflows, CRM, and ledger views inside the starter shell remain browser-local until their respective backend phases are built.",
+      "root_cause": "Implementation is currently at Phase 07 (Prompt 026 Authentication); Phases 10-22 are scheduled sequentially.",
+      "fix": "Replace localStorage persistence per domain sequentially during Phases 10-22 using real PostgreSQL-backed API endpoints.",
+      "test": "End-to-end tests confirming created events, forms, and bookings persist across browsers via PostgreSQL.",
+      "effort": "L",
+      "effort_hours": 40,
+      "fix_risk": "low",
+      "blocked_by": [],
+      "status": "open",
+      "unblocks": [],
+      "quick_win": false,
+      "wave": "W2",
+      "sequence": 6
+    }
+  ],
+  "chains": [
+    {
+      "id": "CHAIN-1",
+      "title": "Pre-tenant auth events rely on Pino logs only while live DB audit test skips",
+      "steps": [
+        "User registers or fails login before belonging to a tenant (tenant_id IS NULL).",
+        "auth_audit_logs RLS INSERT policy blocks app_runtime when current_setting('app.current_tenant_id') is empty (DATA-001).",
+        "Default npm test skips live RLS suite without TEST_DATABASE_URL (TST-001)."
+      ],
+      "ids": [
+        "DATA-001",
+        "TST-001"
+      ],
+      "break_at": "DATA-001"
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Testing, Lint & RLS Audit Trail Hardening",
+      "track": "Engineering",
+      "goal": "Enable live RLS tests in CI, add frontend ESLint + jsx-a11y gate, and prepare Phase 08 audit writer.",
+      "ids": [
+        "TST-001",
+        "QLT-001",
+        "DATA-001"
+      ],
+      "effort": "about 1 day",
+      "exit_criteria": [
+        "database-rls-and-constraints.test.ts passes all 4 tests against live PostgreSQL.",
+        "frontend lint passes with zero warnings in CI.",
+        "Pre-tenant auth_audit_logs inserts persist cleanly under app_runtime or SECURITY DEFINER."
+      ],
+      "checkpoint": true,
+      "why_order": "Quick wins with low regression risk that harden automated test and audit verification."
+    },
+    {
+      "id": "W2",
+      "name": "Production CSP & Sequential Domain Persistence",
+      "track": "Platform",
+      "goal": "Move frontend CSP to per-request nonces and migrate workspace modules to PostgreSQL across Phases 10-22.",
+      "ids": [
+        "SEC-001",
+        "ARC-001",
+        "DEP-001"
+      ],
+      "effort": "Phased across roadmap",
+      "exit_criteria": [
+        "Production Next.js responses use nonce-based script-src without unsafe-eval.",
+        "Domain UI views read/write PostgreSQL via /api/v1 endpoints."
+      ],
+      "checkpoint": true,
+      "why_order": "SEC-001 is needed before staging/production exposure; ARC-001 tracks upcoming roadmap phases."
+    }
+  ],
+  "decisions": [],
+  "strengths": [
+    {
+      "title": "Zero-vulnerability Next.js 16 frontend with hardened BFF proxy",
+      "detail": "Frontend runs Next.js 16.5.3 (0 npm audit advisories), emits X-Frame-Options, CSP, nosniff, and Referrer-Policy headers, and proxies /api/v1/* server-side with path traversal and SSRF prefix guards.",
+      "locations": [
+        "frontend/next.config.ts:4",
+        "frontend/src/app/api/v1/[...path]/route.ts:42"
+      ]
+    },
+    {
+      "title": "Enterprise Argon2id + EdDSA JWT + rotating refresh session auth",
+      "detail": "Access tokens stay strictly in JS memory, refresh tokens are 256-bit CSPRNG hashed with SHA-256 and rotated with 5s grace + family replay revocation, and DB unavailability fails closed with 503.",
+      "locations": [
+        "backend/src/auth/service.ts:181",
+        "backend/src/auth/jwt.ts:95"
+      ]
+    },
+    {
+      "title": "PostgreSQL 18 schema with 186 models and FORCE ROW LEVEL SECURITY",
+      "detail": "4 checked-in migrations, 73 CHECK constraints, 22 immutable tables, and transaction-local withTenantContext() isolation via app_runtime (NOBYPASSRLS).",
+      "locations": [
+        "backend/database/rls/tenant_rls_policies.sql:1",
+        "backend/src/database/tenant-context.ts:1"
+      ]
+    }
+  ],
+  "coverage": {
+    "reviewed": [
+      "backend/src",
+      "backend/database",
+      "backend/tests",
+      "frontend/src",
+      "frontend/next.config.ts",
+      ".github/workflows",
+      "docker-compose.yml",
+      ".env.example"
+    ],
+    "skipped": [
+      "docs/research/02_JOTFORM_BENCHMARK.md (content research)",
+      "backend/src/database/generated (auto-generated Prisma client)"
+    ],
+    "gaps": "Dynamic DAST (OWASP ZAP) and k6 load tests are scheduled in Phase 31 (Prompt 159)."
+  },
+  "tools": [
+    {
+      "name": "npm run ci:check",
+      "version": "10.9.9",
+      "purpose": "Repo hygiene, workflows, boundaries, env, Prisma validate, type-check, tests, build",
+      "result": "Passed (77 tests passed, 6 env-gated skipped)"
+    },
+    {
+      "name": "npm audit (frontend)",
+      "version": "10.9.9",
+      "purpose": "Production dependency vulnerability scan",
+      "result": "0 vulnerabilities (Next.js 16.5.3)"
+    },
+    {
+      "name": "npm audit (backend)",
+      "version": "10.9.9",
+      "purpose": "Production dependency vulnerability scan",
+      "result": "4 high transitive advisories in Prisma 7 CLI config (mysql2/effect)"
+    }
+  ],
+  "baselines": {
+    "grade": "B",
+    "counts": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 3,
+      "Low": 3
+    }
+  }
+}
