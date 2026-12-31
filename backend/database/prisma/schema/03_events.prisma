@@ -26,25 +26,58 @@ model Venue {
   tenantId                String                @map("tenant_id") @db.Uuid // [SQL-RLS]
   workspaceId             String                @map("workspace_id") @db.Uuid
   slug                    Unsupported("citext")
-  venueType               String                @default("PHYSICAL") @map("venue_type") @db.VarChar(16)
-  name                    String                @db.VarChar(160)
-  addressJson             Json                  @default("{}") @map("address_jsonb") @db.JsonB
-  geoLat                  Decimal?              @map("geo_lat") @db.Decimal(9, 6)
-  geoLng                  Decimal?              @map("geo_lng") @db.Decimal(9, 6)
-  timezone                String                @default("UTC") @db.VarChar(64)
-  maxCapacity             Int?                  @map("max_capacity")
-  accessibilityNotes      String?               @map("accessibility_notes") @db.Text
-  virtualPlatformMetaJson Json                  @default("{}") @map("virtual_platform_meta_jsonb") @db.JsonB
-  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  venueType                    String                @default("PHYSICAL") @map("venue_type") @db.VarChar(16)
+  name                         String                @db.VarChar(160)
+  description                  String?               @db.Text
+  addressJson                  Json                  @default("{}") @map("address_jsonb") @db.JsonB
+  contactJson                  Json                  @default("{}") @map("contact_jsonb") @db.JsonB
+  geoLat                       Decimal?              @map("geo_lat") @db.Decimal(9, 6)
+  geoLng                       Decimal?              @map("geo_lng") @db.Decimal(9, 6)
+  timezone                     String                @default("UTC") @db.VarChar(64)
+  maxCapacity                  Int?                  @map("max_capacity")
+  imageFileId                  String?               @map("image_file_id") @db.Uuid
+  accessibilityNotes           String?               @map("accessibility_notes") @db.Text
+  virtualPlatformMetaJson      Json                  @default("{}") @map("virtual_platform_meta_jsonb") @db.JsonB
+  virtualAccessSecretEncrypted String?               @map("virtual_access_secret_encrypted") @db.Text
+  status                       String                @default("ACTIVE") @db.VarChar(16)
+  archivedAt                   DateTime?             @map("archived_at") @db.Timestamptz(3)
+  createdAt                    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                    DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   workspace Workspace      @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  rooms     VenueRoom[]
   events    Event[]
   sessions  EventSession[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, workspaceId, slug])
   @@map("venues")
+}
+
+model VenueRoom {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  venueId            String    @map("venue_id") @db.Uuid
+  name               String    @db.VarChar(120)
+  code               String?   @db.VarChar(32)
+  description        String?   @db.Text
+  floor              String?   @db.VarChar(40)
+  capacity           Int?
+  roomType           String    @default("SESSION_ROOM") @map("room_type") @db.VarChar(32)
+  status             String    @default("ACTIVE") @db.VarChar(16)
+  accessibilityNotes String?   @map("accessibility_notes") @db.Text
+  amenitiesJson      Json      @default("{}") @map("amenities_jsonb") @db.JsonB
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt         DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  venue    Venue          @relation(fields: [tenantId, venueId], references: [tenantId, id], onDelete: Cascade)
+  sessions EventSession[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, venueId, name])
+  @@map("venue_rooms")
 }
 
 model Event {
@@ -67,6 +100,8 @@ model Event {
   visibility         String                   @default("PUBLIC") @db.VarChar(16)
   startAt            DateTime                 @map("start_at") @db.Timestamptz(3)
   endAt              DateTime                 @map("end_at") @db.Timestamptz(3) // [SQL-CHK] end_at > start_at
+  setupStartAt       DateTime?                @map("setup_start_at") @db.Timestamptz(3)
+  breakdownEndAt     DateTime?                @map("breakdown_end_at") @db.Timestamptz(3)
   timezone           String                   @default("UTC") @db.VarChar(64)
   capacity           Int?
   regOpenAt          DateTime?                @map("reg_open_at") @db.Timestamptz(3)
@@ -192,25 +227,31 @@ model EventSession {
   tenantId            String   @map("tenant_id") @db.Uuid // [SQL-RLS]
   workspaceId         String   @map("workspace_id") @db.Uuid
   eventId             String   @map("event_id") @db.Uuid
-  trackId             String?  @map("track_id") @db.Uuid
-  venueId             String?  @map("venue_id") @db.Uuid
-  title               String   @db.VarChar(200)
-  description         String?  @db.Text
-  sessionType         String   @default("TALK") @map("session_type") @db.VarChar(24)
-  roomName            String?  @map("room_name") @db.VarChar(120)
-  virtualUrl          String?  @map("virtual_url") @db.Text
-  startAt             DateTime @map("start_at") @db.Timestamptz(3)
-  endAt               DateTime @map("end_at") @db.Timestamptz(3)
-  capacity            Int?
-  allowWaitlist       Boolean  @default(false) @map("allow_waitlist")
-  requiresTicketTypes String[] @default([]) @map("requires_ticket_types") @db.Uuid
-  ceCredits           Decimal? @map("ce_credits") @db.Decimal(5, 2)
-  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  trackId                      String?  @map("track_id") @db.Uuid
+  venueId                      String?  @map("venue_id") @db.Uuid
+  roomId                       String?  @map("room_id") @db.Uuid
+  title                        String   @db.VarChar(200)
+  description                  String?  @db.Text
+  sessionType                  String   @default("TALK") @map("session_type") @db.VarChar(24)
+  status                       String   @default("SCHEDULED") @db.VarChar(16)
+  sortOrder                    Int      @default(0) @map("sort_order")
+  roomName                     String?  @map("room_name") @db.VarChar(120)
+  virtualUrl                   String?  @map("virtual_url") @db.Text
+  virtualAccessSecretEncrypted String?  @map("virtual_access_secret_encrypted") @db.Text
+  startAt                      DateTime @map("start_at") @db.Timestamptz(3)
+  endAt                        DateTime @map("end_at") @db.Timestamptz(3)
+  capacity                     Int?
+  registrationRequired         Boolean  @default(false) @map("registration_required")
+  allowWaitlist                Boolean  @default(false) @map("allow_waitlist")
+  requiresTicketTypes          String[] @default([]) @map("requires_ticket_types") @db.Uuid
+  ceCredits                    Decimal? @map("ce_credits") @db.Decimal(5, 2)
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   event           Event                  @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
   track           EventTrack?            @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: SetNull)
   venue           Venue?                 @relation(fields: [tenantId, venueId], references: [tenantId, id], onDelete: SetNull)
+  room            VenueRoom?             @relation(fields: [tenantId, roomId], references: [tenantId, id], onDelete: SetNull)
   sessionSpeakers EventSessionSpeaker[]
   attendanceLogs  SessionAttendanceLog[]
   surveyResponses SurveyResponse[]

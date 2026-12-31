@@ -11,6 +11,9 @@ import {
   cancelEventBodySchema,
   createEventBodySchema,
   createEventCategoryBodySchema,
+  createSessionBodySchema,
+  createVenueBodySchema,
+  createVenueRoomBodySchema,
   eventReasonBodySchema,
   publishEventBodySchema,
   schedulePublishBodySchema,
@@ -18,6 +21,9 @@ import {
   unpublishEventBodySchema,
   updateEventBodySchema,
   updateRegistrationStatusBodySchema,
+  updateSessionBodySchema,
+  updateVenueBodySchema,
+  updateVenueRoomBodySchema,
   uploadEventMediaBodySchema,
 } from './schemas.ts';
 import type { EventService } from './service.ts';
@@ -537,5 +543,325 @@ export function registerEventRoutes(
     })
   );
 
+  // ---------------------------------------------------------------------------
+  // Event Schedule & Session Management Routes (PROMPT 044)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/:eventId/schedule',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const schedule = await eventService.sessions.getSchedule(req.tenantContext!, eid.data);
+      res.status(200).json({
+        data: { schedule },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId/sessions',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const roomId = typeof req.query['roomId'] === 'string' ? req.query['roomId'] : undefined;
+      const trackId = typeof req.query['trackId'] === 'string' ? req.query['trackId'] : undefined;
+      const dateKey = typeof req.query['dateKey'] === 'string' ? req.query['dateKey'] : undefined;
+      const sessions = await eventService.sessions.listSessions(req.tenantContext!, eid.data, {
+        roomId,
+        trackId,
+        dateKey,
+      });
+      res.status(200).json({
+        data: { sessions },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/sessions',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const input = parseBodyOrThrow(createSessionBodySchema, req.body);
+      const session = await eventService.sessions.createSession(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { session },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId/sessions/:sessionId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['sessionId']);
+      if (!eid.success || !sid.success) {
+        throw new ValidationError([{ field: 'sessionId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const patch = parseBodyOrThrow(updateSessionBodySchema, req.body);
+      const session = await eventService.sessions.updateSession(
+        req.tenantContext!,
+        eid.data,
+        sid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { session },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/:eventId/sessions/:sessionId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['sessionId']);
+      if (!eid.success || !sid.success) {
+        throw new ValidationError([{ field: 'sessionId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const result = await eventService.sessions.deleteSession(
+        req.tenantContext!,
+        eid.data,
+        sid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
   app.use('/api/v1/tenants/current/events', router);
+
+  // ---------------------------------------------------------------------------
+  // Organization-Scoped Venues & Rooms Routes (PROMPT 044)
+  // ---------------------------------------------------------------------------
+  const venueRouter = Router();
+  venueRouter.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  venueRouter.get(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const venueType = typeof req.query['venueType'] === 'string' ? req.query['venueType'] : undefined;
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const venues = await eventService.venues.listVenues(req.tenantContext!, {
+        includeArchived,
+        venueType,
+        q,
+      });
+      res.status(200).json({
+        data: { venues },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.post(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(createVenueBodySchema, req.body);
+      const venue = await eventService.venues.createVenue(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({
+        data: { venue },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.get(
+    '/:venueId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      if (!vid.success) {
+        throw new ValidationError([{ field: 'venueId', rule: 'INVALID_UUID', message: 'Invalid venueId.' }]);
+      }
+      const venue = await eventService.venues.getVenueById(req.tenantContext!, vid.data);
+      res.status(200).json({
+        data: { venue },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.patch(
+    '/:venueId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      if (!vid.success) {
+        throw new ValidationError([{ field: 'venueId', rule: 'INVALID_UUID', message: 'Invalid venueId.' }]);
+      }
+      const patch = parseBodyOrThrow(updateVenueBodySchema, req.body);
+      const venue = await eventService.venues.updateVenue(
+        req.tenantContext!,
+        vid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { venue },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.post(
+    '/:venueId/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      if (!vid.success) {
+        throw new ValidationError([{ field: 'venueId', rule: 'INVALID_UUID', message: 'Invalid venueId.' }]);
+      }
+      const venue = await eventService.venues.archiveVenue(req.tenantContext!, vid.data, extractMeta(req));
+      res.status(200).json({
+        data: { venue },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.get(
+    '/:venueId/rooms',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      if (!vid.success) {
+        throw new ValidationError([{ field: 'venueId', rule: 'INVALID_UUID', message: 'Invalid venueId.' }]);
+      }
+      const rooms = await eventService.venues.listRooms(req.tenantContext!, vid.data);
+      res.status(200).json({
+        data: { rooms },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.post(
+    '/:venueId/rooms',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      if (!vid.success) {
+        throw new ValidationError([{ field: 'venueId', rule: 'INVALID_UUID', message: 'Invalid venueId.' }]);
+      }
+      const input = parseBodyOrThrow(createVenueRoomBodySchema, req.body);
+      const room = await eventService.venues.createRoom(
+        req.tenantContext!,
+        vid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { room },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.patch(
+    '/:venueId/rooms/:roomId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      const rid = uuidParamSchema.safeParse(req.params['roomId']);
+      if (!vid.success || !rid.success) {
+        throw new ValidationError([{ field: 'roomId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const patch = parseBodyOrThrow(updateVenueRoomBodySchema, req.body);
+      const room = await eventService.venues.updateRoom(
+        req.tenantContext!,
+        vid.data,
+        rid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { room },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  venueRouter.post(
+    '/:venueId/rooms/:roomId/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const vid = uuidParamSchema.safeParse(req.params['venueId']);
+      const rid = uuidParamSchema.safeParse(req.params['roomId']);
+      if (!vid.success || !rid.success) {
+        throw new ValidationError([{ field: 'roomId', rule: 'INVALID_UUID', message: 'Invalid UUID parameter.' }]);
+      }
+      const room = await eventService.venues.archiveRoom(
+        req.tenantContext!,
+        vid.data,
+        rid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { room },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.use('/api/v1/tenants/current/venues', venueRouter);
 }

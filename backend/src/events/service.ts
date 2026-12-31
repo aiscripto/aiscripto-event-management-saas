@@ -18,6 +18,8 @@ import type { QueueManager } from '../queue/queue.ts';
 import { authorizeResourceOrThrow } from '../tenancy/authorization.ts';
 import { toDbTenantContext, type TrustedTenantContext } from '../tenancy/context.ts';
 import { createEventLifecycleService, type EventLifecycleService } from './lifecycle-service.ts';
+import { createEventSessionService, type EventSessionService } from './session-service.ts';
+import { createVenueService, type VenueService } from './venue-service.ts';
 import {
   detectImageMimeFromMagicBytes,
   EVENT_AUDIT_ACTIONS,
@@ -208,6 +210,8 @@ export interface EventListQuery {
 
 export interface EventService {
   readonly lifecycle: EventLifecycleService;
+  readonly venues: VenueService;
+  readonly sessions: EventSessionService;
   listCategories(ctx: TrustedTenantContext): Promise<readonly EventCategoryRecord[]>;
   createCategory(
     ctx: TrustedTenantContext,
@@ -273,6 +277,8 @@ export function createEventService(params: {
 }): EventService {
   const { prisma, storage, queue, logger } = params;
   const lifecycle = createEventLifecycleService({ prisma, queue, logger });
+  const venues = createVenueService({ prisma, logger });
+  const sessions = createEventSessionService({ prisma, logger });
 
   function ensureConfigured(): void {
     if (!prisma.configured) {
@@ -363,6 +369,8 @@ export function createEventService(params: {
 
   return {
     lifecycle,
+    venues,
+    sessions,
     async listCategories(ctx) {
       authorizeResourceOrThrow(ctx, { domain: 'event', action: 'read' }, logger);
       ensureConfigured();

@@ -222,6 +222,107 @@ export const updateRegistrationStatusBodySchema = z
   })
   .strict();
 
+const venueAddressSchema = z
+  .object({
+    street1: z.string().trim().max(200).optional(),
+    street2: z.string().trim().max(200).optional(),
+    city: z.string().trim().max(100).optional(),
+    stateRegion: z.string().trim().max(100).optional(),
+    postalCode: z.string().trim().max(32).optional(),
+    country: z.string().trim().max(80).optional(),
+    instructions: z.string().trim().max(1000).optional(),
+  })
+  .strict();
+
+const venueContactSchema = z
+  .object({
+    name: z.string().trim().max(120).optional(),
+    email: z.string().trim().email().max(255).optional(),
+    phone: z.string().trim().max(40).optional(),
+    websiteUrl: safeHttpsUrl.optional(),
+  })
+  .strict();
+
+const virtualPlatformMetaSchema = z
+  .object({
+    platformName: z.string().trim().max(80).optional(),
+    meetingUrl: safeHttpsUrl.optional(),
+    accessInstructions: z.string().trim().max(1000).optional(),
+    publicVisibility: z.enum(['PUBLIC', 'REGISTERED_ONLY', 'HIDDEN']).optional(),
+  })
+  .strict();
+
+export const createVenueBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    slug: z.string().trim().min(2).max(63).optional(),
+    venueType: z.enum(['PHYSICAL', 'VIRTUAL', 'HYBRID']).default('PHYSICAL'),
+    description: z.string().trim().max(2000).nullable().optional(),
+    address: venueAddressSchema.optional(),
+    contact: venueContactSchema.optional(),
+    timezone: timezoneSchema.default('UTC'),
+    maxCapacity: z.number().int().min(0).max(5_000_000).nullable().optional(),
+    imageFileId: z.string().uuid().nullable().optional(),
+    accessibilityNotes: z.string().trim().max(2000).nullable().optional(),
+    virtualPlatformMeta: virtualPlatformMetaSchema.optional(),
+    privateAccessSecret: z.string().trim().max(512).nullable().optional(),
+  })
+  .strict();
+
+export const updateVenueBodySchema = createVenueBodySchema.partial().strict();
+
+export const createVenueRoomBodySchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    code: z.string().trim().max(32).nullable().optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    floor: z.string().trim().max(40).nullable().optional(),
+    capacity: z.number().int().min(0).max(1_000_000).nullable().optional(),
+    roomType: z.string().trim().min(2).max(32).optional(),
+    status: z.enum(['ACTIVE', 'MAINTENANCE']).optional(),
+    accessibilityNotes: z.string().trim().max(1000).nullable().optional(),
+    amenities: z.record(z.string().max(64), z.union([z.boolean(), z.string().max(128), z.number()])).optional(),
+  })
+  .strict();
+
+export const updateVenueRoomBodySchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    code: z.string().trim().max(32).nullable().optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    floor: z.string().trim().max(40).nullable().optional(),
+    capacity: z.number().int().min(0).max(1_000_000).nullable().optional(),
+    roomType: z.string().trim().min(2).max(32).optional(),
+    status: z.enum(['ACTIVE', 'MAINTENANCE', 'ARCHIVED']).optional(),
+    accessibilityNotes: z.string().trim().max(1000).nullable().optional(),
+    amenities: z.record(z.string().max(64), z.union([z.boolean(), z.string().max(128), z.number()])).optional(),
+  })
+  .strict();
+
+export const createSessionBodySchema = z
+  .object({
+    title: z.string().trim().min(2).max(200),
+    description: z.string().trim().max(5000).nullable().optional(),
+    sessionType: z.string().trim().min(2).max(24).optional(),
+    status: z.enum(['DRAFT', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).optional(),
+    sortOrder: z.number().int().min(0).max(10_000).optional(),
+    trackId: z.string().uuid().nullable().optional(),
+    venueId: z.string().uuid().nullable().optional(),
+    roomId: z.string().uuid().nullable().optional(),
+    roomName: z.string().trim().max(120).nullable().optional(),
+    virtualUrl: safeHttpsUrl.nullable().optional(),
+    privateAccessSecret: z.string().trim().max(512).nullable().optional(),
+    startAt: z.string().datetime({ offset: true }),
+    endAt: z.string().datetime({ offset: true }),
+    capacity: z.number().int().min(0).max(1_000_000).nullable().optional(),
+    registrationRequired: z.boolean().optional(),
+    allowWaitlist: z.boolean().optional(),
+    allowConflictOverride: z.boolean().optional(),
+  })
+  .strict();
+
+export const updateSessionBodySchema = createSessionBodySchema.partial().strict();
+
 export type CreateEventInput = z.infer<typeof createEventBodySchema>;
 export type UpdateEventInput = z.infer<typeof updateEventBodySchema>;
 export type CreateEventCategoryInput = z.infer<typeof createEventCategoryBodySchema>;

@@ -194,6 +194,12 @@ export function EventDetailView({ eventId }: { eventId: string }) {
               Reg: {event.registrationStatus}
             </span>
             <Link
+              href={`/events/${event.id}/schedule`}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
+            >
+              Schedule & Sessions
+            </Link>
+            <Link
               href={`/events/${event.id}/publishing`}
               className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700"
             >
