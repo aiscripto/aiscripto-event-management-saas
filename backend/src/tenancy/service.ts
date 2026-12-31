@@ -617,6 +617,11 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
       meta: AuthRequestMeta
     ): Promise<{ readonly tenantId: string; readonly status: TenantStatus }> {
       authorizeResourceOrThrow(ctx, { domain: 'organization', action: 'admin' }, logger);
+      if (ctx.roleCode !== 'ORG_OWNER') {
+        throw new ForbiddenError(
+          'Only an Organization Owner can suspend, archive, delete, or change organization lifecycle status.'
+        );
+      }
       if (ctx.tenantStatus === targetStatus) {
         throw new ConflictError(`Organization is already in ${targetStatus} status.`);
       }
@@ -667,8 +672,8 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
             ? new Set<string>(DEFAULT_OWNER_PERMISSIONS)
             : new Set<string>();
 
-      if (!effectivePermissions.has('org.manage')) {
-        throw new ForbiddenError('Only organization administrators can restore an organization.');
+      if (membership.roleCode !== 'ORG_OWNER' || !effectivePermissions.has('org.manage')) {
+        throw new ForbiddenError('Only an Organization Owner can restore an organization.');
       }
 
       const allowedTargets = VALID_TENANT_STATUS_TRANSITIONS[membership.tenantStatus] ?? [];

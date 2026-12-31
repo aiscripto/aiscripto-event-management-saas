@@ -330,7 +330,11 @@ export function createOrganizationInvitationService(params: {
       assertActorCanAssignRole(ctx.roleCode, input.roleCode);
 
       const normalizedEmail = input.email.trim().toLowerCase();
-      const teamIds = (input.teamIds ?? []).filter((id) => isValidEntityUuid(id));
+      const rawTeamIds = input.teamIds ?? [];
+      if (rawTeamIds.some((id) => !isValidEntityUuid(id))) {
+        throw new BadRequestError('All team IDs must be valid UUIDs.');
+      }
+      const teamIds = Array.from(new Set(rawTeamIds));
       const { rawToken, tokenHash } = generateInvitationToken();
       const invitationId = generateUuidV7();
       const now = new Date();
@@ -338,6 +342,22 @@ export function createOrganizationInvitationService(params: {
       const client = prisma.getClient();
 
       const invitation = await withTenantContext(client, toDbTenantContext(ctx), async (tx) => {
+        if (teamIds.length > 0) {
+          const matchedTeams = await tx.$queryRaw<Array<{ id: string }>>`
+            SELECT "id"
+            FROM "teams"
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid
+              AND "organization_id" = ${ctx.organizationId}::uuid
+              AND "id" = ANY(${teamIds}::uuid[])
+              AND "status" = 'ACTIVE'
+          `;
+          if (matchedTeams.length !== teamIds.length) {
+            throw new NotFoundError(
+              'One or more specified teams do not exist or are not active in this organization.'
+            );
+          }
+        }
+
         // Check if email already belongs to an active member of this org
         const existingMember = await tx.$queryRaw<Array<{ id: string }>>`
           SELECT m."id"
@@ -370,13 +390,13 @@ export function createOrganizationInvitationService(params: {
           );
         }
 
-        // Resolve or provision target role
+        // Resolve or provision tenant-scoped target role (never bind to unseeded global rows)
         const roleRows = await tx.$queryRaw<Array<{ id: string; code: string; name: string }>>`
           SELECT "id", "code", "name"
           FROM "roles"
-          WHERE ("tenant_id" IS NULL OR "tenant_id" = ${ctx.tenantId}::uuid)
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
             AND "code" = ${input.roleCode}
-          ORDER BY "tenant_id" NULLS FIRST
+            AND "archived_at" IS NULL
           LIMIT 1
         `;
         let roleId = roleRows[0]?.id;

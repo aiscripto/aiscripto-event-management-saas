@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { createAuthGuards, type AuthenticatedRequest } from '../auth/middleware.ts';
 import type { AuthRequestMeta, AuthService } from '../auth/service.ts';
 import type { AppConfig } from '../config/config.ts';
-import { BadRequestError, ServiceUnavailableError, ValidationError } from '../errors/app-error.ts';
+import {
+  BadRequestError,
+  RateLimitError,
+  ServiceUnavailableError,
+  ValidationError,
+} from '../errors/app-error.ts';
 import { asyncHandler } from '../middleware/error-handler.ts';
 import {
   MEMBERSHIP_STATUSES,
@@ -178,6 +183,15 @@ function parseBodyOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {
   return parsed.data;
 }
 
+const resetSettingsCategoryBodySchema = z
+  .object({
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+const INVITATION_PREVIEW_WINDOW_MS = 15 * 60 * 1000;
+const INVITATION_PREVIEW_MAX_REQUESTS = 30;
+
 function extractMeta(req: AuthenticatedRequest): AuthRequestMeta {
   return {
     ip: req.ip ?? req.socket.remoteAddress ?? undefined,
@@ -201,6 +215,22 @@ export function registerTenantRoutes(
     allowedOrigins: config.app.corsAllowedOrigins,
   });
   const tenantGuards = createTenantGuards(tenantService);
+  const previewRateBuckets = new Map<string, number[]>();
+
+  function enforceInvitationPreviewRateLimit(req: AuthenticatedRequest): void {
+    const key = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    const now = Date.now();
+    const cutoff = now - INVITATION_PREVIEW_WINDOW_MS;
+    const recent = (previewRateBuckets.get(key) ?? []).filter((ts) => ts > cutoff);
+    if (recent.length >= INVITATION_PREVIEW_MAX_REQUESTS) {
+      throw new RateLimitError(
+        60,
+        'Too many invitation preview requests. Please wait before trying again.'
+      );
+    }
+    recent.push(now);
+    previewRateBuckets.set(key, recent);
+  }
 
   // Public/Recipient Invitation Routes (PROMPT 037)
   app.get(
@@ -213,6 +243,7 @@ export function registerTenantRoutes(
       if (!tenantService.invitations) {
         throw new ServiceUnavailableError('Invitation service is not configured.', 30);
       }
+      enforceInvitationPreviewRateLimit(req);
       const token = typeof req.query['token'] === 'string' ? req.query['token'] : '';
       const preview = await tenantService.invitations.previewInvitation(token);
       res.status(200).json({
@@ -1286,12 +1317,34 @@ export function registerTenantRoutes(
       if (!isSettingsCategory(category)) {
         throw new BadRequestError(`Invalid settings category '${category}'.`);
       }
-      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (req.body === null || typeof req.body !== 'object' || Array.isArray(req.body)) {
+        throw new ValidationError(
+          [{ field: 'body', rule: 'invalid_type', message: 'Expected a JSON object.' }],
+          'Invalid settings payload.'
+        );
+      }
+      const body = req.body as Record<string, unknown>;
       const { expectedLockVersion, ...values } = body;
-      const lockVer =
-        typeof expectedLockVersion === 'number' && Number.isInteger(expectedLockVersion)
-          ? expectedLockVersion
-          : undefined;
+      let lockVer: number | undefined;
+      if (expectedLockVersion !== undefined) {
+        if (
+          typeof expectedLockVersion !== 'number' ||
+          !Number.isInteger(expectedLockVersion) ||
+          expectedLockVersion < 1
+        ) {
+          throw new ValidationError(
+            [
+              {
+                field: 'expectedLockVersion',
+                rule: 'invalid_type',
+                message: 'Must be a positive integer.',
+              },
+            ],
+            'Invalid request payload.'
+          );
+        }
+        lockVer = expectedLockVersion;
+      }
       const updated = await tenantService.settings.updateCategory(
         req.tenantContext!,
         category,
@@ -1319,16 +1372,11 @@ export function registerTenantRoutes(
       if (!isSettingsCategory(category)) {
         throw new BadRequestError(`Invalid settings category '${category}'.`);
       }
-      const body = (req.body ?? {}) as Record<string, unknown>;
-      const lockVer =
-        typeof body['expectedLockVersion'] === 'number' &&
-        Number.isInteger(body['expectedLockVersion'])
-          ? (body['expectedLockVersion'] as number)
-          : undefined;
+      const parsed = parseBodyOrThrow(resetSettingsCategoryBodySchema, req.body ?? {});
       const updated = await tenantService.settings.resetCategory(
         req.tenantContext!,
         category,
-        lockVer,
+        parsed.expectedLockVersion,
         extractMeta(req)
       );
       res.status(200).json({

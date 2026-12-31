@@ -357,13 +357,13 @@ export function createOrganizationMembershipService(params: {
           );
         }
 
-        // Resolve or create tenant-scoped role + canonical permissions
+        // Resolve or create tenant-scoped role + canonical permissions (never bind to unseeded global rows)
         const roleRows = await tx.$queryRaw<Array<{ id: string; code: string; name: string }>>`
           SELECT "id", "code", "name"
           FROM "roles"
-          WHERE ("tenant_id" IS NULL OR "tenant_id" = ${ctx.tenantId}::uuid)
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
             AND "code" = ${input.roleCode}
-          ORDER BY "tenant_id" NULLS FIRST
+            AND "archived_at" IS NULL
           LIMIT 1
         `;
         let roleId = roleRows[0]?.id;
@@ -489,9 +489,9 @@ export function createOrganizationMembershipService(params: {
         const roleRows = await tx.$queryRaw<Array<{ id: string; code: string; name: string }>>`
           SELECT "id", "code", "name"
           FROM "roles"
-          WHERE ("tenant_id" IS NULL OR "tenant_id" = ${ctx.tenantId}::uuid)
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
             AND "code" = ${newRoleCode}
-          ORDER BY "tenant_id" NULLS FIRST
+            AND "archived_at" IS NULL
           LIMIT 1
         `;
         let roleId = roleRows[0]?.id;
