@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/auth/AuthContext';
 import { TenantProvider } from '@/tenancy/TenantContext';
+import { WorkspaceShell } from '@/components/WorkspaceShell';
 
 export const metadata: Metadata = {
   title: 'Enterprise AI Event & Workflow SaaS',
@@ -32,7 +33,9 @@ export default function RootLayout({
       </head>
       <body className="bg-slate-50 text-slate-900 antialiased selection:bg-blue-600/15 selection:text-blue-900">
         <AuthProvider>
-          <TenantProvider>{children}</TenantProvider>
+          <TenantProvider>
+            <WorkspaceShell>{children}</WorkspaceShell>
+          </TenantProvider>
         </AuthProvider>
       </body>
     </html>
