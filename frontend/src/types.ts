@@ -4,6 +4,7 @@ export type NavSection =
   | 'forms'
   | 'workflows'
   | 'crm'
+  | 'security'
   | 'matrix'
   | 'roadmap';
 

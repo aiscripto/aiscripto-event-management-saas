@@ -101,4 +101,69 @@ describe('JWT EdDSA (Ed25519) & JWKS (server/auth/jwt.ts)', () => {
     });
     expect(() => jwt.verifyAccessToken(expired.token)).toThrow(/expired/i);
   });
+
+  it('supports zero-downtime key rotation via previousPublicKeyPem in JWKS and verification', () => {
+    const keyA = crypto.generateKeyPairSync('ed25519');
+    const keyB = crypto.generateKeyPairSync('ed25519');
+    const keyC = crypto.generateKeyPairSync('ed25519');
+
+    const jwtA = createJwtManager({
+      privateKeyPem: keyA.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+      publicKeyPem: keyA.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      issuer: 'rot-issuer',
+      audience: 'rot-api',
+      accessTokenTtlSeconds: 600,
+    });
+
+    const tokenFromA = jwtA.signAccessToken({
+      userId: 'user-rot',
+      sessionId: 'sess-rot',
+      tenantId: null,
+      membershipId: null,
+    });
+
+    // Rotated manager uses key B for signing and retains key A public key for verification
+    const jwtRotated = createJwtManager({
+      privateKeyPem: keyB.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+      publicKeyPem: keyB.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      previousPublicKeyPem: keyA.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      issuer: 'rot-issuer',
+      audience: 'rot-api',
+      accessTokenTtlSeconds: 600,
+    });
+
+    const jwks = jwtRotated.getJwks();
+    expect(jwks.keys).toHaveLength(2);
+    expect(jwks.keys.map((k) => k.kid)).toEqual([jwtRotated.kid, jwtA.kid]);
+
+    // Token signed by previous key A still verifies cleanly
+    const verifiedA = jwtRotated.verifyAccessToken(tokenFromA.token);
+    expect(verifiedA.sub).toBe('user-rot');
+
+    // New token signed by key B verifies cleanly
+    const tokenFromB = jwtRotated.signAccessToken({
+      userId: 'user-rot',
+      sessionId: 'sess-rot',
+      tenantId: null,
+      membershipId: null,
+    });
+    expect(tokenFromB.kid).toBe(jwtRotated.kid);
+    expect(jwtRotated.verifyAccessToken(tokenFromB.token).sub).toBe('user-rot');
+
+    // Unknown key C is rejected
+    const jwtC = createJwtManager({
+      privateKeyPem: keyC.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+      publicKeyPem: keyC.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      issuer: 'rot-issuer',
+      audience: 'rot-api',
+      accessTokenTtlSeconds: 600,
+    });
+    const tokenFromC = jwtC.signAccessToken({
+      userId: 'user-rot',
+      sessionId: 'sess-rot',
+      tenantId: null,
+      membershipId: null,
+    });
+    expect(() => jwtRotated.verifyAccessToken(tokenFromC.token)).toThrow(/no longer active/i);
+  });
 });

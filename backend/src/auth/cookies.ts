@@ -40,45 +40,64 @@ function appendSetCookieHeader(res: Response, cookieValue: string): void {
   }
 }
 
+export interface RefreshCookieOptions {
+  readonly domain?: string;
+  readonly sameSite?: 'none' | 'lax' | 'strict';
+}
+
+function formatSameSite(value: 'none' | 'lax' | 'strict' = 'none'): string {
+  if (value === 'lax') return 'SameSite=Lax';
+  if (value === 'strict') return 'SameSite=Strict';
+  return 'SameSite=None';
+}
+
 /**
- * Emits the HttpOnly refresh token cookie using `HttpOnly; Secure; SameSite=None; Partitioned`
- * directly via Set-Cookie so both top-level and cross-site embedded iframe previews work cleanly
- * while keeping refresh tokens invisible to JavaScript.
+ * Emits the HttpOnly refresh token cookie using `HttpOnly; Secure; SameSite=...`
+ * (and `Partitioned` when `SameSite=None`) so both top-level and cross-site embedded
+ * previews work cleanly while keeping refresh tokens invisible to JavaScript.
  */
 export function setRefreshTokenCookie(
   res: Response,
   token: string,
-  maxAgeSeconds: number
+  maxAgeSeconds: number,
+  options: RefreshCookieOptions = {}
 ): void {
-  const cookie = [
+  const sameSite = options.sameSite ?? 'none';
+  const parts = [
     `${AUTH_SESSION_POLICY.refreshCookieName}=${encodeURIComponent(token)}`,
     `Path=${AUTH_SESSION_POLICY.refreshCookiePath}`,
     `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`,
+    ...(options.domain ? [`Domain=${options.domain}`] : []),
     'HttpOnly',
     'Secure',
-    'SameSite=None',
-    'Partitioned',
-  ].join('; ');
+    formatSameSite(sameSite),
+    ...(sameSite === 'none' ? ['Partitioned'] : []),
+  ];
 
-  appendSetCookieHeader(res, cookie);
+  appendSetCookieHeader(res, parts.join('; '));
 }
 
 /**
  * Clears the refresh token cookie with identical attributes so browsers delete it reliably.
  */
-export function clearRefreshTokenCookie(res: Response): void {
-  const cookie = [
+export function clearRefreshTokenCookie(
+  res: Response,
+  options: RefreshCookieOptions = {}
+): void {
+  const sameSite = options.sameSite ?? 'none';
+  const parts = [
     `${AUTH_SESSION_POLICY.refreshCookieName}=`,
     `Path=${AUTH_SESSION_POLICY.refreshCookiePath}`,
     'Max-Age=0',
     'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    ...(options.domain ? [`Domain=${options.domain}`] : []),
     'HttpOnly',
     'Secure',
-    'SameSite=None',
-    'Partitioned',
-  ].join('; ');
+    formatSameSite(sameSite),
+    ...(sameSite === 'none' ? ['Partitioned'] : []),
+  ];
 
-  appendSetCookieHeader(res, cookie);
+  appendSetCookieHeader(res, parts.join('; '));
 }
 
 /**

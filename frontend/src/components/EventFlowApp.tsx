@@ -10,6 +10,7 @@ import {
   Map,
   Menu,
   Plus,
+  Shield,
   Table2,
   Users,
   X,
@@ -21,6 +22,7 @@ import { EventsView } from '@/components/EventsView';
 import { FormBuilderView } from '@/components/FormBuilderView';
 import { OverviewView } from '@/components/OverviewView';
 import { RoadmapView } from '@/components/RoadmapView';
+import { SecuritySettingsView } from '@/components/SecuritySettingsView';
 import { WorkflowsView } from '@/components/WorkflowsView';
 import {
   INITIAL_APPROVALS,
@@ -49,6 +51,7 @@ const SECTION_LABELS: Record<NavSection, string> = {
   forms: 'Form Studio',
   workflows: 'Workflows',
   crm: 'CRM & Financial Ledger',
+  security: 'Security & Active Sessions',
   matrix: 'Competitor Matrix (Prompt 004)',
   roadmap: 'Product Roadmap (Prompts 001–168)',
 };
@@ -72,9 +75,13 @@ function getUserInitials(name: string, email: string): string {
   return source.slice(0, 2).toUpperCase();
 }
 
-export function AuthenticatedWorkspace() {
+export function AuthenticatedWorkspace({
+  initialSection = 'overview',
+}: {
+  initialSection?: NavSection;
+} = {}) {
   const { user, logout } = useAuth();
-  const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [activeSection, setActiveSection] = useState<NavSection>(initialSection);
   const [workspaceId, setWorkspaceId] = useState<string>(WORKSPACES[0].id);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showCreateEventModal, setShowCreateEventModal] = useState(false);
@@ -212,6 +219,7 @@ export function AuthenticatedWorkspace() {
     { id: 'forms', label: 'Form Studio', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { id: 'workflows', label: 'Workflows', icon: <GitBranch className="w-4 h-4" /> },
     { id: 'crm', label: 'CRM & Ledger', icon: <Users className="w-4 h-4" /> },
+    { id: 'security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
   ];
 
   const discoveryNav: { id: NavSection; label: string; icon: React.ReactNode }[] = [
@@ -427,6 +435,8 @@ export function AuthenticatedWorkspace() {
           {activeSection === 'crm' && (
             <CrmPaymentsView contacts={workspaceContacts} ledger={workspaceLedger} />
           )}
+
+          {activeSection === 'security' && <SecuritySettingsView />}
 
           {activeSection === 'matrix' && <CompetitorMatrixView />}
 

@@ -50,6 +50,11 @@ export interface PublicJwk {
 export interface JwtKeyPairConfig {
   readonly privateKeyPem?: string;
   readonly publicKeyPem?: string;
+  /**
+   * Optional previous public key PEM published alongside the active key in JWKS
+   * during zero-downtime key rotation windows. Used strictly for verification.
+   */
+  readonly previousPublicKeyPem?: string;
   readonly issuer: string;
   readonly audience: string;
   readonly accessTokenTtlSeconds: number;
@@ -117,7 +122,13 @@ export function createJwtManager(config: JwtKeyPairConfig): JwtManager {
     );
   }
 
-  const keyType = publicKey.asymmetricKeyType;
+function buildPublicKeyEntry(keyObj: crypto.KeyObject): {
+  alg: 'EdDSA' | 'RS256';
+  kid: string;
+  jwk: PublicJwk;
+  publicKey: crypto.KeyObject;
+} {
+  const keyType = keyObj.asymmetricKeyType;
   let alg: 'EdDSA' | 'RS256';
   if (keyType === 'ed25519') {
     alg = 'EdDSA';
@@ -127,10 +138,9 @@ export function createJwtManager(config: JwtKeyPairConfig): JwtManager {
     throw new Error(`Unsupported JWT signing key type: ${String(keyType)}. Use Ed25519 or RSA.`);
   }
 
-  const exportedJwk = publicKey.export({ format: 'jwk' }) as Record<string, unknown>;
+  const exportedJwk = keyObj.export({ format: 'jwk' }) as Record<string, unknown>;
   const kid = computeJwkThumbprint(exportedJwk);
-
-  const publicJwk: PublicJwk =
+  const jwk: PublicJwk =
     alg === 'EdDSA'
       ? {
           kty: 'OKP',
@@ -148,6 +158,23 @@ export function createJwtManager(config: JwtKeyPairConfig): JwtManager {
           use: 'sig',
           alg: 'RS256',
         };
+
+  return { alg, kid, jwk, publicKey: keyObj };
+}
+
+  const primaryEntry = buildPublicKeyEntry(publicKey);
+  const { alg, kid } = primaryEntry;
+
+  const verificationKeys = new Map<string, ReturnType<typeof buildPublicKeyEntry>>();
+  verificationKeys.set(primaryEntry.kid, primaryEntry);
+
+  if (config.previousPublicKeyPem) {
+    const prevKeyObj = crypto.createPublicKey(normalizePem(config.previousPublicKeyPem));
+    const prevEntry = buildPublicKeyEntry(prevKeyObj);
+    if (!verificationKeys.has(prevEntry.kid)) {
+      verificationKeys.set(prevEntry.kid, prevEntry);
+    }
+  }
 
   return {
     alg,
@@ -209,20 +236,27 @@ export function createJwtManager(config: JwtKeyPairConfig): JwtManager {
       }
 
       // Strictly reject alg confusion / alg:"none" / unexpected algorithms
-      if (header['alg'] !== alg || header['typ'] !== 'JWT') {
-        throw new UnauthorizedError('Invalid authentication token algorithm.');
+      if (header['typ'] !== 'JWT') {
+        throw new UnauthorizedError('Invalid authentication token type.');
       }
-      if (header['kid'] !== undefined && header['kid'] !== kid) {
+
+      const headerKid = typeof header['kid'] === 'string' ? header['kid'] : kid;
+      const keyEntry = verificationKeys.get(headerKid);
+      if (!keyEntry) {
         throw new UnauthorizedError('Authentication token key identifier is no longer active.');
+      }
+
+      if (header['alg'] !== keyEntry.alg) {
+        throw new UnauthorizedError('Invalid authentication token algorithm.');
       }
 
       const signingInput = Buffer.from(`${headerSeg}.${payloadSeg}`, 'utf8');
       const signature = base64UrlDecode(sigSeg);
 
       const isValidSignature =
-        alg === 'EdDSA'
-          ? crypto.verify(null, signingInput, publicKey, signature)
-          : crypto.verify('RSA-SHA256', signingInput, publicKey, signature);
+        keyEntry.alg === 'EdDSA'
+          ? crypto.verify(null, signingInput, keyEntry.publicKey, signature)
+          : crypto.verify('RSA-SHA256', signingInput, keyEntry.publicKey, signature);
 
       if (!isValidSignature) {
         throw new UnauthorizedError('Invalid authentication token signature.');
@@ -285,7 +319,7 @@ export function createJwtManager(config: JwtKeyPairConfig): JwtManager {
     },
 
     getJwks(): { readonly keys: readonly PublicJwk[] } {
-      return { keys: [publicJwk] };
+      return { keys: Array.from(verificationKeys.values()).map((entry) => entry.jwk) };
     },
   };
 }

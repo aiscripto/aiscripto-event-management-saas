@@ -79,8 +79,21 @@ export interface PublicUserDto {
   };
   readonly activeTenantId: string | null;
   readonly memberships: readonly ActiveTenantMembership[];
+  readonly passwordChangedAt: string | null;
   readonly lastLoginAt: string | null;
   readonly createdAt: string;
+}
+
+export interface PublicSessionDto {
+  readonly id: string;
+  readonly isCurrent: boolean;
+  readonly deviceLabel: string;
+  readonly ipPrefix: string | null;
+  readonly userAgent: string | null;
+  readonly activeTenantId: string | null;
+  readonly createdAt: string;
+  readonly lastSeenAt: string;
+  readonly expiresAt: string;
 }
 
 export type AuthEligibility =
@@ -152,10 +165,11 @@ export function toPublicUserDto(params: {
   user: UserRecord;
   profile: UserProfileRecord | null;
   security: UserSecuritySummary | null;
+  credential?: Pick<UserCredentialRecord, 'passwordChangedAt'> | null;
   activeTenantId: string | null;
   memberships: readonly ActiveTenantMembership[];
 }): PublicUserDto {
-  const { user, profile, security, activeTenantId, memberships } = params;
+  const { user, profile, security, credential, activeTenantId, memberships } = params;
   return {
     id: user.id,
     email: user.emailNormalized,
@@ -173,7 +187,64 @@ export function toPublicUserDto(params: {
     },
     activeTenantId,
     memberships,
+    passwordChangedAt: credential?.passwordChangedAt
+      ? credential.passwordChangedAt.toISOString()
+      : null,
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
     createdAt: user.createdAt.toISOString(),
+  };
+}
+
+/**
+ * Derives a human-readable device/browser summary from a User-Agent string
+ * for the user-facing Security & Active Sessions screen.
+ */
+export function parseDeviceLabel(userAgent: string | null): string {
+  if (!userAgent || userAgent.trim() === '') return 'Unknown device';
+  const ua = userAgent;
+
+  let browser = 'Browser';
+  if (/Edg\//i.test(ua)) browser = 'Microsoft Edge';
+  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+  else if (/curl|supertest|node-fetch|undici/i.test(ua)) browser = 'API Client';
+
+  let os = '';
+  if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  return os ? `${browser} on ${os}` : browser;
+}
+
+/**
+ * Safe session projection for user-facing session management UI.
+ * Never exposes refreshTokenHash, previousTokenHash, or familyId.
+ */
+export function toPublicSessionDto(
+  session: {
+    readonly id: string;
+    readonly ipPrefix: string | null;
+    readonly userAgent: string | null;
+    readonly activeTenantId: string | null;
+    readonly createdAt: Date;
+    readonly lastSeenAt: Date;
+    readonly expiresAt: Date;
+  },
+  currentSessionId: string
+): PublicSessionDto {
+  return {
+    id: session.id,
+    isCurrent: session.id === currentSessionId,
+    deviceLabel: parseDeviceLabel(session.userAgent),
+    ipPrefix: session.ipPrefix,
+    userAgent: session.userAgent,
+    activeTenantId: session.activeTenantId,
+    createdAt: session.createdAt.toISOString(),
+    lastSeenAt: session.lastSeenAt.toISOString(),
+    expiresAt: session.expiresAt.toISOString(),
   };
 }

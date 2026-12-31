@@ -140,6 +140,131 @@ export class AccountSuspendedError extends AppError {
   }
 }
 
+export class EmailNotVerifiedError extends AppError {
+  constructor(
+    detail = 'Please verify your email address before signing in.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.EMAIL_NOT_VERIFIED, {
+      ...options,
+      detail,
+      meta: { emailVerificationRequired: true, ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class VerificationTokenInvalidError extends AppError {
+  constructor(
+    detail = 'This verification link is invalid. Please request a new verification email.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.VERIFICATION_TOKEN_INVALID, {
+      ...options,
+      detail,
+      meta: { reason: 'invalid', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class VerificationTokenExpiredError extends AppError {
+  constructor(
+    detail = 'This verification link has expired. Please request a new verification email.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.VERIFICATION_TOKEN_EXPIRED, {
+      ...options,
+      detail,
+      meta: { reason: 'expired', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class VerificationTokenUsedError extends AppError {
+  constructor(
+    detail = 'This verification link has already been used.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.VERIFICATION_TOKEN_USED, {
+      ...options,
+      detail,
+      meta: { reason: 'already_used', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class CaptchaVerificationError extends AppError {
+  constructor(
+    detail = 'Bot protection verification failed. Please refresh and try again.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.CAPTCHA_FAILED, { ...options, detail, expose: true });
+  }
+}
+
+export class PasswordResetTokenInvalidError extends AppError {
+  constructor(
+    detail = 'This password reset link is invalid. Please request a new reset link.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.PASSWORD_RESET_TOKEN_INVALID, {
+      ...options,
+      detail,
+      meta: { reason: 'invalid', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class PasswordResetTokenExpiredError extends AppError {
+  constructor(
+    detail = 'This password reset link has expired. Please request a new reset link.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.PASSWORD_RESET_TOKEN_EXPIRED, {
+      ...options,
+      detail,
+      meta: { reason: 'expired', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class PasswordResetTokenUsedError extends AppError {
+  constructor(
+    detail = 'This password reset link has already been used. Please request a new one if needed.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.PASSWORD_RESET_TOKEN_USED, {
+      ...options,
+      detail,
+      meta: { reason: 'already_used', ...(options.meta ?? {}) },
+      expose: true,
+    });
+  }
+}
+
+export class MfaChallengeExpiredError extends AppError {
+  constructor(
+    detail = 'Your multi-factor authentication challenge has expired or is no longer valid. Please sign in again.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.MFA_CHALLENGE_EXPIRED, { ...options, detail, expose: true });
+  }
+}
+
+export class MfaCodeInvalidError extends AppError {
+  constructor(
+    detail = 'The verification code you entered is invalid or has already been used.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.MFA_CODE_INVALID, { ...options, detail, expose: true });
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(detail = 'The requested resource was not found.', options: AppErrorOptions = {}) {
     super(ERROR_CATALOG.NOT_FOUND, { ...options, detail, expose: true });

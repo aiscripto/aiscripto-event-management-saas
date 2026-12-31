@@ -16,9 +16,25 @@ const registerBodySchema = z
   .object({
     email: z.string().min(3).max(254),
     password: z.string().min(1).max(256),
+    passwordConfirmation: z.string().min(1).max(256),
     fullName: z.string().trim().min(2).max(160),
+    acceptedTerms: z.boolean(),
     locale: z.string().trim().min(2).max(16).optional(),
     timezone: z.string().trim().min(1).max(64).optional(),
+    turnstileToken: z.string().trim().min(1).max(4096).optional(),
+  })
+  .strict();
+
+const verifyEmailBodySchema = z
+  .object({
+    token: z.string().trim().min(1).max(512),
+  })
+  .strict();
+
+const resendVerificationBodySchema = z
+  .object({
+    email: z.string().min(3).max(254),
+    turnstileToken: z.string().trim().min(1).max(4096).optional(),
   })
   .strict();
 
@@ -33,6 +49,51 @@ const changePasswordBodySchema = z
   .object({
     currentPassword: z.string().min(1).max(256),
     newPassword: z.string().min(1).max(256),
+    newPasswordConfirmation: z.string().min(1).max(256).optional(),
+  })
+  .strict();
+
+const forgotPasswordBodySchema = z
+  .object({
+    email: z.string().min(3).max(254),
+    turnstileToken: z.string().trim().min(1).max(4096).optional(),
+  })
+  .strict();
+
+const resetPasswordBodySchema = z
+  .object({
+    token: z.string().trim().min(1).max(512),
+    newPassword: z.string().min(1).max(256),
+    newPasswordConfirmation: z.string().min(1).max(256),
+  })
+  .strict();
+
+const mfaEnrollBodySchema = z
+  .object({
+    currentPassword: z.string().min(1).max(256),
+    label: z.string().trim().min(1).max(80).optional(),
+  })
+  .strict();
+
+const mfaActivateBodySchema = z
+  .object({
+    factorId: z.string().uuid(),
+    code: z.string().trim().min(6).max(16),
+  })
+  .strict();
+
+const mfaVerifyBodySchema = z
+  .object({
+    mfaChallengeToken: z.string().trim().min(16).max(512),
+    code: z.string().trim().min(6).max(32),
+    method: z.enum(['totp', 'recovery_code']).optional(),
+  })
+  .strict();
+
+const mfaSensitiveActionBodySchema = z
+  .object({
+    currentPassword: z.string().min(1).max(256),
+    code: z.string().trim().min(6).max(32),
   })
   .strict();
 
@@ -83,6 +144,10 @@ export function registerAuthRoutes(
   const guards = createAuthGuards(authService, {
     allowedOrigins: config.app.corsAllowedOrigins,
   });
+  const cookieOptions = {
+    domain: config.security.cookieDomain,
+    sameSite: config.security.cookieSameSite,
+  };
 
   // Public JWKS endpoint for EdDSA / RS256 public verification keys
   app.get('/.well-known/jwks.json', (_req: Request, res: Response) => {
@@ -122,18 +187,78 @@ export function registerAuthRoutes(
       setRateLimitHeaders(res, rateInfo);
 
       const input = parseBodyOrThrow(registerBodySchema, req.body);
-      const session = await authService.register(input, meta);
-      setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds);
+      const result = await authService.register(input, meta);
+
+      if (result.requiresEmailVerification) {
+        res.status(201).json({
+          data: {
+            requiresEmailVerification: true,
+            verificationEmailSent: result.verificationEmailSent,
+            user: result.user,
+          },
+          meta: {
+            correlationId: req.correlationId ?? 'unknown',
+            apiVersion: 'v1',
+          },
+        });
+        return;
+      }
+
+      setRefreshTokenCookie(res, result.refreshToken, result.refreshMaxAgeSeconds, cookieOptions);
 
       res.status(201).json({
         data: {
-          accessToken: session.accessToken,
-          tokenType: session.tokenType,
-          expiresIn: session.expiresIn,
-          activeTenantId: session.activeTenantId,
-          requiresMfa: session.requiresMfa,
-          user: session.user,
+          requiresEmailVerification: false,
+          verificationEmailSent: result.verificationEmailSent,
+          accessToken: result.accessToken,
+          tokenType: result.tokenType,
+          expiresIn: result.expiresIn,
+          activeTenantId: result.activeTenantId,
+          requiresMfa: result.requiresMfa,
+          user: result.user,
         },
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/verify-email — Confirm email address via single-use hashed token
+  router.post(
+    '/verify-email',
+    asyncHandler(async (req: RequestWithContext, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('verify_email', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
+      const input = parseBodyOrThrow(verifyEmailBodySchema, req.body);
+      const result = await authService.verifyEmail(input.token, meta);
+
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/verify-email/resend — Anti-enumeration verification resend
+  router.post(
+    '/verify-email/resend',
+    asyncHandler(async (req: RequestWithContext, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('resend_verification', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
+      const input = parseBodyOrThrow(resendVerificationBodySchema, req.body);
+      const result = await authService.resendVerificationEmail(input, meta);
+
+      res.status(202).json({
+        data: result,
         meta: {
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',
@@ -152,7 +277,7 @@ export function registerAuthRoutes(
 
       const input = parseBodyOrThrow(loginBodySchema, req.body);
       const session = await authService.login(input, meta);
-      setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds);
+      setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds, cookieOptions);
 
       res.status(200).json({
         data: {
@@ -183,7 +308,7 @@ export function registerAuthRoutes(
       const refreshToken = getRefreshTokenFromRequest(req) ?? '';
       try {
         const session = await authService.refresh(refreshToken, meta);
-        setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds);
+        setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds, cookieOptions);
 
         res.status(200).json({
           data: {
@@ -200,7 +325,7 @@ export function registerAuthRoutes(
           },
         });
       } catch (err) {
-        clearRefreshTokenCookie(res);
+        clearRefreshTokenCookie(res, cookieOptions);
         throw err;
       }
     })
@@ -223,7 +348,7 @@ export function registerAuthRoutes(
           void authService
             .logout({ auth: req.auth, rawRefreshToken, meta })
             .then(() => {
-              clearRefreshTokenCookie(res);
+              clearRefreshTokenCookie(res, cookieOptions);
               res.status(204).end();
             })
             .catch(next);
@@ -234,7 +359,7 @@ export function registerAuthRoutes(
       const meta = extractRequestMeta(req);
       const rawRefreshToken = getRefreshTokenFromRequest(req);
       await authService.logout({ auth: req.auth, rawRefreshToken, meta });
-      clearRefreshTokenCookie(res);
+      clearRefreshTokenCookie(res, cookieOptions);
       res.status(204).end();
     })
   );
@@ -246,7 +371,71 @@ export function registerAuthRoutes(
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const meta = extractRequestMeta(req);
       const result = await authService.logoutAll(req.auth!, meta);
-      clearRefreshTokenCookie(res);
+      clearRefreshTokenCookie(res, cookieOptions);
+
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // GET /api/v1/auth/sessions — List active sessions/devices for the current user
+  router.get(
+    '/sessions',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const sessions = await authService.listSessions(req.auth!);
+      res.status(200).json({
+        data: { sessions },
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/sessions/revoke-others — Revoke all sessions except current
+  router.post(
+    '/sessions/revoke-others',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const result = await authService.revokeOtherSessions(req.auth!, meta);
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // DELETE /api/v1/auth/sessions/:sessionId — Revoke a specific session belonging to current user
+  router.delete(
+    '/sessions/:sessionId',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const sessionIdResult = uuidParamSchema.safeParse(req.params['sessionId']);
+      if (!sessionIdResult.success) {
+        throw new ValidationError([
+          { field: 'sessionId', rule: 'INVALID_UUID', message: 'sessionId must be a valid UUID.' },
+        ]);
+      }
+
+      const result = await authService.revokeSessionById(
+        req.auth!,
+        sessionIdResult.data,
+        extractRequestMeta(req)
+      );
+      if (result.isCurrentSession) {
+        clearRefreshTokenCookie(res, cookieOptions);
+      }
 
       res.status(200).json({
         data: result,
@@ -274,7 +463,7 @@ export function registerAuthRoutes(
     })
   );
 
-  // POST /api/v1/auth/password/change — Authenticated password change foundation
+  // POST /api/v1/auth/password/change — Authenticated password change
   router.post(
     '/password/change',
     guards.requireAuth,
@@ -286,6 +475,166 @@ export function registerAuthRoutes(
       const input = parseBodyOrThrow(changePasswordBodySchema, req.body);
       const result = await authService.changePassword(req.auth!, input, meta);
 
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/password/forgot — Anti-enumeration password reset request (202 Accepted)
+  router.post(
+    '/password/forgot',
+    asyncHandler(async (req: RequestWithContext, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('password_forgot', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
+      const input = parseBodyOrThrow(forgotPasswordBodySchema, req.body);
+      const result = await authService.requestPasswordReset(input, meta);
+
+      res.status(202).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/password/reset — Single-use reset token consumption + revoke all sessions
+  router.post(
+    '/password/reset',
+    asyncHandler(async (req: RequestWithContext, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('password_reset', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
+      const input = parseBodyOrThrow(resetPasswordBodySchema, req.body);
+      const result = await authService.resetPassword(input, meta);
+      clearRefreshTokenCookie(res, cookieOptions);
+
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // GET /api/v1/auth/mfa/status — Safe MFA status & enrolled factor metadata (zero secrets)
+  router.get(
+    '/mfa/status',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const result = await authService.getMfaStatus(req.auth!);
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/mfa/totp/enroll — Initiate TOTP setup (re-auth required)
+  router.post(
+    '/mfa/totp/enroll',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(mfaEnrollBodySchema, req.body);
+      const result = await authService.enrollTotpMfa(req.auth!, input, extractRequestMeta(req));
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/mfa/totp/activate — Confirm TOTP code, activate MFA, and issue recovery codes once
+  router.post(
+    '/mfa/totp/activate',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(mfaActivateBodySchema, req.body);
+      const result = await authService.activateTotpMfa(req.auth!, input, extractRequestMeta(req));
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/mfa/verify — Complete login MFA challenge (TOTP or single-use recovery code)
+  router.post(
+    '/mfa/verify',
+    asyncHandler(async (req: RequestWithContext, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('mfa_verify', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
+      const input = parseBodyOrThrow(mfaVerifyBodySchema, req.body);
+      const session = await authService.verifyMfaLogin(input, meta);
+      setRefreshTokenCookie(res, session.refreshToken, session.refreshMaxAgeSeconds, cookieOptions);
+
+      res.status(200).json({
+        data: {
+          accessToken: session.accessToken,
+          tokenType: session.tokenType,
+          expiresIn: session.expiresIn,
+          activeTenantId: session.activeTenantId,
+          requiresMfa: session.requiresMfa,
+          user: session.user,
+        },
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/mfa/recovery-codes/regenerate — Re-auth + TOTP required; returns new codes once
+  router.post(
+    '/mfa/recovery-codes/regenerate',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(mfaSensitiveActionBodySchema, req.body);
+      const result = await authService.regenerateRecoveryCodes(
+        req.auth!,
+        input,
+        extractRequestMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // POST /api/v1/auth/mfa/disable — Re-auth + TOTP/recovery code required; revokes other sessions
+  router.post(
+    '/mfa/disable',
+    guards.requireAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(mfaSensitiveActionBodySchema, req.body);
+      const result = await authService.disableMfa(req.auth!, input, extractRequestMeta(req));
       res.status(200).json({
         data: result,
         meta: {

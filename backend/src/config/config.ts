@@ -69,6 +69,16 @@ export interface AppConfig {
   readonly security: {
     readonly accessTokenTtlSeconds: number;
     readonly refreshTokenTtlDays: number;
+    readonly sessionIdleTimeoutDays: number;
+    readonly emailVerificationTtlHours: number;
+    readonly passwordResetTtlMinutes: number;
+    readonly passwordResetCooldownSeconds: number;
+    readonly passwordResetMaxPerHour: number;
+    readonly requireVerifiedEmailOnLogin: boolean;
+    readonly verificationResendCooldownSeconds: number;
+    readonly verificationMaxResendsPerHour: number;
+    readonly cookieDomain: string | undefined;
+    readonly cookieSameSite: 'none' | 'lax' | 'strict';
     readonly authIssuer: string;
     readonly authAudience: string;
     readonly pepperVersion: number;
@@ -76,9 +86,27 @@ export interface AppConfig {
     readonly passwordPepper: string | undefined;
     readonly jwtPrivateKey: string | undefined;
     readonly jwtPublicKey: string | undefined;
+    readonly jwtPreviousPublicKey: string | undefined;
+    readonly encryptionMasterKey: string | undefined;
     readonly hasEncryptionKey: boolean;
     readonly hasJwtKeyPair: boolean;
     readonly hasGoogleOAuth: boolean;
+    readonly turnstileSiteKey: string | undefined;
+    readonly turnstileSecretKey: string | undefined;
+    readonly hasTurnstile: boolean;
+  };
+  readonly email: {
+    readonly provider: AppEnv['EMAIL_PROVIDER'];
+    readonly fromAddress: string;
+    readonly fromName: string;
+    readonly replyTo: string | undefined;
+    readonly apiKey: string | undefined;
+    readonly smtpHost: string | undefined;
+    readonly smtpPort: number;
+    readonly smtpUser: string | undefined;
+    readonly smtpPassword: string | undefined;
+    readonly smtpSecure: boolean;
+    readonly configured: boolean;
   };
   readonly observability: {
     readonly otlpEndpoint: string | undefined;
@@ -175,6 +203,16 @@ export function buildAppConfig(env: AppEnv): AppConfig {
     security: {
       accessTokenTtlSeconds: env.AUTH_ACCESS_TOKEN_TTL_SECONDS,
       refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
+      sessionIdleTimeoutDays: env.AUTH_SESSION_IDLE_TIMEOUT_DAYS,
+      emailVerificationTtlHours: env.AUTH_EMAIL_VERIFICATION_TTL_HOURS,
+      passwordResetTtlMinutes: env.AUTH_PASSWORD_RESET_TTL_MINUTES,
+      passwordResetCooldownSeconds: env.AUTH_PASSWORD_RESET_COOLDOWN_SECONDS,
+      passwordResetMaxPerHour: env.AUTH_PASSWORD_RESET_MAX_PER_HOUR,
+      requireVerifiedEmailOnLogin: env.AUTH_REQUIRE_VERIFIED_EMAIL_ON_LOGIN,
+      verificationResendCooldownSeconds: env.AUTH_VERIFICATION_RESEND_COOLDOWN_SECONDS,
+      verificationMaxResendsPerHour: env.AUTH_VERIFICATION_MAX_RESENDS_PER_HOUR,
+      cookieDomain: env.AUTH_COOKIE_DOMAIN,
+      cookieSameSite: env.AUTH_COOKIE_SAME_SITE,
       authIssuer: env.AUTH_ISSUER,
       authAudience: env.AUTH_AUDIENCE,
       pepperVersion: env.AUTH_PEPPER_VERSION,
@@ -182,9 +220,30 @@ export function buildAppConfig(env: AppEnv): AppConfig {
       passwordPepper: env.PASSWORD_PEPPER,
       jwtPrivateKey: env.JWT_PRIVATE_KEY,
       jwtPublicKey: env.JWT_PUBLIC_KEY,
+      jwtPreviousPublicKey: env.JWT_PREVIOUS_PUBLIC_KEY,
+      encryptionMasterKey: env.ENCRYPTION_MASTER_KEY,
       hasEncryptionKey: Boolean(env.ENCRYPTION_MASTER_KEY),
       hasJwtKeyPair: Boolean(env.JWT_PRIVATE_KEY && env.JWT_PUBLIC_KEY),
       hasGoogleOAuth: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
+      turnstileSiteKey: env.TURNSTILE_SITE_KEY,
+      turnstileSecretKey: env.TURNSTILE_SECRET_KEY,
+      hasTurnstile: Boolean(env.TURNSTILE_SECRET_KEY),
+    },
+    email: {
+      provider: env.EMAIL_PROVIDER,
+      fromAddress: env.EMAIL_FROM_ADDRESS,
+      fromName: env.EMAIL_FROM_NAME,
+      replyTo: env.EMAIL_REPLY_TO,
+      apiKey: env.EMAIL_API_KEY,
+      smtpHost: env.SMTP_HOST,
+      smtpPort: env.SMTP_PORT,
+      smtpUser: env.SMTP_USER,
+      smtpPassword: env.SMTP_PASSWORD,
+      smtpSecure: env.SMTP_SECURE,
+      configured:
+        env.EMAIL_PROVIDER === 'smtp'
+          ? Boolean(env.SMTP_HOST)
+          : Boolean(env.EMAIL_API_KEY),
     },
     observability: {
       otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
