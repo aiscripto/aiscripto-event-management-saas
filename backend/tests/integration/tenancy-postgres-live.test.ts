@@ -282,6 +282,107 @@ describe.skipIf(!hasLiveDb)(
           .set('Authorization', `Bearer ${scopedTokenA}`);
         expect(ownArchive.status).toBe(200);
 
+        // PROMPT 033: Live PostgreSQL 18 search, keyset pagination, bulk archive, reporting, CSV export, and cross-tenant FK guard
+        const wsA3Res = await request(app)
+          .post('/api/v1/tenants/current/workspaces')
+          .set('Authorization', `Bearer ${scopedTokenA}`)
+          .send({ name: '=Formula APAC Hub', slug: 'apac-hub', currencyCode: 'SGD' });
+        expect(wsA3Res.status).toBe(201);
+        const wsA3Id = wsA3Res.body.data.workspace.id as string;
+
+        const wsA4Res = await request(app)
+          .post('/api/v1/tenants/current/workspaces')
+          .set('Authorization', `Bearer ${scopedTokenA}`)
+          .send({ name: 'LATAM Summit Ops', slug: 'latam-ops', currencyCode: 'USD' });
+        expect(wsA4Res.status).toBe(201);
+        const wsA4Id = wsA4Res.body.data.workspace.id as string;
+
+        // Tenant-scoped search returns only Org A matches (never Org B)
+        const searchA = await request(app)
+          .get('/api/v1/tenants/current/workspaces?q=APAC')
+          .set('Authorization', `Bearer ${scopedTokenA}`);
+        expect(searchA.status).toBe(200);
+        expect(searchA.body.data.workspaces).toHaveLength(1);
+        expect(searchA.body.data.workspaces[0].id).toBe(wsA3Id);
+
+        // Keyset pagination strictly scoped to Org A
+        const page1 = await request(app)
+          .get('/api/v1/tenants/current/workspaces?limit=2')
+          .set('Authorization', `Bearer ${scopedTokenA}`);
+        expect(page1.status).toBe(200);
+        expect(page1.body.data.workspaces).toHaveLength(2);
+        expect(page1.body.data.pageInfo.hasMore).toBe(true);
+        const page2 = await request(app)
+          .get(`/api/v1/tenants/current/workspaces?limit=2&cursor=${page1.body.data.pageInfo.nextCursor}`)
+          .set('Authorization', `Bearer ${scopedTokenA}`);
+        expect(page2.status).toBe(200);
+        expect(page2.body.data.workspaces).toHaveLength(1);
+        expect(page2.body.data.pageInfo.hasMore).toBe(false);
+
+        // Bulk archive with mixed Org A + Org B workspace IDs archives ONLY Org A's workspace
+        const bulkRes = await request(app)
+          .post('/api/v1/tenants/current/workspaces/bulk-archive')
+          .set('Authorization', `Bearer ${scopedTokenA}`)
+          .send({ workspaceIds: [wsA4Id, wsB1Id] });
+        expect(bulkRes.status).toBe(200);
+        expect(bulkRes.body.data.archivedIds).toEqual([wsA4Id]);
+        expect(bulkRes.body.data.archivedCount).toBe(1);
+
+        // Verify Org B's workspace is completely untouched
+        const verifyBIntact = await request(app)
+          .get(`/api/v1/tenants/current/workspaces/${wsB1Id}`)
+          .set('Authorization', `Bearer ${userB.accessToken}`)
+          .set('X-Tenant-Id', tenantBId);
+        expect(verifyBIntact.status).toBe(200);
+        expect(verifyBIntact.body.data.workspace.status).toBe('ACTIVE');
+
+        // Tenant-scoped aggregate report + CSV export (with formula neutralization) run concurrently across Org A & Org B
+        const [reportA, reportB, exportA, exportB] = await Promise.all([
+          request(app)
+            .get('/api/v1/tenants/current/workspaces/report')
+            .set('Authorization', `Bearer ${scopedTokenA}`),
+          request(app)
+            .get('/api/v1/tenants/current/workspaces/report')
+            .set('Authorization', `Bearer ${userB.accessToken}`)
+            .set('X-Tenant-Id', tenantBId),
+          request(app)
+            .get('/api/v1/tenants/current/workspaces/export')
+            .set('Authorization', `Bearer ${scopedTokenA}`),
+          request(app)
+            .get('/api/v1/tenants/current/workspaces/export')
+            .set('Authorization', `Bearer ${userB.accessToken}`)
+            .set('X-Tenant-Id', tenantBId),
+        ]);
+        expect(reportA.status).toBe(200);
+        expect(reportA.body.data.report.tenantId).toBe(tenantAId);
+        expect(reportA.body.data.report.activeCount).toBe(2);
+        expect(reportA.body.data.report.archivedCount).toBe(2);
+
+        expect(reportB.status).toBe(200);
+        expect(reportB.body.data.report.tenantId).toBe(tenantBId);
+        expect(reportB.body.data.report.activeCount).toBe(1);
+        expect(reportB.body.data.report.archivedCount).toBe(0);
+
+        expect(exportA.status).toBe(200);
+        expect(exportA.headers['content-type']).toContain('text/csv');
+        expect(exportA.text).toContain("'=Formula APAC Hub");
+        expect(exportA.text).not.toContain(wsB1Id);
+
+        expect(exportB.status).toBe(200);
+        expect(exportB.text).toContain(wsB1Id);
+        expect(exportB.text).not.toContain(wsA3Id);
+
+        // Cross-tenant relationship creation blocked at repository + PostgreSQL RLS layer
+        const orgBId = createB.body.data.organization.id as string;
+        const tenantRepoCheck = createPrismaTenantRepository(prisma);
+        await expect(
+          tenantRepoCheck.createWorkspace(
+            { tenantId: tenantAId, userId: userA.userId, actorType: 'USER' },
+            { organizationId: orgBId, name: 'Cross-Tenant Link Attempt', slug: 'cross-link' },
+            { actorUserId: userA.userId, correlationId: null, ipHash: null, userAgent: null }
+          )
+        ).rejects.toThrow(/does not belong/i);
+
         // 7. Suspended organization access blocked with 403 ERR-008
         const suspendB = await request(app)
           .patch('/api/v1/tenants/current/status')

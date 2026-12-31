@@ -54,6 +54,12 @@ const updateWorkspaceBodySchema = z
   })
   .strict();
 
+const bulkArchiveWorkspacesBodySchema = z
+  .object({
+    workspaceIds: z.array(z.string().uuid()).min(1).max(50),
+  })
+  .strict();
+
 const uuidParamSchema = z.string().uuid();
 
 function parseBodyOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {
@@ -222,16 +228,88 @@ export function registerTenantRoutes(
     })
   );
 
-  // GET /api/v1/tenants/current/workspaces — List tenant-owned workspaces
+  // GET /api/v1/tenants/current/workspaces — Search & keyset-paginate tenant-owned workspaces
   router.get(
     '/current/workspaces',
     authGuards.requireAuth,
     tenantGuards.requireTenantContext,
-    tenantGuards.requireTenantPermission('org.read'),
+    tenantGuards.requireResourcePolicy('workspace', 'read'),
     asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
-      const workspaces = await tenantService.listWorkspaces(req.tenantContext!);
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const cursorId = typeof req.query['cursor'] === 'string' ? req.query['cursor'] : undefined;
+      const rawLimit = typeof req.query['limit'] === 'string' ? Number(req.query['limit']) : undefined;
+      const includeArchived = req.query['includeArchived'] === 'true';
+
+      const page = await tenantService.searchWorkspaces(req.tenantContext!, {
+        q,
+        cursorId,
+        limit: rawLimit,
+        includeArchived,
+      });
       res.status(200).json({
-        data: { workspaces },
+        data: {
+          workspaces: page.items,
+          pageInfo: page.pageInfo,
+        },
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // GET /api/v1/tenants/current/workspaces/report — Tenant-scoped workspace aggregate report
+  router.get(
+    '/current/workspaces/report',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('analytics', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const report = await tenantService.getWorkspaceSummaryReport(req.tenantContext!);
+      res.status(200).json({
+        data: { report },
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
+  // GET /api/v1/tenants/current/workspaces/export — Tenant-scoped CSV export with formula neutralization
+  router.get(
+    '/current/workspaces/export',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('workspace', 'export'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const exported = await tenantService.exportWorkspacesCsv(req.tenantContext!, {
+        includeArchived,
+      });
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${exported.filename}"`);
+      res.setHeader('X-Export-Row-Count', String(exported.rowCount));
+      res.status(200).send(exported.csv);
+    })
+  );
+
+  // POST /api/v1/tenants/current/workspaces/bulk-archive — Tenant-scoped bulk archive
+  router.post(
+    '/current/workspaces/bulk-archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('workspace', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(bulkArchiveWorkspacesBodySchema, req.body);
+      const result = await tenantService.bulkArchiveWorkspaces(
+        req.tenantContext!,
+        input.workspaceIds,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
         meta: {
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',

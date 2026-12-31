@@ -1,6 +1,11 @@
 import type { NextFunction, Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/middleware.ts';
 import { ForbiddenError, UnauthorizedError } from '../errors/app-error.ts';
+import {
+  authorizeResourceOrThrow,
+  type ResourceAction,
+  type ResourceDomain,
+} from './authorization.ts';
 import { TENANT_HEADERS } from './constants.ts';
 import { bindTenantContextToRequest, type TrustedTenantContext } from './context.ts';
 import type { TenantService } from './service.ts';
@@ -24,6 +29,14 @@ export interface TenantGuards {
    */
   requireTenantPermission(
     permissionKey: string
+  ): (req: TenantAuthenticatedRequest, res: Response, next: NextFunction) => void;
+  /**
+   * Enforces a canonical resource policy (domain + action) separated from authentication
+   * and tenant resolution.
+   */
+  requireResourcePolicy(
+    domain: ResourceDomain,
+    action: ResourceAction
   ): (req: TenantAuthenticatedRequest, res: Response, next: NextFunction) => void;
 }
 
@@ -76,6 +89,21 @@ export function createTenantGuards(tenantService: TenantService): TenantGuards {
           return;
         }
         next();
+      };
+    },
+
+    requireResourcePolicy(domain: ResourceDomain, action: ResourceAction) {
+      return (req: TenantAuthenticatedRequest, _res: Response, next: NextFunction): void => {
+        if (!req.tenantContext) {
+          next(new ForbiddenError('Verified tenant context is required.'));
+          return;
+        }
+        try {
+          authorizeResourceOrThrow(req.tenantContext, { domain, action });
+          next();
+        } catch (err) {
+          next(err);
+        }
       };
     },
   };

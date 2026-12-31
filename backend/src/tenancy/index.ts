@@ -5,6 +5,17 @@ import { createPrismaTenantRepository } from './repository.ts';
 import { createTenantService, type TenantService } from './service.ts';
 
 export {
+  authorizeResourceOrThrow,
+  evaluateResourcePolicy,
+  getRequiredPermissionForPolicy,
+  RESOURCE_POLICY_MATRIX,
+  type AuthorizationDecision,
+  type AuthorizationDenialReason,
+  type ResourceAction,
+  type ResourceDomain,
+  type ResourcePolicyRequest,
+} from './authorization.ts';
+export {
   ORG_AUDIT_ACTIONS,
   RESERVED_TENANT_SLUGS,
   TENANT_HEADERS,
@@ -29,6 +40,26 @@ export {
   toDbTenantContext,
   type TrustedTenantContext,
 } from './context.ts';
+export {
+  assertNestedTenantOwnership,
+  buildTenantPageResult,
+  createTenantDataAccess,
+  formatTenantCsvExport,
+  normalizeBulkResourceIds,
+  normalizeTenantPagination,
+  requireOwnedTenantRecord,
+  sanitizeTenantSearchQuery,
+  type CsvColumnDef,
+  type TenantDataAccess,
+  type TenantPageInfo,
+  type TenantPageParams,
+  type TenantPaginatedResult,
+} from './data-access.ts';
+export {
+  MODULE_OWNERSHIP_CLASSIFICATIONS,
+  type EntityOwnershipTier,
+  type ModuleOwnershipClassification,
+} from './entity-classification.ts';
 export {
   createTenantCache,
   createTenantFileAccessService,

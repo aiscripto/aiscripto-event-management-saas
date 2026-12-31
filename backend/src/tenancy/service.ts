@@ -14,12 +14,21 @@ import {
   TENANT_OPERATIONAL_STATUSES,
   type TenantStatus,
 } from './constants.ts';
+import { authorizeResourceOrThrow } from './authorization.ts';
 import {
   isValidTenantSlug,
   normalizeTenantSlug,
   toDbTenantContext,
   type TrustedTenantContext,
 } from './context.ts';
+import {
+  buildTenantPageResult,
+  formatTenantCsvExport,
+  normalizeBulkResourceIds,
+  normalizeTenantPagination,
+  sanitizeTenantSearchQuery,
+  type TenantPaginatedResult,
+} from './data-access.ts';
 import type {
   OrganizationRecord,
   ProvisionTenantResult,
@@ -28,6 +37,7 @@ import type {
   UpdateWorkspacePatch,
   UserTenantSummary,
   WorkspaceRecord,
+  WorkspaceSummaryReport,
 } from './repository.ts';
 
 export interface CreateTenantInput {
@@ -105,6 +115,15 @@ export interface TenantService {
     meta: AuthRequestMeta
   ): Promise<{ readonly tenantId: string; readonly status: TenantStatus }>;
   listWorkspaces(ctx: TrustedTenantContext): Promise<readonly WorkspaceRecord[]>;
+  searchWorkspaces(
+    ctx: TrustedTenantContext,
+    params: {
+      readonly q?: string;
+      readonly cursorId?: string;
+      readonly limit?: number;
+      readonly includeArchived?: boolean;
+    }
+  ): Promise<TenantPaginatedResult<WorkspaceRecord>>;
   getWorkspaceById(ctx: TrustedTenantContext, workspaceId: string): Promise<WorkspaceRecord>;
   createWorkspace(
     ctx: TrustedTenantContext,
@@ -122,6 +141,20 @@ export interface TenantService {
     workspaceId: string,
     meta: AuthRequestMeta
   ): Promise<{ readonly archived: true; readonly workspaceId: string }>;
+  bulkArchiveWorkspaces(
+    ctx: TrustedTenantContext,
+    workspaceIds: readonly string[],
+    meta: AuthRequestMeta
+  ): Promise<{
+    readonly archivedIds: readonly string[];
+    readonly archivedCount: number;
+    readonly requestedCount: number;
+  }>;
+  getWorkspaceSummaryReport(ctx: TrustedTenantContext): Promise<WorkspaceSummaryReport>;
+  exportWorkspacesCsv(
+    ctx: TrustedTenantContext,
+    params?: { readonly includeArchived?: boolean }
+  ): Promise<{ readonly filename: string; readonly csv: string; readonly rowCount: number }>;
 }
 
 const DEFAULT_OWNER_PERMISSIONS = [
@@ -457,7 +490,32 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
     },
 
     async listWorkspaces(ctx: TrustedTenantContext): Promise<readonly WorkspaceRecord[]> {
+      authorizeResourceOrThrow(ctx, { domain: 'workspace', action: 'read' }, logger);
       return repository.listWorkspaces(toDbTenantContext(ctx));
+    },
+
+    async searchWorkspaces(
+      ctx: TrustedTenantContext,
+      params: {
+        readonly q?: string;
+        readonly cursorId?: string;
+        readonly limit?: number;
+        readonly includeArchived?: boolean;
+      }
+    ): Promise<TenantPaginatedResult<WorkspaceRecord>> {
+      authorizeResourceOrThrow(ctx, { domain: 'workspace', action: 'read' }, logger);
+      const { limit, cursorId } = normalizeTenantPagination({
+        limit: params.limit,
+        cursorId: params.cursorId,
+      });
+      const escapedSearch = sanitizeTenantSearchQuery(params.q);
+      const rows = await repository.searchWorkspaces(toDbTenantContext(ctx), {
+        escapedSearch,
+        cursorId,
+        limit,
+        includeArchived: Boolean(params.includeArchived),
+      });
+      return buildTenantPageResult(ctx, rows, limit);
     },
 
     async getWorkspaceById(
@@ -533,6 +591,64 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
         throw new NotFoundError('Workspace not found.');
       }
       return { archived: true, workspaceId };
+    },
+
+    async bulkArchiveWorkspaces(
+      ctx: TrustedTenantContext,
+      workspaceIds: readonly string[],
+      meta: AuthRequestMeta
+    ): Promise<{
+      readonly archivedIds: readonly string[];
+      readonly archivedCount: number;
+      readonly requestedCount: number;
+    }> {
+      authorizeResourceOrThrow(ctx, { domain: 'workspace', action: 'archive' }, logger);
+      const normalizedIds = normalizeBulkResourceIds(workspaceIds, 50);
+      const archivedIds = await repository.bulkArchiveWorkspaces(
+        toDbTenantContext(ctx),
+        normalizedIds,
+        toAuditMeta(ctx.userId, meta)
+      );
+      return {
+        archivedIds,
+        archivedCount: archivedIds.length,
+        requestedCount: normalizedIds.length,
+      };
+    },
+
+    async getWorkspaceSummaryReport(ctx: TrustedTenantContext): Promise<WorkspaceSummaryReport> {
+      authorizeResourceOrThrow(ctx, { domain: 'analytics', action: 'read' }, logger);
+      return repository.getWorkspaceSummaryReport(toDbTenantContext(ctx));
+    },
+
+    async exportWorkspacesCsv(
+      ctx: TrustedTenantContext,
+      params?: { readonly includeArchived?: boolean }
+    ): Promise<{ readonly filename: string; readonly csv: string; readonly rowCount: number }> {
+      authorizeResourceOrThrow(ctx, { domain: 'workspace', action: 'export' }, logger);
+      const rows = await repository.searchWorkspaces(toDbTenantContext(ctx), {
+        escapedSearch: null,
+        cursorId: null,
+        limit: 1000,
+        includeArchived: Boolean(params?.includeArchived),
+      });
+      const csv = formatTenantCsvExport(
+        ctx,
+        [
+          { header: 'id', accessor: (w) => w.id },
+          { header: 'slug', accessor: (w) => w.slug },
+          { header: 'name', accessor: (w) => w.name },
+          { header: 'status', accessor: (w) => w.status },
+          { header: 'currencyCode', accessor: (w) => w.currencyCode },
+          { header: 'createdAt', accessor: (w) => w.createdAt },
+        ],
+        rows
+      );
+      return {
+        filename: `${ctx.tenantSlug}-workspaces.csv`,
+        csv,
+        rowCount: rows.length,
+      };
     },
   };
 }

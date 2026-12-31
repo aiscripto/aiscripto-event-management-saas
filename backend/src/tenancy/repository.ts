@@ -109,6 +109,21 @@ export interface UpdateWorkspacePatch {
   readonly currencyCode?: string;
 }
 
+export interface SearchWorkspacesQuery {
+  readonly escapedSearch: string | null;
+  readonly cursorId: string | null;
+  readonly limit: number;
+  readonly includeArchived: boolean;
+}
+
+export interface WorkspaceSummaryReport {
+  readonly tenantId: string;
+  readonly totalCount: number;
+  readonly activeCount: number;
+  readonly archivedCount: number;
+  readonly byCurrency: ReadonlyArray<{ readonly currencyCode: string; readonly count: number }>;
+}
+
 export interface TenantAuditMeta {
   readonly actorUserId: string;
   readonly correlationId: string | null;
@@ -142,6 +157,10 @@ export interface TenantRepository {
     auditMeta: TenantAuditMeta;
   }): Promise<void>;
   listWorkspaces(ctx: TenantExecutionContext): Promise<readonly WorkspaceRecord[]>;
+  searchWorkspaces(
+    ctx: TenantExecutionContext,
+    query: SearchWorkspacesQuery
+  ): Promise<readonly WorkspaceRecord[]>;
   findWorkspaceById(
     ctx: TenantExecutionContext,
     workspaceId: string
@@ -162,6 +181,12 @@ export interface TenantRepository {
     workspaceId: string,
     auditMeta: TenantAuditMeta
   ): Promise<boolean>;
+  bulkArchiveWorkspaces(
+    ctx: TenantExecutionContext,
+    workspaceIds: readonly string[],
+    auditMeta: TenantAuditMeta
+  ): Promise<readonly string[]>;
+  getWorkspaceSummaryReport(ctx: TenantExecutionContext): Promise<WorkspaceSummaryReport>;
 }
 
 interface RawMembershipRow {
@@ -728,6 +753,36 @@ export function createPrismaTenantRepository(
       });
     },
 
+    async searchWorkspaces(
+      ctx: TenantExecutionContext,
+      query: SearchWorkspacesQuery
+    ): Promise<readonly WorkspaceRecord[]> {
+      ensureConfigured();
+      const client = prismaManager.getClient();
+      const fetchLimit = query.limit + 1;
+      const likePattern = query.escapedSearch ? `%${query.escapedSearch}%` : null;
+
+      return withTenantContext(client, ctx, async (tx) => {
+        const rows = await tx.$queryRaw<RawWorkspaceRow[]>`
+          SELECT
+            "id", "tenant_id", "organization_id", "slug"::text AS "slug", "name",
+            "status", "currency_code", "archived_at", "created_at", "updated_at"
+          FROM "workspaces"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND (${query.includeArchived}::boolean = true OR "status" != 'ARCHIVED')
+            AND (${query.cursorId}::uuid IS NULL OR "id" > ${query.cursorId}::uuid)
+            AND (
+              ${likePattern}::text IS NULL
+              OR "name" ILIKE ${likePattern} ESCAPE '\'
+              OR "slug"::text ILIKE ${likePattern} ESCAPE '\'
+            )
+          ORDER BY "id" ASC
+          LIMIT ${fetchLimit}
+        `;
+        return rows.map((r) => assertTenantOwnership(mapWorkspaceRow(r), ctx.tenantId));
+      });
+    },
+
     async findWorkspaceById(
       ctx: TenantExecutionContext,
       workspaceId: string
@@ -938,6 +993,101 @@ export function createPrismaTenantRepository(
           )
         `;
         return true;
+      });
+    },
+
+    async bulkArchiveWorkspaces(
+      ctx: TenantExecutionContext,
+      workspaceIds: readonly string[],
+      auditMeta: TenantAuditMeta
+    ): Promise<readonly string[]> {
+      ensureConfigured();
+      if (workspaceIds.length === 0) return [];
+      const client = prismaManager.getClient();
+
+      return withTenantContext(client, ctx, async (tx) => {
+        const now = new Date();
+        const rows = await tx.$queryRaw<Array<{ id: string }>>`
+          UPDATE "workspaces"
+          SET
+            "status" = 'ARCHIVED',
+            "archived_at" = ${now},
+            "lock_version" = "lock_version" + 1,
+            "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "id" = ANY(${workspaceIds}::uuid[])
+            AND "status" != 'ARCHIVED'
+          RETURNING "id"
+        `;
+
+        const archivedIds = rows.map((r) => r.id);
+        if (archivedIds.length > 0) {
+          await tx.$executeRaw`
+            INSERT INTO "org_audit_logs" (
+              "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+              "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+            ) VALUES (
+              ${generateUuidV7()}::uuid,
+              ${now},
+              ${ctx.tenantId}::uuid,
+              ${auditMeta.actorUserId}::uuid,
+              ${ORG_AUDIT_ACTIONS.WORKSPACE_ARCHIVED},
+              'WORKSPACE_BULK',
+              ${ctx.tenantId}::uuid,
+              ${JSON.stringify({ archivedIds, count: archivedIds.length })}::jsonb,
+              ${auditMeta.ipHash},
+              ${auditMeta.userAgent},
+              ${auditMeta.correlationId}
+            )
+          `;
+        }
+        return archivedIds;
+      });
+    },
+
+    async getWorkspaceSummaryReport(ctx: TenantExecutionContext): Promise<WorkspaceSummaryReport> {
+      ensureConfigured();
+      const client = prismaManager.getClient();
+
+      return withTenantContext(client, ctx, async (tx) => {
+        const statusRows = await tx.$queryRaw<
+          Array<{ status: string; cnt: bigint | number }>
+        >`
+          SELECT "status", COUNT(*)::int AS "cnt"
+          FROM "workspaces"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+          GROUP BY "status"
+        `;
+
+        const currencyRows = await tx.$queryRaw<
+          Array<{ currency_code: string; cnt: bigint | number }>
+        >`
+          SELECT "currency_code", COUNT(*)::int AS "cnt"
+          FROM "workspaces"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "status" != 'ARCHIVED'
+          GROUP BY "currency_code"
+          ORDER BY "currency_code" ASC
+        `;
+
+        let activeCount = 0;
+        let archivedCount = 0;
+        for (const row of statusRows) {
+          const n = Number(row.cnt);
+          if (row.status === 'ACTIVE') activeCount += n;
+          else if (row.status === 'ARCHIVED') archivedCount += n;
+        }
+
+        return {
+          tenantId: ctx.tenantId,
+          totalCount: activeCount + archivedCount,
+          activeCount,
+          archivedCount,
+          byCurrency: currencyRows.map((r) => ({
+            currencyCode: r.currency_code,
+            count: Number(r.cnt),
+          })),
+        };
       });
     },
   };
