@@ -1,20 +1,27 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   AlertCircle,
   Building2,
   Calendar,
   FileSpreadsheet,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
   Map,
+  MapPin,
   Menu,
+  Mic,
   Plus,
+  Settings,
   Shield,
   Table2,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -356,6 +363,52 @@ export function AuthenticatedWorkspace({
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <div>
+          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Event Management</p>
+          <div className="space-y-0.5">
+            {[
+              { href: '/events', label: 'Events', icon: <Calendar className="w-4 h-4" /> },
+              { href: '/speakers', label: 'Speakers', icon: <Mic className="w-4 h-4" /> },
+              { href: '/venues', label: 'Venues & Rooms', icon: <MapPin className="w-4 h-4" /> },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Organization & Workspace</p>
+          <div className="space-y-0.5">
+            {[
+              { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
+              { href: '/organizations', label: 'Organizations', icon: <Building2 className="w-4 h-4" /> },
+              { href: '/organizations/members', label: 'Members', icon: <Users className="w-4 h-4" /> },
+              { href: '/organizations/teams', label: 'Teams', icon: <UserCheck className="w-4 h-4" /> },
+              { href: '/organizations/invitations', label: 'Invitations', icon: <Mail className="w-4 h-4" /> },
+              { href: '/organizations/roles', label: 'Roles & Permissions', icon: <KeyRound className="w-4 h-4" /> },
+              { href: '/organizations/settings', label: 'Org Settings', icon: <Settings className="w-4 h-4" /> },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div>
           <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Platform Workspace</p>
           <div className="space-y-0.5">
