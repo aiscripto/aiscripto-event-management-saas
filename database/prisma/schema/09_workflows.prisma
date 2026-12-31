@@ -1,0 +1,260 @@
+// Domain schema: 09_workflows.prisma (Approved PROMPT 024 baseline)
+
+model Workflow {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String                @map("workspace_id") @db.Uuid
+  activeVersionId String?               @map("active_version_id") @db.Uuid
+  slug            Unsupported("citext")
+  name            String                @db.VarChar(160)
+  description     String?               @db.Text
+  status          String                @default("DRAFT") @db.VarChar(16)
+  draftDagJson    Json                  @default("{}") @map("draft_dag_jsonb") @db.JsonB
+  lockVersion     Int                   @default(1) @map("lock_version")
+  createdByUserId String?               @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?             @map("deleted_at") @db.Timestamptz(3)
+
+  workspace       Workspace         @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  activeVersion   WorkflowVersion?  @relation("WfActiveVersion", fields: [tenantId, activeVersionId], references: [tenantId, id], onDelete: SetNull)
+  versions        WorkflowVersion[] @relation("WfAllVersions")
+  triggers        WorkflowTrigger[]
+  runs            WorkflowRun[]
+  inboundWebhooks InboundWebhook[]
+
+  // [SQL-PART-UQ] (tenant_id, workspace_id, slug) WHERE deleted_at IS NULL
+  @@unique([tenantId, id])
+  @@index([tenantId, workspaceId, status])
+  @@map("workflows")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model WorkflowVersion {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  workspaceId       String   @map("workspace_id") @db.Uuid
+  workflowId        String   @map("workflow_id") @db.Uuid
+  versionNumber     Int      @map("version_number")
+  dagJson           Json     @map("dag_jsonb") @db.JsonB
+  dagHash           String   @map("dag_hash") @db.Char(64)
+  publishedByUserId String?  @map("published_by_user_id") @db.Uuid
+  publishedAt       DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
+
+  workflow          Workflow            @relation("WfAllVersions", fields: [tenantId, workflowId], references: [tenantId, id], onDelete: Restrict)
+  activeForWorkflow Workflow[]          @relation("WfActiveVersion")
+  triggers          WorkflowTrigger[]
+  actions           WorkflowAction[]
+  conditions        WorkflowCondition[]
+  runs              WorkflowRun[]
+
+  @@unique([tenantId, id])
+  @@unique([workflowId, versionNumber])
+  @@map("workflow_versions")
+}
+
+model WorkflowTrigger {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId          String   @map("workspace_id") @db.Uuid
+  workflowId           String   @map("workflow_id") @db.Uuid
+  workflowVersionId    String   @map("workflow_version_id") @db.Uuid
+  triggerType          String   @map("trigger_type") @db.VarChar(24)
+  eventType            String?  @map("event_type") @db.VarChar(80)
+  filterAstJson        Json     @default("{}") @map("filter_ast_jsonb") @db.JsonB
+  cronExpr             String?  @map("cron_expr") @db.VarChar(64)
+  timezone             String   @default("UTC") @db.VarChar(64)
+  webhookPathTokenHash String?  @map("webhook_path_token_hash") @db.Text
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workflow        Workflow        @relation(fields: [tenantId, workflowId], references: [tenantId, id], onDelete: Cascade)
+  workflowVersion WorkflowVersion @relation(fields: [tenantId, workflowVersionId], references: [tenantId, id], onDelete: Cascade)
+
+  // [SQL-PART-UQ] (webhook_path_token_hash) WHERE webhook_path_token_hash IS NOT NULL
+  @@map("workflow_triggers")
+}
+
+model WorkflowAction {
+  id                  String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId         String @map("workspace_id") @db.Uuid
+  workflowVersionId   String @map("workflow_version_id") @db.Uuid
+  nodeKey             String @map("node_key") @db.VarChar(80)
+  nodeType            String @map("node_type") @db.VarChar(24)
+  label               String @db.VarChar(160)
+  configSanitizedJson Json   @default("{}") @map("config_sanitized_jsonb") @db.JsonB
+
+  workflowVersion WorkflowVersion @relation(fields: [tenantId, workflowVersionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([workflowVersionId, nodeKey])
+  @@map("workflow_actions")
+}
+
+model WorkflowCondition {
+  id                String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String  @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId       String  @map("workspace_id") @db.Uuid
+  workflowVersionId String  @map("workflow_version_id") @db.Uuid
+  sourceNodeKey     String  @map("source_node_key") @db.VarChar(80)
+  targetNodeKey     String  @map("target_node_key") @db.VarChar(80)
+  branchLabel       String? @map("branch_label") @db.VarChar(64)
+  expressionAstJson Json    @default("{}") @map("expression_ast_jsonb") @db.JsonB
+  priority          Int     @default(0)
+
+  workflowVersion WorkflowVersion @relation(fields: [tenantId, workflowVersionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, workflowVersionId, sourceNodeKey, priority])
+  @@map("workflow_conditions")
+}
+
+model WorkflowRun {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId       String    @map("workspace_id") @db.Uuid
+  workflowId        String    @map("workflow_id") @db.Uuid
+  workflowVersionId String    @map("workflow_version_id") @db.Uuid
+  idempotencyKey    String    @map("idempotency_key") @db.VarChar(128)
+  triggerEventId    String?   @map("trigger_event_id") @db.Uuid
+  correlationId     String?   @map("correlation_id") @db.VarChar(64)
+  hopDepth          Int       @default(0) @map("hop_depth") @db.SmallInt // [SQL-CHK] <= 5
+  status            String    @default("QUEUED") @db.VarChar(24)
+  contextJson       Json      @default("{}") @map("context_jsonb") @db.JsonB
+  errorSummary      String?   @map("error_summary") @db.Text
+  startedAt         DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  workflow        Workflow           @relation(fields: [tenantId, workflowId], references: [tenantId, id], onDelete: Restrict)
+  workflowVersion WorkflowVersion    @relation(fields: [tenantId, workflowVersionId], references: [tenantId, id], onDelete: Restrict)
+  jobs            WorkflowJob[]
+  dlqEntries      WorkflowDlqEntry[]
+  approvalTasks   ApprovalTask[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, workflowId, status, startedAt(sort: Desc)])
+  @@map("workflow_runs")
+}
+
+// [SQL-PART] RANGE (started_at) · [SQL-RLS]
+model WorkflowExecutionStep {
+  id                 String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  startedAt          DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  tenantId           String    @map("tenant_id") @db.Uuid
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  workflowRunId      String    @map("workflow_run_id") @db.Uuid
+  nodeKey            String    @map("node_key") @db.VarChar(80)
+  attemptNumber      Int       @default(1) @map("attempt_number") @db.SmallInt
+  status             String    @db.VarChar(20)
+  inputRedactedJson  Json      @default("{}") @map("input_redacted_jsonb") @db.JsonB
+  outputRedactedJson Json      @default("{}") @map("output_redacted_jsonb") @db.JsonB
+  errorCode          String?   @map("error_code") @db.VarChar(64)
+  durationMs         Int?      @map("duration_ms")
+  finishedAt         DateTime? @map("finished_at") @db.Timestamptz(3)
+
+  @@id([id, startedAt])
+  @@index([tenantId, workflowRunId, startedAt])
+  @@map("workflow_execution_steps")
+}
+
+model WorkflowJob {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workflowRunId String?   @map("workflow_run_id") @db.Uuid
+  bullmqJobId   String    @unique @map("bullmq_job_id") @db.VarChar(160)
+  queueName     String    @map("queue_name") @db.VarChar(64)
+  jobType       String    @map("job_type") @db.VarChar(64)
+  status        String    @default("SCHEDULED") @db.VarChar(16)
+  attempts      Int       @default(0) @db.SmallInt
+  maxAttempts   Int       @default(5) @map("max_attempts") @db.SmallInt
+  nextRunAt     DateTime? @map("next_run_at") @db.Timestamptz(3)
+  lastError     String?   @map("last_error") @db.Text
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workflowRun WorkflowRun?       @relation(fields: [tenantId, workflowRunId], references: [tenantId, id], onDelete: Cascade)
+  dlqEntries  WorkflowDlqEntry[]
+
+  @@unique([tenantId, id])
+  @@map("workflow_jobs")
+}
+
+model WorkflowDlqEntry {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workflowRunId       String?   @map("workflow_run_id") @db.Uuid
+  workflowJobId       String?   @map("workflow_job_id") @db.Uuid
+  queueName           String    @map("queue_name") @db.VarChar(64)
+  eventType           String    @map("event_type") @db.VarChar(80)
+  payloadRedactedJson Json      @default("{}") @map("payload_redacted_jsonb") @db.JsonB
+  errorSummary        String    @map("error_summary") @db.Text
+  status              String    @default("OPEN") @db.VarChar(16)
+  replayedByUserId    String?   @map("replayed_by_user_id") @db.Uuid
+  replayedAt          DateTime? @map("replayed_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workflowRun WorkflowRun? @relation(fields: [tenantId, workflowRunId], references: [tenantId, id], onDelete: SetNull)
+  workflowJob WorkflowJob? @relation(fields: [tenantId, workflowJobId], references: [tenantId, id], onDelete: SetNull)
+
+  @@map("workflow_dlq_entries")
+}
+
+model ApprovalTask {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                 String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId              String    @map("workspace_id") @db.Uuid
+  workflowRunId            String?   @map("workflow_run_id") @db.Uuid
+  resourceType             String?   @map("resource_type") @db.VarChar(32)
+  resourceId               String?   @map("resource_id") @db.Uuid
+  requesterUserId          String?   @map("requester_user_id") @db.Uuid
+  title                    String    @db.VarChar(200)
+  approvalMode             String    @default("SINGLE") @map("approval_mode") @db.VarChar(16)
+  quorumCount              Int?      @map("quorum_count") @db.SmallInt
+  blockSelfApproval        Boolean   @default(true) @map("block_self_approval")
+  eligiblePrincipalIdsJson Json      @default("[]") @map("eligible_principal_ids_jsonb") @db.JsonB
+  payloadSnapshotJson      Json      @default("{}") @map("payload_snapshot_jsonb") @db.JsonB
+  status                   String    @default("PENDING") @db.VarChar(20)
+  dueAt                    DateTime? @map("due_at") @db.Timestamptz(3)
+  resolvedAt               DateTime? @map("resolved_at") @db.Timestamptz(3)
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workflowRun WorkflowRun?       @relation(fields: [tenantId, workflowRunId], references: [tenantId, id], onDelete: Restrict)
+  decisions   ApprovalDecision[]
+
+  @@unique([tenantId, id])
+  @@map("approval_tasks")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model ApprovalDecision {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String   @map("tenant_id") @db.Uuid
+  workspaceId         String   @map("workspace_id") @db.Uuid
+  approvalTaskId      String   @map("approval_task_id") @db.Uuid
+  voterUserId         String   @map("voter_user_id") @db.Uuid
+  delegatedFromUserId String?  @map("delegated_from_user_id") @db.Uuid
+  decision            String   @db.VarChar(20)
+  comment             String?  @db.Text
+  stepUpMfaVerified   Boolean  @default(false) @map("step_up_mfa_verified")
+  decidedAt           DateTime @default(now()) @map("decided_at") @db.Timestamptz(3)
+
+  task ApprovalTask @relation(fields: [tenantId, approvalTaskId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([approvalTaskId, voterUserId])
+  @@map("approval_decisions")
+}
+
+model ApprovalDelegation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  delegatorUserId String   @map("delegator_user_id") @db.Uuid
+  delegateUserId  String   @map("delegate_user_id") @db.Uuid // [SQL-CHK] <> delegator
+  scopeJson       Json     @default("{}") @map("scope_jsonb") @db.JsonB
+  startsAt        DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt          DateTime @map("ends_at") @db.Timestamptz(3)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("approval_delegations")
+}

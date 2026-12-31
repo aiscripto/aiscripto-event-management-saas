@@ -1,0 +1,235 @@
+// Domain schema: 07_attendees.prisma (Approved PROMPT 024 baseline)
+
+model EventAttendee {
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId        String                   @map("workspace_id") @db.Uuid
+  eventId            String                   @map("event_id") @db.Uuid
+  contactId          String?                  @map("contact_id") @db.Uuid
+  orderId            String?                  @map("order_id") @db.Uuid
+  issuedTicketId     String?                  @map("issued_ticket_id") @db.Uuid
+  emailNormalized    Unsupported("citext")    @map("email_normalized")
+  firstName          String                   @map("first_name") @db.VarChar(100)
+  lastName           String                   @default("") @map("last_name") @db.VarChar(100)
+  company            String?                  @db.VarChar(160)
+  jobTitle           String?                  @map("job_title") @db.VarChar(140)
+  phoneE164          String?                  @map("phone_e164") @db.VarChar(24)
+  tags               String[]                 @default([])
+  customFieldsJson   Json                     @default("{}") @map("custom_fields_jsonb") @db.JsonB
+  checkinStatus      String                   @default("NOT_CHECKED_IN") @map("checkin_status") @db.VarChar(20)
+  isVip              Boolean                  @default(false) @map("is_vip")
+  dietaryNotes       String?                  @map("dietary_notes") @db.VarChar(255)
+  accessibilityNeeds String?                  @map("accessibility_needs") @db.VarChar(255)
+  searchTsv          Unsupported("tsvector")? @map("search_tsv")
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event          Event                  @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  contact        CrmContact?            @relation(fields: [tenantId, contactId], references: [tenantId, id], onDelete: SetNull)
+  order          Order?                 @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: SetNull)
+  issuedTicket   IssuedTicket?          @relation("AttendeeIssuedTicket", fields: [tenantId, issuedTicketId], references: [tenantId, id], onDelete: SetNull)
+  holderTickets  IssuedTicket[]         @relation("TicketHolderAttendee")
+  groupMembers   AttendeeGroupMember[]
+  attendanceLogs SessionAttendanceLog[]
+  bookmarks      AttendeeBookmark[]
+
+  // [SQL-PART-UQ] (event_id, email_normalized, issued_ticket_id) WHERE issued_ticket_id IS NOT NULL
+  @@unique([tenantId, id])
+  @@index([tenantId, eventId, checkinStatus])
+  @@map("event_attendees")
+}
+
+model AttendeeGroup {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId   String                @map("workspace_id") @db.Uuid
+  eventId       String                @map("event_id") @db.Uuid
+  slug          Unsupported("citext")
+  name          String                @db.VarChar(120)
+  groupType     String                @default("STATIC") @map("group_type") @db.VarChar(16)
+  filterAstJson Json?                 @map("filter_ast_jsonb") @db.JsonB
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event   Event                 @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  members AttendeeGroupMember[]
+
+  @@unique([tenantId, id])
+  @@unique([eventId, slug])
+  @@map("attendee_groups")
+}
+
+model AttendeeGroupMember {
+  groupId     String   @map("group_id") @db.Uuid
+  attendeeId  String   @map("attendee_id") @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String   @map("workspace_id") @db.Uuid
+  addedAt     DateTime @default(now()) @map("added_at") @db.Timestamptz(3)
+
+  group    AttendeeGroup @relation(fields: [tenantId, groupId], references: [tenantId, id], onDelete: Cascade)
+  attendee EventAttendee @relation(fields: [tenantId, attendeeId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([groupId, attendeeId])
+  @@map("attendee_group_members")
+}
+
+model BadgeTemplate {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String   @map("workspace_id") @db.Uuid
+  eventId     String   @map("event_id") @db.Uuid
+  name        String   @db.VarChar(120)
+  widthMm     Decimal  @default(101.60) @map("width_mm") @db.Decimal(7, 2)
+  heightMm    Decimal  @default(152.40) @map("height_mm") @db.Decimal(7, 2)
+  orientation String   @default("PORTRAIT") @db.VarChar(16)
+  layoutJson  Json     @default("{}") @map("layout_jsonb") @db.JsonB
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  // [SQL-PART-UQ] (event_id) WHERE is_default = true
+  @@map("badge_templates")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model CheckinLog {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  eventId         String   @map("event_id") @db.Uuid
+  issuedTicketId  String?  @map("issued_ticket_id") @db.Uuid
+  staffUserId     String?  @map("staff_user_id") @db.Uuid
+  deviceSessionId String?  @map("device_session_id") @db.Uuid
+  clientScanId    String   @map("client_scan_id") @db.Uuid
+  action          String   @db.VarChar(24)
+  gateName        String?  @map("gate_name") @db.VarChar(80)
+  scanMode        String   @default("ONLINE") @map("scan_mode") @db.VarChar(16)
+  reason          String?  @db.VarChar(255)
+  scannedAt       DateTime @map("scanned_at") @db.Timestamptz(3)
+  syncedAt        DateTime @default(now()) @map("synced_at") @db.Timestamptz(3)
+
+  event         Event                 @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+  deviceSession CheckinDeviceSession? @relation(fields: [tenantId, deviceSessionId], references: [tenantId, id], onDelete: SetNull)
+
+  @@unique([tenantId, clientScanId])
+  @@index([tenantId, eventId, scannedAt(sort: Desc)])
+  @@map("checkin_logs")
+}
+
+model SessionAttendanceLog {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId             String   @map("workspace_id") @db.Uuid
+  eventId                 String   @map("event_id") @db.Uuid
+  sessionId               String   @map("session_id") @db.Uuid
+  attendeeId              String   @map("attendee_id") @db.Uuid
+  issuedTicketId          String?  @map("issued_ticket_id") @db.Uuid
+  clientScanId            String   @map("client_scan_id") @db.Uuid
+  direction               String   @default("IN") @db.VarChar(8)
+  verifiedDurationMinutes Int?     @map("verified_duration_minutes")
+  scannedAt               DateTime @default(now()) @map("scanned_at") @db.Timestamptz(3)
+
+  session      EventSession  @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: Restrict)
+  attendee     EventAttendee @relation(fields: [tenantId, attendeeId], references: [tenantId, id], onDelete: Restrict)
+  issuedTicket IssuedTicket? @relation(fields: [tenantId, issuedTicketId], references: [tenantId, id], onDelete: SetNull)
+
+  @@unique([sessionId, attendeeId, clientScanId])
+  @@map("session_attendance_logs")
+}
+
+model CheckinDeviceSession {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  eventId         String    @map("event_id") @db.Uuid
+  staffUserId     String    @map("staff_user_id") @db.Uuid
+  deviceTokenHash String    @unique @map("device_token_hash") @db.Text
+  deviceLabel     String    @map("device_label") @db.VarChar(120)
+  lastSyncCursor  String?   @map("last_sync_cursor") @db.VarChar(128)
+  lastSeenAt      DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(3)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event       Event              @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  syncBatches CheckinSyncBatch[]
+  checkinLogs CheckinLog[]
+
+  @@unique([tenantId, id])
+  @@map("checkin_device_sessions")
+}
+
+model CheckinSyncBatch {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId         String   @map("workspace_id") @db.Uuid
+  eventId             String   @map("event_id") @db.Uuid
+  deviceSessionId     String   @map("device_session_id") @db.Uuid
+  batchIdempotencyKey String   @map("batch_idempotency_key") @db.VarChar(128)
+  scanCount           Int      @default(0) @map("scan_count")
+  acceptedCount       Int      @default(0) @map("accepted_count")
+  conflictCount       Int      @default(0) @map("conflict_count")
+  syncedAt            DateTime @default(now()) @map("synced_at") @db.Timestamptz(3)
+
+  deviceSession CheckinDeviceSession @relation(fields: [tenantId, deviceSessionId], references: [tenantId, id], onDelete: Cascade)
+  conflicts     CheckinConflict[]
+
+  @@unique([tenantId, id])
+  @@unique([deviceSessionId, batchIdempotencyKey])
+  @@map("checkin_sync_batches")
+}
+
+model CheckinConflict {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId      String    @map("workspace_id") @db.Uuid
+  eventId          String    @map("event_id") @db.Uuid
+  issuedTicketId   String    @map("issued_ticket_id") @db.Uuid
+  syncBatchId      String    @map("sync_batch_id") @db.Uuid
+  conflictType     String    @map("conflict_type") @db.VarChar(32)
+  detailsJson      Json      @default("{}") @map("details_jsonb") @db.JsonB
+  resolutionStatus String    @default("OPEN") @map("resolution_status") @db.VarChar(16)
+  resolvedByUserId String?   @map("resolved_by_user_id") @db.Uuid
+  resolvedAt       DateTime? @map("resolved_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  issuedTicket IssuedTicket     @relation(fields: [tenantId, issuedTicketId], references: [tenantId, id], onDelete: Cascade)
+  syncBatch    CheckinSyncBatch @relation(fields: [tenantId, syncBatchId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("checkin_conflicts")
+}
+
+model PushSubscription {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  userId               String?  @map("user_id") @db.Uuid
+  contactId            String?  @map("contact_id") @db.Uuid
+  endpointHash         String   @unique @map("endpoint_hash") @db.Text
+  endpointUrl          String   @map("endpoint_url") @db.Text
+  p256dhKey            String   @map("p256dh_key") @db.Text
+  authSecretCiphertext Bytes    @map("auth_secret_ciphertext")
+  kmsKeyId             String   @map("kms_key_id") @db.VarChar(255)
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contact CrmContact? @relation(fields: [tenantId, contactId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("push_subscriptions")
+}
+
+model AttendeeBookmark {
+  eventId     String   @map("event_id") @db.Uuid
+  attendeeId  String   @map("attendee_id") @db.Uuid
+  sessionId   String   @map("session_id") @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String   @map("workspace_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  attendee EventAttendee @relation(fields: [tenantId, attendeeId], references: [tenantId, id], onDelete: Cascade)
+  session  EventSession  @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([eventId, attendeeId, sessionId])
+  @@map("attendee_bookmarks")
+}

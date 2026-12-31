@@ -1,0 +1,353 @@
+// Domain schema: 10_ai.prisma (Approved PROMPT 024 baseline)
+
+model AiProviderConfig {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  providerCode      String   @map("provider_code") @db.VarChar(32)
+  envName           String   @default("production") @map("env_name") @db.VarChar(24)
+  apiKeyCiphertext  Bytes    @map("api_key_ciphertext")
+  kmsKeyId          String   @map("kms_key_id") @db.VarChar(255)
+  encryptionVersion Int      @default(1) @map("encryption_version") @db.SmallInt
+  endpointUrl       String?  @map("endpoint_url") @db.Text
+  isZdr             Boolean  @default(false) @map("is_zdr")
+  priorityOrder     Int      @default(10) @map("priority_order") @db.SmallInt
+  circuitState      String   @default("CLOSED") @map("circuit_state") @db.VarChar(16)
+  isEnabled         Boolean  @default(true) @map("is_enabled")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  models AiModelConfig[]
+
+  // [SQL-FUNC-UQ] (COALESCE(tenant_id, ZERO_UUID), provider_code, env_name)
+  @@map("ai_provider_configs")
+}
+
+model AiModelConfig {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerConfigId        String   @map("provider_config_id") @db.Uuid
+  tierClass               String   @map("tier_class") @db.VarChar(20)
+  modelId                 String   @map("model_id") @db.VarChar(120)
+  displayName             String   @map("display_name") @db.VarChar(120)
+  inputCostPer1mMicrousd  BigInt   @default(0) @map("input_cost_per_1m_microusd")
+  outputCostPer1mMicrousd BigInt   @default(0) @map("output_cost_per_1m_microusd")
+  cachedCostPer1mMicrousd BigInt   @default(0) @map("cached_cost_per_1m_microusd")
+  maxOutputTokens         Int      @default(8192) @map("max_output_tokens")
+  embeddingDim            Int?     @map("embedding_dim")
+  effectiveFrom           DateTime @default(now()) @map("effective_from") @db.Timestamptz(3)
+  isActive                Boolean  @default(true) @map("is_active")
+
+  provider   AiProviderConfig        @relation(fields: [providerConfigId], references: [id], onDelete: Restrict)
+  assistants AiAssistantDefinition[]
+  evalRuns   AiEvalRun[]
+
+  @@unique([tierClass, modelId])
+  @@map("ai_model_configs")
+}
+
+model AiAssistantDefinition {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  assistantKey         String   @map("assistant_key") @db.VarChar(48)
+  name                 String   @db.VarChar(120)
+  description          String?  @db.Text
+  defaultModelConfigId String   @map("default_model_config_id") @db.Uuid
+  allowedToolKeys      String[] @default([]) @map("allowed_tool_keys")
+  temperature          Decimal  @default(0.30) @db.Decimal(3, 2)
+  isEnabled            Boolean  @default(true) @map("is_enabled")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  defaultModel   AiModelConfig     @relation(fields: [defaultModelConfigId], references: [id], onDelete: Restrict)
+  promptVersions AiPromptVersion[]
+  conversations  AiConversation[]
+
+  // [SQL-FUNC-UQ] (COALESCE(tenant_id, ZERO_UUID), assistant_key)
+  @@map("ai_assistant_definitions")
+}
+
+model AiPromptVersion {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String?   @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  assistantId      String    @map("assistant_id") @db.Uuid
+  semver           String    @db.VarChar(32)
+  stage            String    @default("DRAFT") @db.VarChar(16)
+  systemPrompt     String    @map("system_prompt") @db.Text
+  inputSchemaJson  Json      @default("{}") @map("input_schema_jsonb") @db.JsonB
+  outputSchemaJson Json      @default("{}") @map("output_schema_jsonb") @db.JsonB
+  evalPassRate     Decimal?  @map("eval_pass_rate") @db.Decimal(5, 2)
+  promotedAt       DateTime? @map("promoted_at") @db.Timestamptz(3)
+  createdByUserId  String?   @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  assistant AiAssistantDefinition @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+  evalRuns  AiEvalRun[]
+
+  // [SQL-FUNC-UQ] (assistant_id, COALESCE(tenant_id, ZERO_UUID), semver)
+  @@map("ai_prompt_versions")
+}
+
+model AiTenantConfig {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String   @unique @map("tenant_id") @db.Uuid // [SQL-RLS]
+  monthlyBudgetMicrousd BigInt   @default(50000000) @map("monthly_budget_microusd")
+  hardStopEnabled       Boolean  @default(true) @map("hard_stop_enabled")
+  piiRedactionMode      String   @default("STRICT") @map("pii_redaction_mode") @db.VarChar(16)
+  isZdrOnly             Boolean  @default(false) @map("is_zdr_only")
+  allowedAssistantKeys  String[] @default([]) @map("allowed_assistant_keys")
+  isByokEnabled         Boolean  @default(false) @map("is_byok_enabled")
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("ai_tenant_configs")
+}
+
+model AiKnowledgeBase {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String                @map("workspace_id") @db.Uuid
+  eventId         String?               @map("event_id") @db.Uuid
+  slug            Unsupported("citext")
+  name            String                @db.VarChar(160)
+  visibilityScope String                @default("INTERNAL") @map("visibility_scope") @db.VarChar(16)
+  embeddingModel  String                @default("text-embedding-004") @map("embedding_model") @db.VarChar(120)
+  embeddingDim    Int                   @default(1536) @map("embedding_dim")
+  status          String                @default("ACTIVE") @db.VarChar(16)
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event     Event?         @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: SetNull)
+  documents AiKbDocument[]
+  chunks    AiKbChunk[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, workspaceId, slug])
+  @@map("ai_knowledge_bases")
+}
+
+model AiKbDocument {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  kbId            String   @map("kb_id") @db.Uuid
+  sourceFileId    String?  @map("source_file_id") @db.Uuid
+  title           String   @db.VarChar(240)
+  sourceType      String   @default("UPLOAD") @map("source_type") @db.VarChar(20)
+  visibilityScope String   @default("INTERNAL") @map("visibility_scope") @db.VarChar(16)
+  checksum        String   @db.Char(64)
+  ingestionStatus String   @default("PENDING") @map("ingestion_status") @db.VarChar(16)
+  chunkCount      Int      @default(0) @map("chunk_count")
+  errorDetail     String?  @map("error_detail") @db.VarChar(512)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  kb         AiKnowledgeBase @relation(fields: [tenantId, kbId], references: [tenantId, id], onDelete: Cascade)
+  sourceFile FileObject?     @relation(fields: [tenantId, sourceFileId], references: [tenantId, id], onDelete: SetNull)
+  chunks     AiKbChunk[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, kbId, ingestionStatus])
+  @@map("ai_kb_documents")
+}
+
+// [SQL-RLS] · [SQL-HNSW] embedding vector_cosine_ops · [SQL-GIN] tsv
+model AiKbChunk {
+  id              String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String                       @map("tenant_id") @db.Uuid
+  workspaceId     String                       @map("workspace_id") @db.Uuid
+  kbId            String                       @map("kb_id") @db.Uuid
+  documentId      String                       @map("document_id") @db.Uuid
+  chunkIndex      Int                          @map("chunk_index")
+  contentText     String                       @map("content_text") @db.Text
+  embedding       Unsupported("vector(1536)")?
+  embeddingModel  String                       @map("embedding_model") @db.VarChar(120)
+  tsv             Unsupported("tsvector")?
+  visibilityScope String                       @default("INTERNAL") @map("visibility_scope") @db.VarChar(16)
+  tokenCount      Int                          @default(0) @map("token_count")
+  metadataJson    Json                         @default("{}") @map("metadata_jsonb") @db.JsonB
+  createdAt       DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  kb       AiKnowledgeBase @relation(fields: [tenantId, kbId], references: [tenantId, id], onDelete: Cascade)
+  document AiKbDocument    @relation(fields: [tenantId, documentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([tenantId, kbId, visibilityScope, embeddingModel])
+  @@map("ai_kb_chunks")
+}
+
+model AiConversation {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId   String    @map("workspace_id") @db.Uuid
+  assistantId   String    @map("assistant_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  eventId       String?   @map("event_id") @db.Uuid
+  sessionKind   String    @default("PORTAL") @map("session_kind") @db.VarChar(20)
+  title         String?   @db.VarChar(200)
+  status        String    @default("OPEN") @db.VarChar(16)
+  messageCount  Int       @default(0) @map("message_count")
+  lastMessageAt DateTime? @map("last_message_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  assistant   AiAssistantDefinition @relation(fields: [assistantId], references: [id], onDelete: Restrict)
+  event       Event?                @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: SetNull)
+  messages    AiMessage[]
+  escalations AiSupportEscalation[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, userId, lastMessageAt(sort: Desc)])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  conversationId  String   @map("conversation_id") @db.Uuid
+  role            String   @db.VarChar(16)
+  contentRedacted String   @map("content_redacted") @db.Text
+  citationsJson   Json     @default("[]") @map("citations_jsonb") @db.JsonB
+  toolCallsJson   Json     @default("[]") @map("tool_calls_jsonb") @db.JsonB
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation AiConversation @relation(fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+// [SQL-PART] RANGE (created_at) · [SQL-IMMUTABLE] · [SQL-RLS]
+model AiExecutionLog {
+  id                String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenantId          String   @map("tenant_id") @db.Uuid
+  conversationId    String?  @map("conversation_id") @db.Uuid
+  promptVersionId   String?  @map("prompt_version_id") @db.Uuid
+  modelConfigId     String?  @map("model_config_id") @db.Uuid
+  providerCode      String   @map("provider_code") @db.VarChar(32)
+  modelId           String   @map("model_id") @db.VarChar(120)
+  failoverFrom      String?  @map("failover_from") @db.VarChar(120)
+  ttftMs            Int?     @map("ttft_ms")
+  totalMs           Int?     @map("total_ms")
+  guardrailStatus   String   @default("PASS") @map("guardrail_status") @db.VarChar(24)
+  piiRedactionCount Int      @default(0) @map("pii_redaction_count")
+  status            String   @default("SUCCEEDED") @db.VarChar(16)
+  errorCode         String?  @map("error_code") @db.VarChar(64)
+  correlationId     String?  @map("correlation_id") @db.VarChar(64)
+
+  @@id([id, createdAt])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("ai_execution_logs")
+}
+
+// [SQL-PART] RANGE (created_at) · [SQL-IMMUTABLE] · [SQL-RLS]
+model AiUsageLedger {
+  id               String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenantId         String   @map("tenant_id") @db.Uuid
+  workspaceId      String?  @map("workspace_id") @db.Uuid
+  assistantId      String?  @map("assistant_id") @db.Uuid
+  modelConfigId    String?  @map("model_config_id") @db.Uuid
+  promptTokens     Int      @default(0) @map("prompt_tokens")
+  completionTokens Int      @default(0) @map("completion_tokens")
+  cachedTokens     Int      @default(0) @map("cached_tokens")
+  embeddingTokens  Int      @default(0) @map("embedding_tokens")
+  costMicrousd     BigInt   @default(0) @map("cost_microusd")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  isByok           Boolean  @default(false) @map("is_byok")
+  executionLogId   String?  @map("execution_log_id") @db.Uuid
+
+  @@id([id, createdAt])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("ai_usage_ledger")
+}
+
+model AiEvalRun {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  promptVersionId   String   @map("prompt_version_id") @db.Uuid
+  modelConfigId     String   @map("model_config_id") @db.Uuid
+  datasetVersion    String   @map("dataset_version") @db.VarChar(64)
+  totalCases        Int      @map("total_cases")
+  passRate          Decimal  @map("pass_rate") @db.Decimal(5, 2)
+  groundednessScore Decimal? @map("groundedness_score") @db.Decimal(5, 2)
+  schemaValidRate   Decimal? @map("schema_valid_rate") @db.Decimal(5, 2)
+  isPassedGate      Boolean  @default(false) @map("is_passed_gate")
+  reportJson        Json     @default("{}") @map("report_jsonb") @db.JsonB
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  promptVersion AiPromptVersion @relation(fields: [promptVersionId], references: [id], onDelete: Cascade)
+  modelConfig   AiModelConfig   @relation(fields: [modelConfigId], references: [id], onDelete: Restrict)
+
+  @@map("ai_eval_runs")
+}
+
+model AiFormOptimizationReport {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId            String    @map("workspace_id") @db.Uuid
+  formId                 String    @map("form_id") @db.Uuid
+  baselineConversionRate Decimal?  @map("baseline_conversion_rate") @db.Decimal(5, 2)
+  findingsJson           Json      @default("[]") @map("findings_jsonb") @db.JsonB
+  appliedAt              DateTime? @map("applied_at") @db.Timestamptz(3)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  form Form @relation(fields: [tenantId, formId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("ai_form_optimization_reports")
+}
+
+model AiSupportEscalation {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  eventId         String    @map("event_id") @db.Uuid
+  conversationId  String    @map("conversation_id") @db.Uuid
+  reason          String    @db.VarChar(160)
+  confidenceScore Decimal?  @map("confidence_score") @db.Decimal(4, 3)
+  status          String    @default("OPEN") @db.VarChar(16)
+  assignedUserId  String?   @map("assigned_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt      DateTime? @map("resolved_at") @db.Timestamptz(3)
+
+  event        Event          @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  conversation AiConversation @relation(fields: [tenantId, conversationId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("ai_support_escalations")
+}
+
+model AiBusinessInsight {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId          String    @map("workspace_id") @db.Uuid
+  eventId              String?   @map("event_id") @db.Uuid
+  insightType          String    @map("insight_type") @db.VarChar(32)
+  severity             String    @default("INFO") @db.VarChar(16)
+  title                String    @db.VarChar(200)
+  narrative            String    @db.Text
+  evidenceQueryAstJson Json      @default("{}") @map("evidence_query_ast_jsonb") @db.JsonB
+  dismissedAt          DateTime? @map("dismissed_at") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event Event? @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("ai_business_insights")
+}
+
+model AiContentDraft {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  eventId         String?  @map("event_id") @db.Uuid
+  contentKind     String   @map("content_kind") @db.VarChar(32)
+  promptSummary   String?  @map("prompt_summary") @db.VarChar(300)
+  draftText       String   @map("draft_text") @db.Text
+  status          String   @default("DRAFT") @db.VarChar(16)
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event? @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("ai_content_drafts")
+}

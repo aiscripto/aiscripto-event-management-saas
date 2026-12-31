@@ -5,10 +5,12 @@ import http from 'node:http';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { createApp } from './server/app.ts';
+import { createDefaultAuthService } from './server/auth/index.ts';
 import { createRedisManager } from './server/cache/redis.ts';
 import { buildAppConfig, getSafeConfigSummary } from './server/config/config.ts';
 import { loadEnvOrThrow } from './server/config/env.ts';
 import { createDatabaseManager } from './server/database/connection.ts';
+import { createPrismaClientManager } from './server/database/prisma.ts';
 import { createLoggerFromConfig, setRootLogger } from './server/logging/logger.ts';
 import { createErrorHandler } from './server/middleware/error-handler.ts';
 import { createQueueManager } from './server/queue/queue.ts';
@@ -22,14 +24,17 @@ async function bootstrap(): Promise<void> {
   setRootLogger(logger);
 
   const database = createDatabaseManager(config, logger);
+  const prisma = createPrismaClientManager(config, logger, database);
   const redis = createRedisManager(config, logger);
   const queue = createQueueManager(config, logger);
+  const authService = createDefaultAuthService({ config, logger, prisma, redis });
 
   const app = createApp({
     env,
     config,
     logger,
     dependencies: { database, redis, queue },
+    authService,
     finalizeApiErrors: false,
   });
 
@@ -88,11 +93,13 @@ async function bootstrap(): Promise<void> {
     forceExit.unref();
 
     server.close(() => {
-      void Promise.allSettled([queue.close(), redis.close(), database.close()]).finally(() => {
-        clearTimeout(forceExit);
-        logger.info({ event: 'server.shutdown.completed' }, 'Server stopped cleanly');
-        process.exit(0);
-      });
+      void Promise.allSettled([queue.close(), redis.close(), prisma.close(), database.close()]).finally(
+        () => {
+          clearTimeout(forceExit);
+          logger.info({ event: 'server.shutdown.completed' }, 'Server stopped cleanly');
+          process.exit(0);
+        }
+      );
     });
   };
 

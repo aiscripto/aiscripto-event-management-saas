@@ -113,6 +113,8 @@ export const envSchema = z
     AUTH_REFRESH_TOKEN_TTL_DAYS: intString(30, 1, 90),
     AUTH_ISSUER: z.string().min(1).default('enterprise-ai-event-saas'),
     AUTH_AUDIENCE: z.string().min(1).default('event-saas-api'),
+    AUTH_PEPPER_VERSION: intString(1, 1, 32),
+    PASSWORD_PEPPER: optionalString(),
     JWT_PRIVATE_KEY: optionalString(),
     JWT_PUBLIC_KEY: optionalString(),
     ENCRYPTION_MASTER_KEY: optionalString(),

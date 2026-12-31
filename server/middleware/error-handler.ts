@@ -54,10 +54,13 @@ export function createErrorHandler(options: ErrorHandlerOptions) {
       status: appError.status,
       method: req.method,
       path: safeInstance,
-      err: appError.status >= 500 ? (appError.cause ?? appError) : undefined,
+      err: appError.status >= 500 && appError.status !== 503 ? (appError.cause ?? appError) : undefined,
+      detail: appError.status === 503 ? appError.message : undefined,
     };
 
-    if (appError.status >= 500) {
+    if (appError.status === 503) {
+      options.logger.warn(logMeta, 'Service temporarily unavailable');
+    } else if (appError.status >= 500) {
       options.logger.error(logMeta, 'Unhandled or server error');
     } else if (appError.status === 429) {
       options.logger.warn(logMeta, 'Request rate limited');

@@ -4,6 +4,8 @@ import {
   FileSpreadsheet,
   GitBranch,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Map,
   Menu,
   Plus,
@@ -11,10 +13,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 import { CompetitorMatrixView } from './components/CompetitorMatrixView';
 import { CrmPaymentsView } from './components/CrmPaymentsView';
 import { EventsView } from './components/EventsView';
 import { FormBuilderView } from './components/FormBuilderView';
+import { LoginView } from './components/LoginView';
 import { OverviewView } from './components/OverviewView';
 import { RoadmapView } from './components/RoadmapView';
 import { WorkflowsView } from './components/WorkflowsView';
@@ -26,7 +30,6 @@ import {
   INITIAL_LEDGER,
   INITIAL_SUBMISSIONS,
   INITIAL_WORKFLOWS,
-  USER_PROFILE,
   WORKSPACES,
 } from './data/platformData';
 import {
@@ -59,7 +62,17 @@ function loadState<T>(key: string, fallback: T): T {
   }
 }
 
-export default function App() {
+function getUserInitials(name: string, email: string): string {
+  const source = name.trim() || email.trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+function AuthenticatedWorkspace() {
+  const { user, logout } = useAuth();
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [workspaceId, setWorkspaceId] = useState<string>(WORKSPACES[0].id);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -313,18 +326,29 @@ export default function App() {
 
       {/* Account Footer */}
       <div className="p-4 border-t border-slate-200 flex items-center gap-3 shrink-0">
-        <img
-          src={USER_PROFILE.avatarUrl}
-          alt={USER_PROFILE.name}
-          referrerPolicy="no-referrer"
-          className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
-        />
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-slate-900 truncate">
-            {USER_PROFILE.name}
-          </p>
-          <p className="text-[11px] text-slate-500 truncate">Operations Director</p>
+        <div
+          aria-hidden="true"
+          className="w-8 h-8 rounded-full bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center text-xs font-semibold shrink-0"
+        >
+          {getUserInitials(user?.profile.fullName ?? '', user?.email ?? '')}
         </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-slate-900 truncate">
+            {user?.profile.fullName || user?.email || 'Authenticated User'}
+          </p>
+          <p className="text-[11px] text-slate-500 truncate">
+            {user?.email}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          aria-label="Sign out"
+          title="Sign out"
+          className="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );
@@ -449,5 +473,32 @@ export default function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+function AuthGate() {
+  const { status } = useAuth();
+
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-600">
+        <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+        <p className="text-sm font-medium">Verifying session...</p>
+      </div>
+    );
+  }
+
+  if (status === 'unauthenticated') {
+    return <LoginView />;
+  }
+
+  return <AuthenticatedWorkspace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
   );
 }

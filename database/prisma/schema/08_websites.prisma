@@ -1,0 +1,88 @@
+// Domain schema: 08_websites.prisma (Approved PROMPT 024 baseline)
+
+model SiteTheme {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String?               @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  workspaceId         String?               @map("workspace_id") @db.Uuid
+  slug                Unsupported("citext")
+  name                String                @db.VarChar(120)
+  paletteJson         Json                  @default("{}") @map("palette_jsonb") @db.JsonB
+  fontsJson           Json                  @default("{}") @map("fonts_jsonb") @db.JsonB
+  spacingJson         Json                  @default("{}") @map("spacing_jsonb") @db.JsonB
+  isWhiteLabelEnabled Boolean               @default(false) @map("is_white_label_enabled")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sites EventSite[]
+
+  // [SQL-FUNC-UQ] (COALESCE(tenant_id, ZERO_UUID), slug)
+  @@map("site_themes")
+}
+
+model EventSite {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId           String                @map("workspace_id") @db.Uuid
+  eventId               String?               @map("event_id") @db.Uuid
+  themeId               String?               @map("theme_id") @db.Uuid
+  customDomainId        String?               @map("custom_domain_id") @db.Uuid
+  slug                  Unsupported("citext")
+  title                 String                @db.VarChar(160)
+  status                String                @default("DRAFT") @db.VarChar(16)
+  seoMetaJson           Json                  @default("{}") @map("seo_meta_jsonb") @db.JsonB
+  headerFooterJson      Json                  @default("{}") @map("header_footer_jsonb") @db.JsonB
+  hidePlatformBadge     Boolean               @default(false) @map("hide_platform_badge")
+  publishedSnapshotJson Json?                 @map("published_snapshot_jsonb") @db.JsonB
+  publishedAt           DateTime?             @map("published_at") @db.Timestamptz(3)
+  lockVersion           Int                   @default(1) @map("lock_version")
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt             DateTime?             @map("deleted_at") @db.Timestamptz(3)
+
+  event         Event?             @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  theme         SiteTheme?         @relation(fields: [themeId], references: [id], onDelete: SetNull)
+  customDomain  TenantDomain?      @relation(fields: [tenantId, customDomainId], references: [tenantId, id], onDelete: SetNull)
+  pages         SitePage[]
+  previewTokens SitePreviewToken[]
+
+  // [SQL-PART-UQ] (tenant_id, slug) WHERE deleted_at IS NULL
+  @@unique([tenantId, id])
+  @@unique([tenantId, eventId])
+  @@map("event_sites")
+}
+
+model SitePage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  siteId          String   @map("site_id") @db.Uuid
+  path            String   @default("/") @db.VarChar(160)
+  title           String   @db.VarChar(160)
+  blocksJson      Json     @default("[]") @map("blocks_jsonb") @db.JsonB
+  seoOverrideJson Json     @default("{}") @map("seo_override_jsonb") @db.JsonB
+  isHome          Boolean  @default(false) @map("is_home")
+  sortOrder       Int      @default(0) @map("sort_order")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  site EventSite @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Cascade)
+
+  // [SQL-PART-UQ] (site_id) WHERE is_home = true
+  @@unique([siteId, path])
+  @@map("site_pages")
+}
+
+model SitePreviewToken {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  siteId          String   @map("site_id") @db.Uuid
+  tokenHash       String   @unique @map("token_hash") @db.Text
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  site EventSite @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("site_preview_tokens")
+}

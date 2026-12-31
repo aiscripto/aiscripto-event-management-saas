@@ -1,0 +1,455 @@
+// Domain schema: 11_payments_billing.prisma (Approved PROMPT 024 baseline)
+
+model PaymentAccount {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  provider              String   @db.VarChar(24)
+  externalAccountId     String   @map("external_account_id") @db.VarChar(160)
+  onboardingStatus      String   @default("PENDING") @map("onboarding_status") @db.VarChar(24)
+  credentialsCiphertext Bytes?   @map("credentials_ciphertext")
+  kmsKeyId              String?  @map("kms_key_id") @db.VarChar(255)
+  isPayoutsEnabled      Boolean  @default(false) @map("is_payouts_enabled")
+  isDefault             Boolean  @default(false) @map("is_default")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  intents         PaymentIntent[]
+  reconciliations ReconciliationRun[]
+
+  // [SQL-PART-UQ] (tenant_id, provider) WHERE is_default = true
+  @@unique([tenantId, id])
+  @@unique([tenantId, provider, externalAccountId])
+  @@map("payment_accounts")
+}
+
+model PaymentIntent {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  flowScope        String   @default("TENANT_COMMERCE") @map("flow_scope") @db.VarChar(20)
+  orderId          String?  @map("order_id") @db.Uuid
+  subscriptionId   String?  @map("subscription_id") @db.Uuid
+  paymentAccountId String?  @map("payment_account_id") @db.Uuid
+  provider         String   @db.VarChar(24)
+  providerIntentId String?  @map("provider_intent_id") @db.VarChar(160)
+  idempotencyKey   String   @map("idempotency_key") @db.VarChar(128)
+  amountMinor      BigInt   @map("amount_minor")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  status           String   @default("CREATED") @db.VarChar(24)
+  clientSecretHash String?  @map("client_secret_hash") @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order          Order?               @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  subscription   Subscription?        @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+  paymentAccount PaymentAccount?      @relation(fields: [tenantId, paymentAccountId], references: [tenantId, id], onDelete: Restrict)
+  attempts       PaymentAttempt[]
+  transactions   PaymentTransaction[]
+
+  // [SQL-PART-UQ] (provider, provider_intent_id) WHERE provider_intent_id IS NOT NULL
+  @@unique([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@map("payment_intents")
+}
+
+model PaymentAttempt {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  paymentIntentId    String   @map("payment_intent_id") @db.Uuid
+  attemptNumber      Int      @default(1) @map("attempt_number") @db.SmallInt
+  providerAttemptId  String?  @map("provider_attempt_id") @db.VarChar(160)
+  paymentMethodBrand String?  @map("payment_method_brand") @db.VarChar(32)
+  last4              String?  @db.Char(4)
+  declineCode        String?  @map("decline_code") @db.VarChar(64)
+  status             String   @db.VarChar(24)
+  attemptedAt        DateTime @default(now()) @map("attempted_at") @db.Timestamptz(3)
+
+  paymentIntent PaymentIntent @relation(fields: [tenantId, paymentIntentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([paymentIntentId, attemptNumber])
+  @@map("payment_attempts")
+}
+
+model PaymentTransaction {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  paymentIntentId   String   @map("payment_intent_id") @db.Uuid
+  orderId           String?  @map("order_id") @db.Uuid
+  provider          String   @db.VarChar(24)
+  providerTxnId     String   @map("provider_txn_id") @db.VarChar(160)
+  txnType           String   @default("CHARGE") @map("txn_type") @db.VarChar(20)
+  grossMinor        BigInt   @map("gross_minor")
+  processorFeeMinor BigInt   @default(0) @map("processor_fee_minor")
+  platformFeeMinor  BigInt   @default(0) @map("platform_fee_minor")
+  netMinor          BigInt   @map("net_minor")
+  refundedMinor     BigInt   @default(0) @map("refunded_minor")
+  currencyCode      String   @default("USD") @map("currency_code") @db.Char(3)
+  settledAt         DateTime @default(now()) @map("settled_at") @db.Timestamptz(3)
+
+  paymentIntent PaymentIntent @relation(fields: [tenantId, paymentIntentId], references: [tenantId, id], onDelete: Restrict)
+  order         Order?        @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  refunds       Refund[]
+
+  @@unique([tenantId, id])
+  @@unique([provider, providerTxnId])
+  @@map("payment_transactions")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS HYBRID]
+model PaymentWebhookEvent {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String?   @map("tenant_id") @db.Uuid
+  provider            String    @db.VarChar(24)
+  providerEventId     String    @map("provider_event_id") @db.VarChar(160)
+  eventType           String    @map("event_type") @db.VarChar(100)
+  isSignatureVerified Boolean   @default(false) @map("is_signature_verified")
+  payloadJson         Json      @map("payload_jsonb") @db.JsonB
+  processingStatus    String    @default("RECEIVED") @map("processing_status") @db.VarChar(20)
+  attempts            Int       @default(0) @db.SmallInt
+  errorDetail         String?   @map("error_detail") @db.Text
+  receivedAt          DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt         DateTime? @map("processed_at") @db.Timestamptz(3)
+
+  @@unique([provider, providerEventId])
+  @@map("payment_webhook_events")
+}
+
+model Refund {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  paymentTransactionId String   @map("payment_transaction_id") @db.Uuid
+  orderId              String?  @map("order_id") @db.Uuid
+  provider             String   @db.VarChar(24)
+  providerRefundId     String?  @map("provider_refund_id") @db.VarChar(160)
+  idempotencyKey       String   @map("idempotency_key") @db.VarChar(128)
+  amountMinor          BigInt   @map("amount_minor")
+  currencyCode         String   @default("USD") @map("currency_code") @db.Char(3)
+  reason               String?  @db.VarChar(255)
+  status               String   @default("PENDING") @db.VarChar(16)
+  requestedByUserId    String?  @map("requested_by_user_id") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  transaction   PaymentTransaction   @relation(fields: [tenantId, paymentTransactionId], references: [tenantId, id], onDelete: Restrict)
+  order         Order?               @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  cancellations TicketCancellation[]
+  creditNotes   CreditNote[]
+
+  // [SQL-PART-UQ] (provider, provider_refund_id) WHERE provider_refund_id IS NOT NULL
+  @@unique([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@map("refunds")
+}
+
+model LedgerAccount {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  code         String   @db.VarChar(48)
+  name         String   @db.VarChar(120)
+  accountType  String   @map("account_type") @db.VarChar(16)
+  currencyCode String   @default("USD") @map("currency_code") @db.Char(3)
+  isSystem     Boolean  @default(true) @map("is_system")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  postings LedgerPosting[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code, currencyCode])
+  @@map("ledger_accounts")
+}
+
+// [SQL-IMMUTABLE post-POSTED] · [SQL-RLS] · [SQL-DEFERRED-TRG SUM(DR)=SUM(CR)]
+model LedgerJournal {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  journalNumber       String    @map("journal_number") @db.VarChar(48)
+  idempotencyKey      String    @map("idempotency_key") @db.VarChar(128)
+  sourceType          String    @map("source_type") @db.VarChar(24)
+  sourceId            String?   @map("source_id") @db.Uuid
+  currencyCode        String    @default("USD") @map("currency_code") @db.Char(3)
+  description         String?   @db.VarChar(300)
+  reversalOfJournalId String?   @map("reversal_of_journal_id") @db.Uuid
+  status              String    @default("DRAFT") @db.VarChar(16)
+  postedAt            DateTime? @map("posted_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reversalOf LedgerJournal?  @relation("JournalReversal", fields: [tenantId, reversalOfJournalId], references: [tenantId, id], onDelete: Restrict)
+  reversals  LedgerJournal[] @relation("JournalReversal")
+  postings   LedgerPosting[]
+  invoices   Invoice[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, journalNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@map("ledger_journals")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS] · [SQL-CHK] XOR DR/CR
+model LedgerPosting {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  journalId    String   @map("journal_id") @db.Uuid
+  accountId    String   @map("account_id") @db.Uuid
+  debitMinor   BigInt   @default(0) @map("debit_minor")
+  creditMinor  BigInt   @default(0) @map("credit_minor")
+  currencyCode String   @default("USD") @map("currency_code") @db.Char(3)
+  memo         String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  journal LedgerJournal @relation(fields: [tenantId, journalId], references: [tenantId, id], onDelete: Restrict)
+  account LedgerAccount @relation(fields: [tenantId, accountId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, journalId])
+  @@index([tenantId, accountId, createdAt(sort: Desc)])
+  @@map("ledger_postings")
+}
+
+model TenantSequence {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  seriesKey  String   @map("series_key") @db.VarChar(32)
+  fiscalYear Int      @map("fiscal_year") @db.SmallInt
+  lastValue  BigInt   @default(0) @map("last_value")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, seriesKey, fiscalYear])
+  @@map("tenant_sequences")
+}
+
+// [SQL-IMMUTABLE post-ISSUED] · [SQL-RLS]
+model Invoice {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  orderId       String?  @map("order_id") @db.Uuid
+  journalId     String?  @map("journal_id") @db.Uuid
+  pdfFileId     String?  @map("pdf_file_id") @db.Uuid
+  invoiceNumber String   @map("invoice_number") @db.VarChar(48)
+  invoiceKind   String   @default("TENANT_ORDER") @map("invoice_kind") @db.VarChar(20)
+  status        String   @default("ISSUED") @db.VarChar(16)
+  subtotalMinor BigInt   @map("subtotal_minor")
+  taxMinor      BigInt   @default(0) @map("tax_minor")
+  totalMinor    BigInt   @map("total_minor")
+  currencyCode  String   @default("USD") @map("currency_code") @db.Char(3)
+  snapshotJson  Json     @map("snapshot_jsonb") @db.JsonB
+  issuedAt      DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  order       Order?         @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  journal     LedgerJournal? @relation(fields: [tenantId, journalId], references: [tenantId, id], onDelete: Restrict)
+  pdfFile     FileObject?    @relation(fields: [tenantId, pdfFileId], references: [tenantId, id], onDelete: Restrict)
+  creditNotes CreditNote[]
+  taxRecords  TaxRecord[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, invoiceNumber])
+  @@map("invoices")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model CreditNote {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  invoiceId        String   @map("invoice_id") @db.Uuid
+  refundId         String?  @map("refund_id") @db.Uuid
+  pdfFileId        String?  @map("pdf_file_id") @db.Uuid
+  creditNoteNumber String   @map("credit_note_number") @db.VarChar(48)
+  amountMinor      BigInt   @map("amount_minor")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  reason           String?  @db.VarChar(255)
+  issuedAt         DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  invoice Invoice     @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: Restrict)
+  refund  Refund?     @relation(fields: [tenantId, refundId], references: [tenantId, id], onDelete: Restrict)
+  pdfFile FileObject? @relation(fields: [tenantId, pdfFileId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, creditNoteNumber])
+  @@map("credit_notes")
+}
+
+model TaxRecord {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  orderId          String?  @map("order_id") @db.Uuid
+  invoiceId        String?  @map("invoice_id") @db.Uuid
+  provider         String   @default("INTERNAL") @db.VarChar(32)
+  countryCode      String   @map("country_code") @db.Char(2)
+  regionCode       String?  @map("region_code") @db.VarChar(16)
+  taxRateBps       Int      @default(0) @map("tax_rate_bps")
+  taxableMinor     BigInt   @map("taxable_minor")
+  taxAmountMinor   BigInt   @map("tax_amount_minor")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  isTaxIdValidated Boolean  @default(false) @map("is_tax_id_validated")
+  recordedAt       DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  order   Order?   @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Restrict)
+  invoice Invoice? @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@map("tax_records")
+}
+
+model ReconciliationRun {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  paymentAccountId String?  @map("payment_account_id") @db.Uuid
+  periodStart      DateTime @map("period_start") @db.Timestamptz(3)
+  periodEnd        DateTime @map("period_end") @db.Timestamptz(3)
+  matchedCount     Int      @default(0) @map("matched_count")
+  mismatchCount    Int      @default(0) @map("mismatch_count")
+  diffMinor        BigInt   @default(0) @map("diff_minor")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  status           String   @default("COMPLETED") @db.VarChar(16)
+  reportJson       Json     @default("{}") @map("report_jsonb") @db.JsonB
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  paymentAccount PaymentAccount? @relation(fields: [tenantId, paymentAccountId], references: [tenantId, id], onDelete: Restrict)
+
+  @@map("reconciliation_runs")
+}
+
+model Plan {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code              String   @unique @db.VarChar(32)
+  name              String   @db.VarChar(80)
+  monthlyPriceMinor BigInt   @default(0) @map("monthly_price_minor")
+  annualPriceMinor  BigInt   @default(0) @map("annual_price_minor")
+  currencyCode      String   @default("USD") @map("currency_code") @db.Char(3)
+  entitlementsJson  Json     @default("{}") @map("entitlements_jsonb") @db.JsonB
+  isPublic          Boolean  @default(true) @map("is_public")
+  isActive          Boolean  @default(true) @map("is_active")
+  sortOrder         Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model FeatureDefinition {
+  key         String  @id @db.VarChar(128)
+  name        String  @db.VarChar(120)
+  valueType   String  @default("BOOLEAN") @map("value_type") @db.VarChar(16)
+  unit        String? @db.VarChar(32)
+  description String? @db.VarChar(255)
+
+  tenantEntitlements TenantEntitlement[]
+
+  @@map("feature_definitions")
+}
+
+model Subscription {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  planId                 String    @map("plan_id") @db.Uuid
+  provider               String    @default("STRIPE") @db.VarChar(24)
+  providerSubscriptionId String?   @map("provider_subscription_id") @db.VarChar(160)
+  status                 String    @default("TRIALING") @db.VarChar(20)
+  billingInterval        String    @default("MONTHLY") @map("billing_interval") @db.VarChar(12)
+  currentPeriodStart     DateTime  @default(now()) @map("current_period_start") @db.Timestamptz(3)
+  currentPeriodEnd       DateTime  @map("current_period_end") @db.Timestamptz(3)
+  trialEndsAt            DateTime? @map("trial_ends_at") @db.Timestamptz(3)
+  cancelAtPeriodEnd      Boolean   @default(false) @map("cancel_at_period_end")
+  canceledAt             DateTime? @map("canceled_at") @db.Timestamptz(3)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan            Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+  items           SubscriptionItem[]
+  billingInvoices BillingInvoice[]
+  paymentIntents  PaymentIntent[]
+
+  // [SQL-PART-UQ] (provider, provider_subscription_id) WHERE provider_subscription_id IS NOT NULL
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("subscriptions")
+}
+
+model SubscriptionItem {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String @map("tenant_id") @db.Uuid // [SQL-RLS]
+  subscriptionId  String @map("subscription_id") @db.Uuid
+  itemCode        String @map("item_code") @db.VarChar(64)
+  quantity        Int    @default(1)
+  unitAmountMinor BigInt @default(0) @map("unit_amount_minor")
+  currencyCode    String @default("USD") @map("currency_code") @db.Char(3)
+
+  subscription Subscription @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([subscriptionId, itemCode])
+  @@map("subscription_items")
+}
+
+// [SQL-PART] RANGE (occurred_at) · [SQL-IMMUTABLE] · [SQL-RLS]
+model UsageMeterEvent {
+  id             String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  tenantId       String   @map("tenant_id") @db.Uuid
+  subscriptionId String?  @map("subscription_id") @db.Uuid
+  metricKey      String   @map("metric_key") @db.VarChar(64)
+  quantity       BigInt
+  sourceModule   String   @map("source_module") @db.VarChar(32)
+  idempotencyKey String   @map("idempotency_key") @db.VarChar(128)
+
+  @@id([id, occurredAt])
+  @@unique([tenantId, idempotencyKey, occurredAt])
+  @@index([tenantId, metricKey, occurredAt(sort: Desc)])
+  @@map("usage_meter_events")
+}
+
+model BillingInvoice {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  subscriptionId    String    @map("subscription_id") @db.Uuid
+  provider          String    @default("STRIPE") @db.VarChar(24)
+  providerInvoiceId String?   @map("provider_invoice_id") @db.VarChar(160)
+  invoiceNumber     String?   @map("invoice_number") @db.VarChar(64)
+  status            String    @default("OPEN") @db.VarChar(20)
+  amountDueMinor    BigInt    @map("amount_due_minor")
+  amountPaidMinor   BigInt    @default(0) @map("amount_paid_minor")
+  currencyCode      String    @default("USD") @map("currency_code") @db.Char(3)
+  hostedUrl         String?   @map("hosted_url") @db.Text
+  dueAt             DateTime? @map("due_at") @db.Timestamptz(3)
+  paidAt            DateTime? @map("paid_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  subscription    Subscription         @relation(fields: [tenantId, subscriptionId], references: [tenantId, id], onDelete: Restrict)
+  transactions    BillingTransaction[]
+  dunningAttempts DunningAttempt[]
+
+  // [SQL-PART-UQ] (provider, provider_invoice_id) WHERE provider_invoice_id IS NOT NULL
+  @@unique([tenantId, id])
+  @@map("billing_invoices")
+}
+
+model BillingTransaction {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  billingInvoiceId String   @map("billing_invoice_id") @db.Uuid
+  provider         String   @default("STRIPE") @db.VarChar(24)
+  providerTxnId    String   @map("provider_txn_id") @db.VarChar(160)
+  txnType          String   @default("CHARGE") @map("txn_type") @db.VarChar(20)
+  amountMinor      BigInt   @map("amount_minor")
+  currencyCode     String   @default("USD") @map("currency_code") @db.Char(3)
+  status           String   @default("SUCCEEDED") @db.VarChar(16)
+  occurredAt       DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  billingInvoice BillingInvoice @relation(fields: [tenantId, billingInvoiceId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([provider, providerTxnId])
+  @@map("billing_transactions")
+}
+
+model DunningAttempt {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  billingInvoiceId String    @map("billing_invoice_id") @db.Uuid
+  attemptNumber    Int       @default(1) @map("attempt_number") @db.SmallInt
+  status           String    @default("SCHEDULED") @db.VarChar(16)
+  failureReason    String?   @map("failure_reason") @db.VarChar(255)
+  nextRetryAt      DateTime? @map("next_retry_at") @db.Timestamptz(3)
+  attemptedAt      DateTime? @map("attempted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  billingInvoice BillingInvoice @relation(fields: [tenantId, billingInvoiceId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("dunning_attempts")
+}

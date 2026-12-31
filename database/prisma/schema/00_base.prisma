@@ -1,0 +1,10 @@
+// Generated from approved PROMPT 024 specification (DOC-024-PRISMA-SCHEMA-SPEC)
+generator client {
+  provider = "prisma-client"
+  output   = "../../../server/database/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Connection URLs configured in database/prisma.config.ts (Prisma 7 requirement)
+}

@@ -95,12 +95,48 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class AccountLockedError extends AppError {
+  constructor(
+    detail = 'Account is temporarily locked due to repeated failed sign-in attempts.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.ACCOUNT_LOCKED, { ...options, detail, expose: true });
+  }
+}
+
+export class MfaRequiredError extends AppError {
+  constructor(
+    detail = 'Multi-factor authentication verification is required to complete sign-in.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.MFA_REQUIRED, { ...options, detail, expose: true });
+  }
+}
+
+export class TokenReuseDetectedError extends AppError {
+  constructor(
+    detail = 'Your session was invalidated for security reasons. Please sign in again.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.TOKEN_REUSE_DETECTED, { ...options, detail, expose: true });
+  }
+}
+
 export class ForbiddenError extends AppError {
   constructor(
     detail = 'You do not have permission to perform this action.',
     options: AppErrorOptions = {}
   ) {
     super(ERROR_CATALOG.FORBIDDEN, { ...options, detail, expose: true });
+  }
+}
+
+export class AccountSuspendedError extends AppError {
+  constructor(
+    detail = 'This account is currently suspended or deactivated.',
+    options: AppErrorOptions = {}
+  ) {
+    super(ERROR_CATALOG.TENANT_SUSPENDED, { ...options, detail, expose: true });
   }
 }
 

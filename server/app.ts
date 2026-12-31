@@ -1,5 +1,7 @@
 import express, { type Express, type Request, type Response } from 'express';
 import type { Logger } from 'pino';
+import type { AuthService } from './auth/service.ts';
+import { registerAuthRoutes } from './auth/routes.ts';
 import type { AppConfig } from './config/config.ts';
 import type { AppEnv } from './config/env.ts';
 import {
@@ -16,6 +18,10 @@ export interface CreateAppOptions {
   logger: Logger;
   dependencies?: ReadinessDependencies;
   /**
+   * Optional authentication service mounted at /.well-known/jwks.json, /api/v1/auth/*, and /api/v1/users/me.
+   */
+  authService?: AuthService;
+  /**
    * Optional hook to register additional test/extension routes before the 404/error handlers.
    */
   registerRoutes?: (app: Express) => void;
@@ -30,7 +36,15 @@ export interface CreateAppOptions {
  * correlation IDs, structured request logging, health probes, and RFC 7807 error handling.
  */
 export function createApp(options: CreateAppOptions): Express {
-  const { env, config, logger, dependencies, registerRoutes, finalizeApiErrors = true } = options;
+  const {
+    env,
+    config,
+    logger,
+    dependencies,
+    authService,
+    registerRoutes,
+    finalizeApiErrors = true,
+  } = options;
   const app = express();
 
   app.disable('x-powered-by');
@@ -73,6 +87,10 @@ export function createApp(options: CreateAppOptions): Express {
       res.status(httpStatus).json(payload);
     })
   );
+
+  if (authService) {
+    registerAuthRoutes(app, authService, config);
+  }
 
   if (registerRoutes) {
     registerRoutes(app);

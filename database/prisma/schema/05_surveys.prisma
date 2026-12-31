@@ -1,0 +1,182 @@
+// Domain schema: 05_surveys.prisma (Approved PROMPT 024 baseline)
+
+model Survey {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId            String   @map("workspace_id") @db.Uuid
+  formId                 String   @map("form_id") @db.Uuid
+  eventId                String?  @map("event_id") @db.Uuid
+  surveyMode             String   @default("STANDARD") @map("survey_mode") @db.VarChar(16)
+  isAnonymous            Boolean  @default(false) @map("is_anonymous")
+  randomizeQuestions     Boolean  @default(false) @map("randomize_questions")
+  randomizeChoices       Boolean  @default(false) @map("randomize_choices")
+  pipingEnabled          Boolean  @default(false) @map("piping_enabled")
+  allowMultipleResponses Boolean  @default(false) @map("allow_multiple_responses")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  form       Form             @relation(fields: [tenantId, formId], references: [tenantId, id], onDelete: Cascade)
+  event      Event?           @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: SetNull)
+  questions  SurveyQuestion[]
+  responses  SurveyResponse[]
+  quizConfig QuizConfig?
+  quizKeys   QuizKey[]
+  attempts   QuizAttempt[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, formId])
+  @@map("surveys")
+}
+
+model SurveyQuestion {
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String  @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId    String  @map("workspace_id") @db.Uuid
+  surveyId       String  @map("survey_id") @db.Uuid
+  formFieldKey   String  @map("form_field_key") @db.VarChar(80)
+  questionKey    String  @map("question_key") @db.VarChar(80)
+  questionType   String  @map("question_type") @db.VarChar(24)
+  promptText     String  @map("prompt_text") @db.Text
+  optionsJson    Json    @default("[]") @map("options_jsonb") @db.JsonB
+  rubricMetaJson Json    @default("{}") @map("rubric_meta_jsonb") @db.JsonB
+  pointsPossible Decimal @default(0) @map("points_possible") @db.Decimal(7, 2)
+  sortOrder      Int     @default(0) @map("sort_order")
+
+  survey  Survey   @relation(fields: [tenantId, surveyId], references: [tenantId, id], onDelete: Cascade)
+  quizKey QuizKey?
+
+  @@unique([tenantId, id])
+  @@unique([surveyId, questionKey])
+  @@map("survey_questions")
+}
+
+model SurveyResponse {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId          String   @map("workspace_id") @db.Uuid
+  surveyId             String   @map("survey_id") @db.Uuid
+  submissionId         String   @map("submission_id") @db.Uuid
+  eventSessionId       String?  @map("event_session_id") @db.Uuid
+  ticketTypeId         String?  @map("ticket_type_id") @db.Uuid
+  contactId            String?  @map("contact_id") @db.Uuid
+  npsScore             Int?     @map("nps_score") @db.SmallInt
+  npsBucket            String?  @map("nps_bucket") @db.VarChar(16)
+  csatScore            Int?     @map("csat_score") @db.SmallInt
+  completedDurationSec Int?     @map("completed_duration_sec")
+  submittedAt          DateTime @default(now()) @map("submitted_at") @db.Timestamptz(3)
+
+  survey  Survey        @relation(fields: [tenantId, surveyId], references: [tenantId, id], onDelete: Cascade)
+  session EventSession? @relation(fields: [tenantId, eventSessionId], references: [tenantId, id], onDelete: SetNull)
+
+  @@unique([surveyId, submissionId])
+  @@index([tenantId, surveyId, npsBucket, submittedAt(sort: Desc)])
+  @@map("survey_responses")
+}
+
+model Poll {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId      String    @map("workspace_id") @db.Uuid
+  eventId          String    @map("event_id") @db.Uuid
+  sessionId        String?   @map("session_id") @db.Uuid
+  question         String    @db.VarChar(400)
+  optionsJson      Json      @default("[]") @map("options_jsonb") @db.JsonB
+  status           String    @default("DRAFT") @db.VarChar(16)
+  allowMultiSelect Boolean   @default(false) @map("allow_multi_select")
+  maxSelections    Int       @default(1) @map("max_selections") @db.SmallInt
+  showResultsLive  Boolean   @default(true) @map("show_results_live")
+  openedAt         DateTime? @map("opened_at") @db.Timestamptz(3)
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event   Event         @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  session EventSession? @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: SetNull)
+  votes   PollVote[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, eventId, status])
+  @@map("polls")
+}
+
+model PollVote {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId    String   @map("workspace_id") @db.Uuid
+  pollId         String   @map("poll_id") @db.Uuid
+  voterTokenHash String   @map("voter_token_hash") @db.Text
+  optionId       String   @map("option_id") @db.VarChar(64)
+  votedAt        DateTime @default(now()) @map("voted_at") @db.Timestamptz(3)
+
+  poll Poll @relation(fields: [tenantId, pollId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([pollId, voterTokenHash, optionId])
+  @@index([tenantId, pollId, optionId])
+  @@map("poll_votes")
+}
+
+model QuizConfig {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId            String   @map("workspace_id") @db.Uuid
+  surveyId               String   @unique @map("survey_id") @db.Uuid
+  timeLimitSeconds       Int?     @map("time_limit_seconds")
+  maxAttempts            Int      @default(1) @map("max_attempts") @db.SmallInt
+  passThresholdPct       Decimal  @default(70.00) @map("pass_threshold_pct") @db.Decimal(5, 2)
+  allowPartialCredit     Boolean  @default(true) @map("allow_partial_credit")
+  shuffleOptions         Boolean  @default(false) @map("shuffle_options")
+  showFeedbackMode       String   @default("IMMEDIATE") @map("show_feedback_mode") @db.VarChar(20)
+  issueCertificateOnPass Boolean  @default(false) @map("issue_certificate_on_pass")
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  survey Survey @relation(fields: [tenantId, surveyId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, surveyId])
+  @@map("quiz_configs")
+}
+
+model QuizKey {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId           String   @map("workspace_id") @db.Uuid
+  surveyId              String   @map("survey_id") @db.Uuid
+  questionId            String   @unique @map("question_id") @db.Uuid
+  correctAnswerJson     Json     @map("correct_answer_jsonb") @db.JsonB
+  scoringRubricJson     Json     @default("{}") @map("scoring_rubric_jsonb") @db.JsonB
+  negativeMarkingPoints Decimal  @default(0) @map("negative_marking_points") @db.Decimal(5, 2)
+  explanationText       String?  @map("explanation_text") @db.Text
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  survey   Survey         @relation(fields: [tenantId, surveyId], references: [tenantId, id], onDelete: Cascade)
+  question SurveyQuestion @relation(fields: [tenantId, questionId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, questionId])
+  @@map("quiz_keys")
+}
+
+model QuizAttempt {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId          String    @map("workspace_id") @db.Uuid
+  surveyId             String    @map("survey_id") @db.Uuid
+  participantKey       String    @map("participant_key") @db.VarChar(128)
+  attemptNumber        Int       @default(1) @map("attempt_number") @db.SmallInt
+  userId               String?   @map("user_id") @db.Uuid
+  contactId            String?   @map("contact_id") @db.Uuid
+  submissionId         String?   @map("submission_id") @db.Uuid
+  status               String    @default("IN_PROGRESS") @db.VarChar(20)
+  startedAt            DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  deadlineAt           DateTime? @map("deadline_at") @db.Timestamptz(3)
+  submittedAt          DateTime? @map("submitted_at") @db.Timestamptz(3)
+  scoreEarned          Decimal?  @map("score_earned") @db.Decimal(8, 2)
+  scorePossible        Decimal?  @map("score_possible") @db.Decimal(8, 2)
+  percentage           Decimal?  @db.Decimal(7, 4)
+  isPassed             Boolean   @default(false) @map("is_passed")
+  gradingBreakdownJson Json      @default("{}") @map("grading_breakdown_jsonb") @db.JsonB
+
+  survey Survey @relation(fields: [tenantId, surveyId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([surveyId, participantKey, attemptNumber])
+  @@index([tenantId, surveyId, status])
+  @@map("quiz_attempts")
+}

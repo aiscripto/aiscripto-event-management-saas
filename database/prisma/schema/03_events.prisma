@@ -1,0 +1,331 @@
+// Domain schema: 03_events.prisma (Approved PROMPT 024 baseline)
+
+model EventCategory {
+  id        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  parentId  String?               @map("parent_id") @db.Uuid
+  slug      Unsupported("citext")
+  name      String                @db.VarChar(100)
+  colorHex  String?               @map("color_hex") @db.Char(7)
+  icon      String?               @db.VarChar(48)
+  sortOrder Int                   @default(0) @map("sort_order")
+  createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent     EventCategory?      @relation("EventCatTree", fields: [tenantId, parentId], references: [tenantId, id], onDelete: SetNull)
+  children   EventCategory[]     @relation("EventCatTree")
+  eventLinks EventCategoryLink[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("event_categories")
+}
+
+model Venue {
+  id                      String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId             String                @map("workspace_id") @db.Uuid
+  slug                    Unsupported("citext")
+  venueType               String                @default("PHYSICAL") @map("venue_type") @db.VarChar(16)
+  name                    String                @db.VarChar(160)
+  addressJson             Json                  @default("{}") @map("address_jsonb") @db.JsonB
+  geoLat                  Decimal?              @map("geo_lat") @db.Decimal(9, 6)
+  geoLng                  Decimal?              @map("geo_lng") @db.Decimal(9, 6)
+  timezone                String                @default("UTC") @db.VarChar(64)
+  maxCapacity             Int?                  @map("max_capacity")
+  accessibilityNotes      String?               @map("accessibility_notes") @db.Text
+  virtualPlatformMetaJson Json                  @default("{}") @map("virtual_platform_meta_jsonb") @db.JsonB
+  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace      @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  events    Event[]
+  sessions  EventSession[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, workspaceId, slug])
+  @@map("venues")
+}
+
+model Event {
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId        String                   @map("workspace_id") @db.Uuid
+  venueId            String?                  @map("venue_id") @db.Uuid
+  registrationFormId String?                  @map("registration_form_id") @db.Uuid
+  templateId         String?                  @map("template_id") @db.Uuid
+  slug               Unsupported("citext")
+  title              String                   @db.VarChar(200)
+  subtitle           String?                  @db.VarChar(300)
+  descriptionHtml    String?                  @map("description_html") @db.Text
+  eventFormat        String                   @default("IN_PERSON") @map("event_format") @db.VarChar(16)
+  status             String                   @default("DRAFT") @db.VarChar(24) // [SQL-CHK]
+  visibility         String                   @default("PUBLIC") @db.VarChar(16)
+  startAt            DateTime                 @map("start_at") @db.Timestamptz(3)
+  endAt              DateTime                 @map("end_at") @db.Timestamptz(3) // [SQL-CHK] end_at > start_at
+  timezone           String                   @default("UTC") @db.VarChar(64)
+  capacity           Int?
+  regOpenAt          DateTime?                @map("reg_open_at") @db.Timestamptz(3)
+  regCloseAt         DateTime?                @map("reg_close_at") @db.Timestamptz(3)
+  virtualJoinUrl     String?                  @map("virtual_join_url") @db.Text
+  bannerFileId       String?                  @map("banner_file_id") @db.Uuid
+  searchTsv          Unsupported("tsvector")? @map("search_tsv")
+  publishedAt        DateTime?                @map("published_at") @db.Timestamptz(3)
+  lockVersion        Int                      @default(1) @map("lock_version")
+  createdByUserId    String?                  @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?                @map("deleted_at") @db.Timestamptz(3)
+
+  workspace        Workspace              @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Restrict)
+  venue            Venue?                 @relation(fields: [tenantId, venueId], references: [tenantId, id], onDelete: SetNull)
+  registrationForm Form?                  @relation("EventRegForm", fields: [tenantId, registrationFormId], references: [tenantId, id], onDelete: SetNull)
+  template         EventTemplate?         @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  settings         EventSetting?
+  categoryLinks    EventCategoryLink[]
+  tracks           EventTrack[]
+  sessions         EventSession[]
+  speakers         EventSpeaker[]
+  sponsors         EventSponsor[]
+  collaborators    EventCollaborator[]
+  statusHistory    EventStatusHistory[]
+  linkedForms      Form[]                 @relation("FormLinkedEvent")
+  surveys          Survey[]
+  polls            Poll[]
+  ticketTypes      TicketType[]
+  promoCodes       PromoCode[]
+  regSessions      RegistrationSession[]
+  orders           Order[]
+  waitlistEntries  WaitlistEntry[]
+  issuedTickets    IssuedTicket[]
+  attendees        EventAttendee[]
+  attendeeGroups   AttendeeGroup[]
+  badgeTemplates   BadgeTemplate[]
+  checkinLogs      CheckinLog[]
+  deviceSessions   CheckinDeviceSession[]
+  site             EventSite?
+  knowledgeBases   AiKnowledgeBase[]
+  escalations      AiSupportEscalation[]
+  insights         AiBusinessInsight[]
+  contentDrafts    AiContentDraft[]
+  campaigns        Campaign[]
+  aiConversations  AiConversation[]
+
+  // [SQL-PART-UQ] (tenant_id, slug) WHERE deleted_at IS NULL
+  // [SQL-GIN] search_tsv · title gin_trgm_ops
+  @@unique([tenantId, id])
+  @@index([tenantId, workspaceId, status, startAt(sort: Desc)])
+  @@map("events")
+}
+
+model EventCategoryLink {
+  eventId     String @map("event_id") @db.Uuid
+  categoryId  String @map("category_id") @db.Uuid
+  tenantId    String @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String @map("workspace_id") @db.Uuid
+
+  event    Event         @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  category EventCategory @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([eventId, categoryId])
+  @@index([tenantId, categoryId])
+  @@map("event_category_links")
+}
+
+model EventSetting {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                 String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId              String   @map("workspace_id") @db.Uuid
+  eventId                  String   @map("event_id") @db.Uuid
+  allowWaitlist            Boolean  @default(true) @map("allow_waitlist")
+  allowTicketTransfers     Boolean  @default(true) @map("allow_ticket_transfers")
+  transferCutoffHours      Int      @default(24) @map("transfer_cutoff_hours")
+  allowCancellations       Boolean  @default(false) @map("allow_cancellations")
+  refundPolicyJson         Json     @default("{}") @map("refund_policy_jsonb") @db.JsonB
+  checkinMode              String   @default("SINGLE") @map("checkin_mode") @db.VarChar(16)
+  requireApprovalToPublish Boolean  @default(false) @map("require_approval_to_publish")
+  enableAiSupport          Boolean  @default(false) @map("enable_ai_support")
+  localeCodes              String[] @default(["en-US"]) @map("locale_codes")
+  customMetaJson           Json     @default("{}") @map("custom_meta_jsonb") @db.JsonB
+  updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, eventId])
+  @@map("event_settings")
+}
+
+model EventTrack {
+  id          String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String                @map("workspace_id") @db.Uuid
+  eventId     String                @map("event_id") @db.Uuid
+  slug        Unsupported("citext")
+  name        String                @db.VarChar(120)
+  colorHex    String?               @map("color_hex") @db.Char(7)
+  sortOrder   Int                   @default(0) @map("sort_order")
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event    Event          @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  sessions EventSession[]
+
+  @@unique([tenantId, id])
+  @@unique([eventId, slug])
+  @@map("event_tracks")
+}
+
+model EventSession {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId         String   @map("workspace_id") @db.Uuid
+  eventId             String   @map("event_id") @db.Uuid
+  trackId             String?  @map("track_id") @db.Uuid
+  venueId             String?  @map("venue_id") @db.Uuid
+  title               String   @db.VarChar(200)
+  description         String?  @db.Text
+  sessionType         String   @default("TALK") @map("session_type") @db.VarChar(24)
+  roomName            String?  @map("room_name") @db.VarChar(120)
+  virtualUrl          String?  @map("virtual_url") @db.Text
+  startAt             DateTime @map("start_at") @db.Timestamptz(3)
+  endAt               DateTime @map("end_at") @db.Timestamptz(3)
+  capacity            Int?
+  allowWaitlist       Boolean  @default(false) @map("allow_waitlist")
+  requiresTicketTypes String[] @default([]) @map("requires_ticket_types") @db.Uuid
+  ceCredits           Decimal? @map("ce_credits") @db.Decimal(5, 2)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event           Event                  @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  track           EventTrack?            @relation(fields: [tenantId, trackId], references: [tenantId, id], onDelete: SetNull)
+  venue           Venue?                 @relation(fields: [tenantId, venueId], references: [tenantId, id], onDelete: SetNull)
+  sessionSpeakers EventSessionSpeaker[]
+  attendanceLogs  SessionAttendanceLog[]
+  surveyResponses SurveyResponse[]
+  polls           Poll[]
+  bookmarks       AttendeeBookmark[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, eventId, startAt])
+  @@map("event_sessions")
+}
+
+model EventSpeaker {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  eventId         String   @map("event_id") @db.Uuid
+  contactId       String?  @map("contact_id") @db.Uuid
+  photoFileId     String?  @map("photo_file_id") @db.Uuid
+  fullName        String   @map("full_name") @db.VarChar(160)
+  title           String?  @db.VarChar(140)
+  organization    String?  @db.VarChar(160)
+  bio             String?  @db.Text
+  socialLinksJson Json     @default("{}") @map("social_links_jsonb") @db.JsonB
+  isFeatured      Boolean  @default(false) @map("is_featured")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event           Event                 @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  contact         CrmContact?           @relation(fields: [tenantId, contactId], references: [tenantId, id], onDelete: SetNull)
+  sessionSpeakers EventSessionSpeaker[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, eventId, isFeatured(sort: Desc), sortOrder])
+  @@map("event_speakers")
+}
+
+model EventSessionSpeaker {
+  sessionId   String @map("session_id") @db.Uuid
+  speakerId   String @map("speaker_id") @db.Uuid
+  tenantId    String @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String @map("workspace_id") @db.Uuid
+  speakerRole String @default("PANELIST") @map("speaker_role") @db.VarChar(24)
+  sortOrder   Int    @default(0) @map("sort_order")
+
+  session EventSession @relation(fields: [tenantId, sessionId], references: [tenantId, id], onDelete: Cascade)
+  speaker EventSpeaker @relation(fields: [tenantId, speakerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@id([sessionId, speakerId])
+  @@map("event_session_speakers")
+}
+
+model EventSponsor {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId            String   @map("workspace_id") @db.Uuid
+  eventId                String   @map("event_id") @db.Uuid
+  companyId              String?  @map("company_id") @db.Uuid
+  logoFileId             String?  @map("logo_file_id") @db.Uuid
+  name                   String   @db.VarChar(160)
+  tier                   String   @default("PARTNER") @db.VarChar(24)
+  websiteUrl             String?  @map("website_url") @db.Text
+  boothNumber            String?  @map("booth_number") @db.VarChar(32)
+  sponsorshipAmountMinor BigInt?  @map("sponsorship_amount_minor")
+  currencyCode           String   @default("USD") @map("currency_code") @db.Char(3)
+  isVisible              Boolean  @default(true) @map("is_visible")
+  sortOrder              Int      @default(0) @map("sort_order")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event   Event       @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  company CrmCompany? @relation(fields: [tenantId, companyId], references: [tenantId, id], onDelete: SetNull)
+
+  @@index([tenantId, eventId, tier, sortOrder])
+  @@map("event_sponsors")
+}
+
+model EventCollaborator {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId   String   @map("workspace_id") @db.Uuid
+  eventId       String   @map("event_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  roleId        String   @map("role_id") @db.Uuid
+  addedByUserId String?  @map("added_by_user_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role  Role  @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, userId])
+  @@map("event_collaborators")
+}
+
+model EventTemplate {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String?               @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  workspaceId   String?               @map("workspace_id") @db.Uuid
+  slug          Unsupported("citext")
+  name          String                @db.VarChar(160)
+  category      String                @default("CONFERENCE") @db.VarChar(64)
+  description   String?               @db.Text
+  blueprintJson Json                  @default("{}") @map("blueprint_jsonb") @db.JsonB
+  isFeatured    Boolean               @default(false) @map("is_featured")
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  events Event[]
+
+  // [SQL-FUNC-UQ] (COALESCE(tenant_id, ZERO_UUID), slug)
+  @@map("event_templates")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model EventStatusHistory {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId              String   @map("tenant_id") @db.Uuid
+  workspaceId           String   @map("workspace_id") @db.Uuid
+  eventId               String   @map("event_id") @db.Uuid
+  actorUserId           String?  @map("actor_user_id") @db.Uuid
+  fromStatus            String?  @map("from_status") @db.VarChar(24)
+  toStatus              String   @map("to_status") @db.VarChar(24)
+  reason                String?  @db.VarChar(512)
+  checklistSnapshotJson Json     @default("{}") @map("checklist_snapshot_jsonb") @db.JsonB
+  occurredAt            DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, eventId, occurredAt(sort: Desc)])
+  @@map("event_status_history")
+}

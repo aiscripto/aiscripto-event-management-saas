@@ -1,0 +1,316 @@
+// Domain schema: 13_analytics_admin_infra.prisma (Approved PROMPT 024 baseline)
+
+// =============================================================================
+// 13. Analytics, Privacy, Security, Platform Admin & Infra (Tables 169–186)
+// =============================================================================
+
+model AnalyticsEvent {
+  id             String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3) // [SQL-PART] RANGE monthly
+  tenantId       String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId    String?  @map("workspace_id") @db.Uuid
+  eventId        String?  @map("event_id") @db.Uuid
+  eventName      String   @map("event_name") @db.VarChar(64)
+  entityType     String?  @map("entity_type") @db.VarChar(32)
+  entityId       String?  @map("entity_id") @db.Uuid
+  actorAnonId    String?  @map("actor_anon_id") @db.VarChar(64)
+  propertiesJson Json     @default("{}") @map("properties_jsonb") @db.JsonB
+
+  // [SQL-PART-IDX] idx_analytics_events_event_time (tenant_id, event_id, occurred_at DESC) WHERE event_id IS NOT NULL
+  @@id([id, occurredAt])
+  @@index([tenantId, eventName, occurredAt(sort: Desc)], map: "idx_analytics_events_tenant_name_time")
+  @@map("analytics_events")
+}
+
+model AnalyticsRollup {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId       String?  @map("workspace_id") @db.Uuid
+  eventId           String?  @map("event_id") @db.Uuid
+  metricKey         String   @map("metric_key") @db.VarChar(64)
+  bucketGranularity String   @default("DAY") @map("bucket_granularity") @db.VarChar(12)
+  bucketStart       DateTime @map("bucket_start") @db.Timestamptz(3)
+  dimensionHash     String   @map("dimension_hash") @db.Char(32)
+  dimensionsJson    Json     @default("{}") @map("dimensions_jsonb") @db.JsonB
+  metricValue       Decimal  @default(0) @map("metric_value") @db.Decimal(20, 4)
+  sampleCount       BigInt   @default(0) @map("sample_count")
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, metricKey, bucketGranularity, bucketStart, dimensionHash])
+  @@index([tenantId, eventId, metricKey, bucketStart(sort: Desc)], map: "idx_analytics_rollups_lookup")
+  @@map("analytics_rollups")
+}
+
+model CustomReport {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS WORKSPACE]
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  name            String   @db.VarChar(160)
+  queryAstJson    Json     @default("{}") @map("query_ast_jsonb") @db.JsonB
+  chartConfigJson Json     @default("{}") @map("chart_config_jsonb") @db.JsonB
+  visibility      String   @default("WORKSPACE") @db.VarChar(16)
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schedules ScheduledReport[]
+
+  @@unique([tenantId, id])
+  @@map("custom_reports")
+}
+
+model ScheduledReport {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS WORKSPACE]
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  reportId        String    @map("report_id") @db.Uuid
+  cronExpr        String    @map("cron_expr") @db.VarChar(64)
+  timezone        String    @default("UTC") @db.VarChar(64)
+  format          String    @default("CSV") @db.VarChar(8)
+  recipientEmails String[]  @default([]) @map("recipient_emails")
+  isActive        Boolean   @default(true) @map("is_active")
+  lastRunAt       DateTime? @map("last_run_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  report CustomReport @relation(fields: [tenantId, reportId], references: [tenantId, id], onDelete: Cascade)
+
+  @@map("scheduled_reports")
+}
+
+model AsyncExport {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  requestedByUserId   String?   @map("requested_by_user_id") @db.Uuid
+  outputFileId        String?   @map("output_file_id") @db.Uuid
+  exportType          String    @map("export_type") @db.VarChar(32)
+  format              String    @default("CSV") @db.VarChar(8)
+  status              String    @default("QUEUED") @db.VarChar(16)
+  rowCount            BigInt?   @map("row_count")
+  includesUnmaskedPii Boolean   @default(false) @map("includes_unmasked_pii")
+  filtersJson         Json      @default("{}") @map("filters_jsonb") @db.JsonB
+  expiresAt           DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outputFile FileObject? @relation(fields: [tenantId, outputFileId], references: [tenantId, id], onDelete: SetNull)
+
+  @@index([tenantId, status, createdAt(sort: Desc)], map: "idx_async_exports_tenant_status")
+  @@map("async_exports")
+}
+
+model DataRetentionPolicy {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  dataClass  String   @map("data_class") @db.VarChar(48)
+  retainDays Int      @map("retain_days")
+  action     String   @default("ARCHIVE") @db.VarChar(16)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, dataClass])
+  @@map("data_retention_policies")
+}
+
+model LegalHold {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  scopeType       String    @map("scope_type") @db.VarChar(24)
+  scopeRefId      String?   @map("scope_ref_id") @db.VarChar(128)
+  matterReference String    @map("matter_reference") @db.VarChar(120)
+  reason          String    @db.Text
+  isActive        Boolean   @default(true) @map("is_active")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  releasedAt      DateTime? @map("released_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  // [SQL-PART-IDX] idx_legal_holds_active (tenant_id, scope_type) WHERE is_active = true
+  @@map("legal_holds")
+}
+
+model DsrRequest {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  requestType        String    @map("request_type") @db.VarChar(16)
+  subjectEmailHash   String    @map("subject_email_hash") @db.Text
+  status             String    @default("RECEIVED") @db.VarChar(24)
+  isLegalHoldBlocked Boolean   @default(false) @map("is_legal_hold_blocked")
+  requestedByUserId  String?   @map("requested_by_user_id") @db.Uuid
+  proofFileId        String?   @map("proof_file_id") @db.Uuid
+  dueAt              DateTime  @map("due_at") @db.Timestamptz(3)
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  proofFile FileObject? @relation(fields: [tenantId, proofFileId], references: [tenantId, id], onDelete: SetNull)
+
+  @@index([tenantId, status, dueAt], map: "idx_dsr_requests_due")
+  @@map("dsr_requests")
+}
+
+model SecurityAuditLog {
+  id                     String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  occurredAt             DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3) // [SQL-PART] RANGE monthly
+  tenantId               String?  @map("tenant_id") @db.Uuid // [SQL-RLS] nullable for global admin [SQL-IMMUTABLE]
+  actorUserId            String?  @map("actor_user_id") @db.Uuid
+  actorType              String   @default("USER") @map("actor_type") @db.VarChar(16)
+  impersonationSessionId String?  @map("impersonation_session_id") @db.Uuid // Logical ref
+  severity               String   @default("INFO") @db.VarChar(12)
+  eventCategory          String   @map("event_category") @db.VarChar(48)
+  targetRef              String?  @map("target_ref") @db.VarChar(200)
+  ipHash                 String?  @map("ip_hash") @db.Text
+  correlationId          String?  @map("correlation_id") @db.VarChar(64)
+  metadataRedactedJson   Json     @default("{}") @map("metadata_redacted_jsonb") @db.JsonB
+  prevHash               String   @map("prev_hash") @db.Char(64)
+  entryHash              String   @map("entry_hash") @db.Char(64)
+
+  // [SQL-PART-IDX] idx_sec_audit_sev_time (severity, occurred_at DESC) WHERE severity IN ('HIGH','CRITICAL')
+  @@id([id, occurredAt])
+  @@index([tenantId, occurredAt(sort: Desc)], map: "idx_sec_audit_tenant_time")
+  @@map("security_audit_logs")
+}
+
+model ComplianceEvidenceSnapshot {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID] [SQL-IMMUTABLE]
+  controlId      String   @map("control_id") @db.VarChar(32)
+  result         String   @db.VarChar(12)
+  artifactFileId String?  @map("artifact_file_id") @db.Uuid // Logical ref
+  summaryJson    Json     @default("{}") @map("summary_jsonb") @db.JsonB
+  capturedAt     DateTime @default(now()) @map("captured_at") @db.Timestamptz(3)
+
+  @@map("compliance_evidence_snapshots")
+}
+
+model FeatureFlag {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  flagKey             String   @unique @map("flag_key") @db.VarChar(128)
+  description         String?  @db.VarChar(255)
+  defaultEnabled      Boolean  @default(false) @map("default_enabled")
+  rolloutPct          Int      @default(0) @map("rollout_pct") @db.SmallInt
+  targetPlanCodes     String[] @default([]) @map("target_plan_codes")
+  tenantOverridesJson Json     @default("{}") @map("tenant_overrides_jsonb") @db.JsonB
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("feature_flags")
+}
+
+model SystemSetting {
+  key             String   @id @db.VarChar(128)
+  valueJson       Json     @default("{}") @map("value_jsonb") @db.JsonB
+  isSecretRef     Boolean  @default(false) @map("is_secret_ref")
+  description     String?  @db.VarChar(255)
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_settings")
+}
+
+model ImpersonationSession {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminUserId      String    @map("admin_user_id") @db.Uuid // [SQL-IMMUTABLE]
+  targetTenantId   String    @map("target_tenant_id") @db.Uuid
+  supportTicketRef String    @map("support_ticket_ref") @db.VarChar(64)
+  reason           String    @db.VarChar(512)
+  mfaVerifiedAt    DateTime  @map("mfa_verified_at") @db.Timestamptz(3)
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3) // [SQL-CHK] <= started_at + 30m
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  adminUser    User   @relation("AdminImpersonator", fields: [adminUserId], references: [id], onDelete: Restrict)
+  targetTenant Tenant @relation(fields: [targetTenantId], references: [id], onDelete: Restrict)
+
+  @@index([adminUserId, startedAt(sort: Desc)], map: "idx_impersonation_admin_time")
+  @@index([targetTenantId, startedAt(sort: Desc)], map: "idx_impersonation_target")
+  @@map("impersonation_sessions")
+}
+
+model IncidentRecord {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidentCode     String    @unique @map("incident_code") @db.VarChar(32)
+  title            String    @db.VarChar(200)
+  severity         String    @db.VarChar(8)
+  status           String    @default("INVESTIGATING") @db.VarChar(16)
+  affectedServices String[]  @default([]) @map("affected_services")
+  ownerUserId      String?   @map("owner_user_id") @db.Uuid
+  postmortemUrl    String?   @map("postmortem_url") @db.Text
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  resolvedAt       DateTime? @map("resolved_at") @db.Timestamptz(3)
+
+  @@map("incident_records")
+}
+
+model AbuseTakedown {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  targetTenantId String   @map("target_tenant_id") @db.Uuid
+  resourceType   String   @map("resource_type") @db.VarChar(32)
+  resourceId     String   @map("resource_id") @db.Uuid
+  reason         String   @db.Text
+  actionTaken    String   @map("action_taken") @db.VarChar(32)
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  targetTenant Tenant @relation(fields: [targetTenantId], references: [id], onDelete: Restrict)
+
+  @@map("abuse_takedowns")
+}
+
+model OutboxEvent {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId        String    @unique @default(dbgenerated("gen_random_uuid()")) @map("event_id") @db.Uuid
+  tenantId       String?   @map("tenant_id") @db.Uuid // [SQL-RLS] nullable strictly for global events
+  eventType      String    @map("event_type") @db.VarChar(100)
+  schemaVersion  Int       @default(1) @map("schema_version") @db.SmallInt
+  correlationId  String?   @map("correlation_id") @db.VarChar(64)
+  causationId    String?   @map("causation_id") @db.Uuid
+  hopDepth       Int       @default(0) @map("hop_depth") @db.SmallInt // [SQL-CHK] BETWEEN 0 AND 5
+  idempotencyKey String?   @map("idempotency_key") @db.VarChar(160)
+  payloadJson    Json      @default("{}") @map("payload_jsonb") @db.JsonB
+  status         String    @default("PENDING") @db.VarChar(16)
+  attempts       Int       @default(0) @db.SmallInt
+  lastError      String?   @map("last_error") @db.Text
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  publishedAt    DateTime? @map("published_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // [SQL-PART-IDX] idx_outbox_relay_pending (next_attempt_at, id) WHERE status = 'PENDING'
+  // [SQL-PART-IDX] idx_outbox_purge (published_at) WHERE status = 'PUBLISHED'
+  @@map("outbox_events")
+}
+
+model IdempotencyKey {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  scope            String   @db.VarChar(48)
+  idempotencyKey   String   @map("idempotency_key") @db.VarChar(160)
+  requestSha256    String   @map("request_sha256") @db.Char(64)
+  responseStatus   Int?     @map("response_status") @db.SmallInt
+  responseBodyJson Json?    @map("response_body_jsonb") @db.JsonB
+  expiresAt        DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, scope, idempotencyKey])
+  @@index([expiresAt], map: "idx_idempotency_keys_ttl")
+  @@map("idempotency_keys")
+}
+
+model DrDrillReport {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  drillDate         DateTime @map("drill_date") @db.Date // [SQL-IMMUTABLE]
+  environment       String   @default("isolated-dr") @db.VarChar(24)
+  rpoAchievedSec    Int      @map("rpo_achieved_sec")
+  rtoAchievedSec    Int      @map("rto_achieved_sec")
+  isRlsCheckPassed  Boolean  @default(false) @map("is_rls_check_passed")
+  isSmokeTestPassed Boolean  @default(false) @map("is_smoke_test_passed")
+  reportSummaryJson Json     @default("{}") @map("report_summary_jsonb") @db.JsonB
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("dr_drill_reports")
+}

@@ -1,0 +1,406 @@
+// Domain schema: 02_tenancy_rbac.prisma (Approved PROMPT 024 baseline)
+
+model Tenant {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                Unsupported("citext") @unique
+  name                String                @db.VarChar(160)
+  status              String                @default("PROVISIONING") @db.VarChar(24) // [SQL-CHK]
+  dataRegion          String                @default("us-east-1") @map("data_region") @db.VarChar(24)
+  defaultCurrency     String                @default("USD") @map("default_currency") @db.Char(3)
+  defaultTimezone     String                @default("UTC") @map("default_timezone") @db.VarChar(64)
+  trialEndsAt         DateTime?             @map("trial_ends_at") @db.Timestamptz(3)
+  deletionScheduledAt DateTime?             @map("deletion_scheduled_at") @db.Timestamptz(3)
+  purgedAt            DateTime?             @map("purged_at") @db.Timestamptz(3)
+  lockVersion         Int                   @default(1) @map("lock_version")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  domains                TenantDomain[]
+  entitlements           TenantEntitlement[]
+  quotaCounters          TenantQuotaCounter[]
+  lifecycleEvents        TenantLifecycleEvent[]
+  ssoProviders           SsoProvider[]
+  organizations          Organization[]
+  workspaces             Workspace[]
+  roles                  Role[]
+  authSessions           AuthSession[]
+  userPreferences        UserPreference[]
+  aiConfig               AiTenantConfig?
+  subscriptions          Subscription[]
+  impersonations         ImpersonationSession[]
+  abuseTakedowns         AbuseTakedown[]
+  docTemplates           DocTemplate[]
+  crmCompanies           CrmCompany[]
+  crmContacts            CrmContact[]
+  crmSegments            CrmSegment[]
+  senderDomains          SenderDomain[]
+  suppressionListEntries SuppressionListEntry[]
+  inAppNotifications     InAppNotification[]
+  integrationConnections IntegrationConnection[]
+  webhookEndpoints       WebhookEndpoint[]
+  inboundWebhooks        InboundWebhook[]
+  apiKeys                ApiKey[]
+  developerApps          DeveloperApp[]
+  analyticsRollups       AnalyticsRollup[]
+  customReports          CustomReport[]
+  asyncExports           AsyncExport[]
+  dataRetentionPolicies  DataRetentionPolicy[]
+  legalHolds             LegalHold[]
+  dsrRequests            DsrRequest[]
+  idempotencyKeys        IdempotencyKey[]
+
+  @@index([status])
+  @@map("tenants")
+}
+
+model TenantDomain {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  hostname           Unsupported("citext")
+  domainType         String                @map("domain_type") @db.VarChar(24)
+  dnsTxtToken        String                @map("dns_txt_token") @db.VarChar(128)
+  verificationStatus String                @default("PENDING") @map("verification_status") @db.VarChar(24)
+  tlsStatus          String                @default("PENDING") @map("tls_status") @db.VarChar(24)
+  isActive           Boolean               @default(false) @map("is_active")
+  verifiedAt         DateTime?             @map("verified_at") @db.Timestamptz(3)
+  lastCheckedAt      DateTime?             @map("last_checked_at") @db.Timestamptz(3)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventSites EventSite[]
+
+  // [SQL-PART-UQ] (hostname) WHERE is_active = true AND verification_status = 'VERIFIED'
+  @@unique([tenantId, id])
+  @@index([tenantId, domainType])
+  @@map("tenant_domains")
+}
+
+model TenantEntitlement {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  featureKey     String    @map("feature_key") @db.VarChar(128)
+  source         String    @default("PLAN") @db.VarChar(16)
+  isEnabled      Boolean   @default(false) @map("is_enabled")
+  limitValue     BigInt?   @map("limit_value")
+  overrideReason String?   @map("override_reason") @db.VarChar(255)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant  Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  feature FeatureDefinition @relation(fields: [featureKey], references: [key], onDelete: Restrict)
+
+  @@unique([tenantId, featureKey])
+  @@map("tenant_entitlements")
+}
+
+model TenantQuotaCounter {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  metricKey      String    @map("metric_key") @db.VarChar(64)
+  periodStart    DateTime  @map("period_start") @db.Timestamptz(3)
+  periodEnd      DateTime? @map("period_end") @db.Timestamptz(3)
+  usedValue      BigInt    @default(0) @map("used_value")
+  hardLimit      BigInt?   @map("hard_limit")
+  softGracePct   Int       @default(10) @map("soft_grace_pct") @db.SmallInt
+  alert80SentAt  DateTime? @map("alert_80_sent_at") @db.Timestamptz(3)
+  alert95SentAt  DateTime? @map("alert_95_sent_at") @db.Timestamptz(3)
+  alert100SentAt DateTime? @map("alert_100_sent_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, metricKey, periodStart])
+  @@map("tenant_quota_counters")
+}
+
+// [SQL-IMMUTABLE] · [SQL-RLS]
+model TenantLifecycleEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  fromState    String?  @map("from_state") @db.VarChar(24)
+  toState      String   @map("to_state") @db.VarChar(24)
+  reason       String?  @db.VarChar(512)
+  ticketRef    String?  @map("ticket_ref") @db.VarChar(64)
+  metadataJson Json     @default("{}") @map("metadata_jsonb") @db.JsonB
+  occurredAt   DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@map("tenant_lifecycle_events")
+}
+
+model Organization {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  slug               Unsupported("citext")
+  name               String                @db.VarChar(160)
+  legalName          String?               @map("legal_name") @db.VarChar(200)
+  taxId              String?               @map("tax_id") @db.VarChar(64)
+  websiteUrl         String?               @map("website_url") @db.Text
+  logoFileId         String?               @map("logo_file_id") @db.Uuid
+  billingAddressJson Json                  @default("{}") @map("billing_address_jsonb") @db.JsonB
+  brandDefaultsJson  Json                  @default("{}") @map("brand_defaults_jsonb") @db.JsonB
+  lockVersion        Int                   @default(1) @map("lock_version")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departments Department[]
+  workspaces  Workspace[]
+  teams       Team[]
+  memberships OrgMembership[]
+  invitations Invitation[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("organizations")
+}
+
+model Department {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId     String                @map("organization_id") @db.Uuid
+  parentDepartmentId String?               @map("parent_department_id") @db.Uuid
+  slug               Unsupported("citext")
+  name               String                @db.VarChar(120)
+  depth              Int                   @default(1) @db.SmallInt // [SQL-CHK] BETWEEN 1 AND 3
+  materializedPath   String                @map("materialized_path") @db.VarChar(256)
+  costCenterCode     String?               @map("cost_center_code") @db.VarChar(64)
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
+  parent       Department?  @relation("DepartmentTree", fields: [tenantId, parentDepartmentId], references: [tenantId, id], onDelete: Restrict)
+  children     Department[] @relation("DepartmentTree")
+  workspaces   Workspace[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, organizationId, slug])
+  @@index([tenantId, parentDepartmentId])
+  @@index([tenantId, materializedPath])
+  @@map("departments")
+}
+
+model Workspace {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId String                @map("organization_id") @db.Uuid
+  departmentId   String?               @map("department_id") @db.Uuid
+  slug           Unsupported("citext")
+  name           String                @db.VarChar(120)
+  status         String                @default("ACTIVE") @db.VarChar(16)
+  budgetCapMinor BigInt?               @map("budget_cap_minor")
+  currencyCode   String                @default("USD") @map("currency_code") @db.Char(3)
+  brandKitJson   Json                  @default("{}") @map("brand_kit_jsonb") @db.JsonB
+  lockVersion    Int                   @default(1) @map("lock_version")
+  archivedAt     DateTime?             @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organization    Organization          @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Restrict)
+  department      Department?           @relation(fields: [tenantId, departmentId], references: [tenantId, id], onDelete: SetNull)
+  memberships     WorkspaceMembership[]
+  teams           Team[]
+  venues          Venue[]
+  events          Event[]
+  forms           Form[]
+  workflows       Workflow[]
+  userPreferences UserPreference[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@index([tenantId, organizationId, status])
+  @@map("workspaces")
+}
+
+model Team {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId String                @map("organization_id") @db.Uuid
+  workspaceId    String?               @map("workspace_id") @db.Uuid
+  slug           Unsupported("citext")
+  name           String                @db.VarChar(120)
+  description    String?               @db.VarChar(512)
+  teamType       String                @default("OPERATIONS") @map("team_type") @db.VarChar(32)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
+  workspace    Workspace?       @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: SetNull)
+  members      TeamMembership[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("teams")
+}
+
+model TeamMembership {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  teamId    String   @map("team_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  teamRole  String   @default("MEMBER") @map("team_role") @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  team Team @relation(fields: [tenantId, teamId], references: [tenantId, id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, teamId, userId])
+  @@index([tenantId, userId])
+  @@map("team_memberships")
+}
+
+model OrgMembership {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId  String   @map("organization_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  roleId          String   @map("role_id") @db.Uuid
+  status          String   @default("ACTIVE") @db.VarChar(16)
+  invitedByUserId String?  @map("invited_by_user_id") @db.Uuid
+  joinedAt        DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, organizationId, userId])
+  @@index([userId, status])
+  @@index([tenantId, roleId])
+  @@map("org_memberships")
+}
+
+model WorkspaceMembership {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId String   @map("workspace_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  roleId      String   @map("role_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [tenantId, workspaceId], references: [tenantId, id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, workspaceId, userId])
+  @@index([tenantId, userId])
+  @@map("workspace_memberships")
+}
+
+model Invitation {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId  String                @map("organization_id") @db.Uuid
+  emailNormalized Unsupported("citext") @map("email_normalized")
+  roleId          String                @map("role_id") @db.Uuid
+  workspaceIds    String[]              @default([]) @map("workspace_ids") @db.Uuid
+  teamIds         String[]              @default([]) @map("team_ids") @db.Uuid
+  tokenHash       String                @unique @map("token_hash") @db.Text
+  status          String                @default("PENDING") @db.VarChar(16)
+  invitedByUserId String?               @map("invited_by_user_id") @db.Uuid
+  expiresAt       DateTime              @map("expires_at") @db.Timestamptz(3)
+  acceptedAt      DateTime?             @map("accepted_at") @db.Timestamptz(3)
+  revokedAt       DateTime?             @map("revoked_at") @db.Timestamptz(3)
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
+  role         Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  // [SQL-PART-UQ] (tenant_id, organization_id, email_normalized) WHERE status = 'PENDING'
+  @@index([tenantId, status, expiresAt])
+  @@map("invitations")
+}
+
+model Permission {
+  key         String  @id @db.VarChar(128)
+  domain      String  @db.VarChar(32)
+  description String  @db.VarChar(255)
+  isSensitive Boolean @default(false) @map("is_sensitive")
+  isPiiUnmask Boolean @default(false) @map("is_pii_unmask")
+
+  rolePermissions RolePermission[]
+
+  @@index([domain])
+  @@map("permissions")
+}
+
+model Role {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  code           String   @db.VarChar(64)
+  name           String   @db.VarChar(120)
+  scope          String   @default("ORG") @db.VarChar(16)
+  isSystem       Boolean  @default(false) @map("is_system")
+  maskPiiDefault Boolean  @default(true) @map("mask_pii_default")
+  description    String?  @db.VarChar(512)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant               Tenant?               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rolePermissions      RolePermission[]
+  orgMemberships       OrgMembership[]
+  workspaceMemberships WorkspaceMembership[]
+  invitations          Invitation[]
+  eventCollaborators   EventCollaborator[]
+
+  // [SQL-FUNC-UQ] (COALESCE(tenant_id, ZERO_UUID), code)
+  @@index([tenantId, scope])
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId        String   @map("role_id") @db.Uuid
+  permissionKey String   @map("permission_key") @db.VarChar(128)
+  tenantId      String?  @map("tenant_id") @db.Uuid // [SQL-RLS HYBRID]
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Restrict)
+
+  @@id([roleId, permissionKey])
+  @@index([permissionKey])
+  @@map("role_permissions")
+}
+
+model ResourceAcl {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid // [SQL-RLS]
+  resourceType    String    @map("resource_type") @db.VarChar(32)
+  resourceId      String    @map("resource_id") @db.Uuid
+  principalType   String    @map("principal_type") @db.VarChar(16)
+  principalId     String    @map("principal_id") @db.Uuid
+  accessLevel     String    @map("access_level") @db.VarChar(16)
+  grantedByUserId String?   @map("granted_by_user_id") @db.Uuid
+  expiresAt       DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, resourceType, resourceId, principalType, principalId])
+  @@index([tenantId, principalType, principalId, resourceType])
+  @@map("resource_acls")
+}
+
+// [SQL-PART] RANGE (occurred_at) · [SQL-IMMUTABLE] · [SQL-RLS]
+model OrgAuditLog {
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  occurredAt    DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  tenantId      String   @map("tenant_id") @db.Uuid
+  actorUserId   String?  @map("actor_user_id") @db.Uuid
+  action        String   @db.VarChar(64)
+  targetType    String   @map("target_type") @db.VarChar(32)
+  targetId      String?  @map("target_id") @db.Uuid
+  beforeJson    Json?    @map("before_jsonb") @db.JsonB
+  afterJson     Json?    @map("after_jsonb") @db.JsonB
+  ipHash        String?  @map("ip_hash") @db.Text
+  userAgent     String?  @map("user_agent") @db.VarChar(512)
+  correlationId String?  @map("correlation_id") @db.VarChar(64)
+
+  @@id([id, occurredAt])
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@map("org_audit_logs")
+}

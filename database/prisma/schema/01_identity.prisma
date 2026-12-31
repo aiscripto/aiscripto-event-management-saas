@@ -1,0 +1,268 @@
+// Domain schema: 01_identity.prisma (Approved PROMPT 024 baseline)
+
+model User {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailNormalized Unsupported("citext") @unique @map("email_normalized")
+  emailVerifiedAt DateTime?             @map("email_verified_at") @db.Timestamptz(3)
+  status          String                @default("ACTIVE") @db.VarChar(24) // [SQL-CHK]
+  isPlatformAdmin Boolean               @default(false) @map("is_platform_admin")
+  lastLoginAt     DateTime?             @map("last_login_at") @db.Timestamptz(3)
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime?             @map("deleted_at") @db.Timestamptz(3)
+
+  credential           UserCredential?
+  profile              UserProfile?
+  preferences          UserPreference?
+  securitySettings     UserSecuritySetting?
+  identities           UserIdentity[]
+  mfaFactors           UserMfaFactor[]
+  recoveryCodes        UserRecoveryCode[]
+  sessions             AuthSession[]
+  verificationTokens   AccountVerificationToken[]
+  passwordResetTokens  PasswordResetToken[]
+  orgMemberships       OrgMembership[]
+  workspaceMemberships WorkspaceMembership[]
+  teamMemberships      TeamMembership[]
+  eventCollaborations  EventCollaborator[]
+  adminImpersonations  ImpersonationSession[]     @relation("AdminImpersonator")
+  inAppNotifications   InAppNotification[]
+
+  @@map("users")
+}
+
+model UserCredential {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @unique @map("user_id") @db.Uuid
+  passwordHash      String    @map("password_hash") @db.Text
+  pepperVersion     Int       @default(1) @map("pepper_version") @db.SmallInt
+  passwordChangedAt DateTime  @default(now()) @map("password_changed_at") @db.Timestamptz(3)
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_credentials")
+}
+
+model UserProfile {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  fullName      String   @map("full_name") @db.VarChar(160)
+  displayName   String?  @map("display_name") @db.VarChar(80)
+  jobTitle      String?  @map("job_title") @db.VarChar(120)
+  phoneE164     String?  @map("phone_e164") @db.VarChar(24)
+  avatarFileId  String?  @map("avatar_file_id") @db.Uuid
+  locale        String   @default("en-US") @db.VarChar(16)
+  timezone      String   @default("UTC") @db.VarChar(64)
+  a11yPrefsJson Json     @default("{}") @map("a11y_prefs_jsonb") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserPreference {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String   @unique @map("user_id") @db.Uuid
+  defaultTenantId       String?  @map("default_tenant_id") @db.Uuid
+  defaultWorkspaceId    String?  @map("default_workspace_id") @db.Uuid
+  themeMode             String   @default("SYSTEM") @map("theme_mode") @db.VarChar(20)
+  dateFormat            String   @default("YYYY-MM-DD") @map("date_format") @db.VarChar(24)
+  timeFormat            String   @default("24H") @map("time_format") @db.VarChar(8)
+  notificationPrefsJson Json     @default("{}") @map("notification_prefs_jsonb") @db.JsonB
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultTenant    Tenant?    @relation(fields: [defaultTenantId], references: [id], onDelete: SetNull)
+  defaultWorkspace Workspace? @relation(fields: [defaultWorkspaceId], references: [id], onDelete: SetNull)
+
+  @@index([defaultTenantId])
+  @@map("user_preferences")
+}
+
+model UserSecuritySetting {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String    @unique @map("user_id") @db.Uuid
+  isMfaEnabled           Boolean   @default(false) @map("is_mfa_enabled")
+  mfaEnforcedAt          DateTime? @map("mfa_enforced_at") @db.Timestamptz(3)
+  requireStepUpForExport Boolean   @default(false) @map("require_step_up_for_exports")
+  lastSecurityReviewAt   DateTime? @map("last_security_review_at") @db.Timestamptz(3)
+  knownDeviceHashesJson  Json      @default("[]") @map("known_device_hashes_jsonb") @db.JsonB
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_security_settings")
+}
+
+model UserIdentity {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String                 @map("user_id") @db.Uuid
+  ssoProviderId   String?                @map("sso_provider_id") @db.Uuid
+  provider        String                 @db.VarChar(40)
+  providerSubject String                 @map("provider_subject") @db.VarChar(255)
+  providerEmail   Unsupported("citext")? @map("provider_email")
+  isEmailVerified Boolean                @default(false) @map("is_email_verified")
+  linkedAt        DateTime               @default(now()) @map("linked_at") @db.Timestamptz(3)
+  lastUsedAt      DateTime?              @map("last_used_at") @db.Timestamptz(3)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ssoProvider SsoProvider? @relation(fields: [ssoProviderId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerSubject])
+  @@index([userId])
+  @@index([ssoProviderId])
+  @@map("user_identities")
+}
+
+model UserMfaFactor {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId               String    @map("user_id") @db.Uuid
+  factorType           String    @map("factor_type") @db.VarChar(20) // [SQL-CHK]
+  label                String    @default("Authenticator") @db.VarChar(80)
+  totpSecretCiphertext Bytes?    @map("totp_secret_ciphertext")
+  kmsKeyId             String?   @map("kms_key_id") @db.VarChar(255)
+  encryptionVersion    Int?      @map("encryption_version") @db.SmallInt
+  lastUsedTimestep     BigInt?   @map("last_used_timestep")
+  credentialId         Bytes?    @map("credential_id")
+  webauthnPublicKey    Bytes?    @map("webauthn_public_key")
+  signCount            BigInt?   @default(0) @map("sign_count")
+  transports           String[]  @default([])
+  verifiedAt           DateTime? @map("verified_at") @db.Timestamptz(3)
+  lastUsedAt           DateTime? @map("last_used_at") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // [SQL-PART-UQ] (user_id, credential_id) WHERE credential_id IS NOT NULL
+  @@index([userId, verifiedAt])
+  @@map("user_mfa_factors")
+}
+
+model UserRecoveryCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  codeHash   String    @map("code_hash") @db.Text
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+  @@map("user_recovery_codes")
+}
+
+model AuthSession {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String    @map("user_id") @db.Uuid
+  activeTenantId          String?   @map("active_tenant_id") @db.Uuid
+  familyId                String    @map("family_id") @db.Uuid
+  refreshTokenHash        String    @unique @map("refresh_token_hash") @db.Text
+  previousTokenHash       String?   @map("previous_token_hash") @db.Text
+  previousTokenGraceUntil DateTime? @map("previous_token_grace_until") @db.Timestamptz(3)
+  ipPrefix                String?   @map("ip_prefix") @db.VarChar(64)
+  userAgent               String?   @map("user_agent") @db.VarChar(512)
+  mfaVerifiedAt           DateTime? @map("mfa_verified_at") @db.Timestamptz(3)
+  expiresAt               DateTime  @map("expires_at") @db.Timestamptz(3)
+  lastSeenAt              DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt               DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason            String?   @map("revoke_reason") @db.VarChar(64)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeTenant Tenant? @relation(fields: [activeTenantId], references: [id], onDelete: SetNull)
+
+  @@index([familyId])
+  @@index([expiresAt])
+  @@index([activeTenantId])
+  @@map("auth_sessions")
+}
+
+model AccountVerificationToken {
+  id          String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String                @map("user_id") @db.Uuid
+  tokenType   String                @map("token_type") @db.VarChar(32)
+  tokenHash   String                @unique @map("token_hash") @db.Text
+  targetEmail Unsupported("citext") @map("target_email")
+  expiresAt   DateTime              @map("expires_at") @db.Timestamptz(3)
+  consumedAt  DateTime?             @map("consumed_at") @db.Timestamptz(3)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("account_verification_tokens")
+}
+
+model PasswordResetToken {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  tokenHash       String    @unique @map("token_hash") @db.Text
+  requestedIpHash String?   @map("requested_ip_hash") @db.Text
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  consumedAt      DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model SsoProvider {
+  id                     String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  slug                   Unsupported("citext")
+  displayName            String                @map("display_name") @db.VarChar(120)
+  protocol               String                @db.VarChar(16) // [SQL-CHK]
+  entityId               String?               @map("entity_id") @db.VarChar(512)
+  ssoUrl                 String?               @map("sso_url") @db.Text
+  primaryX509Cert        String?               @map("primary_x509_cert") @db.Text
+  secondaryX509Cert      String?               @map("secondary_x509_cert") @db.Text
+  clientId               String?               @map("client_id") @db.VarChar(255)
+  clientSecretCiphertext Bytes?                @map("client_secret_ciphertext")
+  kmsKeyId               String?               @map("kms_key_id") @db.VarChar(255)
+  encryptionVersion      Int?                  @map("encryption_version") @db.SmallInt
+  groupRoleMapJson       Json                  @default("{}") @map("group_role_map_jsonb") @db.JsonB
+  verifiedDomains        String[]              @default([]) @map("verified_domains")
+  enforceSso             Boolean               @default(false) @map("enforce_sso")
+  isJitEnabled           Boolean               @default(true) @map("is_jit_enabled")
+  isEnabled              Boolean               @default(false) @map("is_enabled")
+  createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  identities UserIdentity[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@index([tenantId, isEnabled])
+  @@map("sso_providers")
+}
+
+// [SQL-PART] RANGE (occurred_at) · [SQL-IMMUTABLE] · [SQL-RLS]
+model AuthAuditLog {
+  id                   String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  occurredAt           DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  tenantId             String?  @map("tenant_id") @db.Uuid
+  userId               String?  @map("user_id") @db.Uuid
+  eventType            String   @map("event_type") @db.VarChar(48)
+  outcome              String   @db.VarChar(16)
+  failureReason        String?  @map("failure_reason") @db.VarChar(64)
+  ipHash               String?  @map("ip_hash") @db.Text
+  userAgent            String?  @map("user_agent") @db.VarChar(512)
+  correlationId        String?  @map("correlation_id") @db.VarChar(64)
+  metadataRedactedJson Json     @default("{}") @map("metadata_redacted_jsonb") @db.JsonB
+
+  @@id([id, occurredAt])
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@index([userId, occurredAt(sort: Desc)])
+  @@map("auth_audit_logs")
+}

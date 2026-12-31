@@ -17,6 +17,11 @@ const RULES: readonly BoundaryRule[] = [
     allowedFiles: new Set(['server/database/connection.ts']),
   },
   {
+    label: 'Direct Prisma adapter import restricted to server/database/',
+    pattern: /from\s+['"]@prisma\/adapter-pg['"]/,
+    allowedFiles: new Set(['server/database/prisma.ts']),
+  },
+  {
     label: 'Direct ioredis import restricted to server/cache/',
     pattern: /from\s+['"]ioredis['"]/,
     allowedFiles: new Set(['server/cache/redis.ts']),
@@ -48,6 +53,9 @@ function collectTsFiles(dir: string): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
+      if (entry.name === 'generated' && dir.endsWith(path.join('server', 'database'))) {
+        continue;
+      }
       results.push(...collectTsFiles(full));
     } else if (entry.isFile() && entry.name.endsWith('.ts')) {
       results.push(full);

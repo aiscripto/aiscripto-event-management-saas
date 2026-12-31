@@ -71,6 +71,11 @@ export interface AppConfig {
     readonly refreshTokenTtlDays: number;
     readonly authIssuer: string;
     readonly authAudience: string;
+    readonly pepperVersion: number;
+    readonly hasPasswordPepper: boolean;
+    readonly passwordPepper: string | undefined;
+    readonly jwtPrivateKey: string | undefined;
+    readonly jwtPublicKey: string | undefined;
     readonly hasEncryptionKey: boolean;
     readonly hasJwtKeyPair: boolean;
     readonly hasGoogleOAuth: boolean;
@@ -172,6 +177,11 @@ export function buildAppConfig(env: AppEnv): AppConfig {
       refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
       authIssuer: env.AUTH_ISSUER,
       authAudience: env.AUTH_AUDIENCE,
+      pepperVersion: env.AUTH_PEPPER_VERSION,
+      hasPasswordPepper: Boolean(env.PASSWORD_PEPPER),
+      passwordPepper: env.PASSWORD_PEPPER,
+      jwtPrivateKey: env.JWT_PRIVATE_KEY,
+      jwtPublicKey: env.JWT_PUBLIC_KEY,
       hasEncryptionKey: Boolean(env.ENCRYPTION_MASTER_KEY),
       hasJwtKeyPair: Boolean(env.JWT_PRIVATE_KEY && env.JWT_PUBLIC_KEY),
       hasGoogleOAuth: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
