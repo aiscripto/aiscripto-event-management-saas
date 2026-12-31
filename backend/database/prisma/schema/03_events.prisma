@@ -129,8 +129,9 @@ model Event {
   venue            Venue?                 @relation(fields: [tenantId, venueId], references: [tenantId, id], onDelete: SetNull)
   registrationForm Form?                  @relation("EventRegForm", fields: [tenantId, registrationFormId], references: [tenantId, id], onDelete: SetNull)
   template         EventTemplate?         @relation(fields: [templateId], references: [id], onDelete: SetNull)
-  settings         EventSetting?
-  categoryLinks    EventCategoryLink[]
+  settings               EventSetting?
+  registrationCategories EventRegistrationCategory[]
+  categoryLinks          EventCategoryLink[]
   tracks           EventTrack[]
   sessions         EventSession[]
   speakers         EventSpeaker[]
@@ -194,6 +195,7 @@ model EventSetting {
   requireApprovalToPublish Boolean  @default(false) @map("require_approval_to_publish")
   enableAiSupport          Boolean  @default(false) @map("enable_ai_support")
   localeCodes              String[] @default(["en-US"]) @map("locale_codes")
+  registrationConfigJson   Json     @default("{}") @map("registration_config_jsonb") @db.JsonB
   customMetaJson           Json     @default("{}") @map("custom_meta_jsonb") @db.JsonB
   updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -201,6 +203,32 @@ model EventSetting {
 
   @@unique([tenantId, eventId])
   @@map("event_settings")
+}
+
+model EventRegistrationCategory {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String                @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId      String                @map("workspace_id") @db.Uuid
+  eventId          String                @map("event_id") @db.Uuid
+  code             Unsupported("citext")
+  categoryType     String                @default("GENERAL_ADMISSION") @map("category_type") @db.VarChar(32)
+  label            String                @db.VarChar(120)
+  description      String?               @db.Text
+  visibility       String                @default("PUBLIC") @db.VarChar(16)
+  isActive         Boolean               @default(true) @map("is_active")
+  requiresApproval Boolean               @default(false) @map("requires_approval")
+  inviteOnly       Boolean               @default(false) @map("invite_only")
+  maxQuantity      Int?                  @map("max_quantity")
+  sortOrder        Int                   @default(0) @map("sort_order")
+  restrictionsJson Json                  @default("{}") @map("restrictions_jsonb") @db.JsonB
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, eventId, code])
+  @@map("event_registration_categories")
 }
 
 model EventTrack {

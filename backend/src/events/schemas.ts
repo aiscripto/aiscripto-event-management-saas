@@ -418,6 +418,77 @@ export const setSessionSpeakersBodySchema = z
   })
   .strict();
 
+const registrationFieldConfigSchema = z
+  .object({
+    key: z.string().trim().min(1).max(64),
+    label: z.string().trim().min(1).max(100),
+    enabled: z.boolean(),
+    required: z.boolean(),
+  })
+  .strict();
+
+export const updateRegistrationConfigBodySchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    regOpenAt: z.string().datetime({ offset: true }).nullable().optional(),
+    regCloseAt: z.string().datetime({ offset: true }).nullable().optional(),
+    registrationFormId: z.string().uuid().nullable().optional(),
+    timezone: timezoneSchema.optional(),
+    mode: z.enum(['OPEN', 'INVITE_ONLY', 'APPROVAL_REQUIRED']).optional(),
+    visibility: z.enum(['PUBLIC', 'UNLISTED', 'PRIVATE']).optional(),
+    instructions: z.string().trim().max(3000).nullable().optional(),
+    confirmationMessage: z.string().trim().max(2000).nullable().optional(),
+    organizerContactEmail: z.string().trim().email().max(255).nullable().optional(),
+    requireApproval: z.boolean().optional(),
+    allowWaitlist: z.boolean().optional(),
+    maxRegistrations: z.number().int().min(1).max(5_000_000).nullable().optional(),
+    maxPerOrder: z.number().int().min(1).max(100).optional(),
+    duplicateEmailPolicy: z.enum(['BLOCK', 'ALLOW_MULTIPLE', 'UPDATE_EXISTING']).optional(),
+    minimumAge: z.number().int().min(13).max(120).nullable().optional(),
+    allowedEmailDomains: z.array(z.string().trim().min(3).max(120)).max(50).optional(),
+    consentRequired: z.boolean().optional(),
+    consentText: z.string().trim().max(2000).nullable().optional(),
+    termsUrl: safeHttpsUrl.nullable().optional(),
+    privacyUrl: safeHttpsUrl.nullable().optional(),
+    cancellationPolicy: z.string().trim().max(2000).nullable().optional(),
+    defaultFields: z.array(registrationFieldConfigSchema).max(30).optional(),
+  })
+  .strict();
+
+const REG_CAT_TYPES = [
+  'GENERAL_ADMISSION',
+  'VIP',
+  'SPEAKER',
+  'SPONSOR',
+  'EXHIBITOR',
+  'STAFF',
+  'VOLUNTEER',
+  'MEDIA',
+  'INVITE_ONLY',
+  'CUSTOM',
+] as const;
+
+export const createRegistrationCategoryBodySchema = z
+  .object({
+    code: z.string().trim().min(2).max(63).optional(),
+    categoryType: z.enum(REG_CAT_TYPES).default('GENERAL_ADMISSION'),
+    label: z.string().trim().min(2).max(120),
+    description: z.string().trim().max(1000).nullable().optional(),
+    visibility: z.enum(['PUBLIC', 'UNLISTED', 'PRIVATE']).optional(),
+    isActive: z.boolean().optional(),
+    requiresApproval: z.boolean().optional(),
+    inviteOnly: z.boolean().optional(),
+    maxQuantity: z.number().int().min(0).max(1_000_000).nullable().optional(),
+    sortOrder: z.number().int().min(0).max(1000).optional(),
+    restrictions: z.record(z.string().max(64), z.union([z.string().max(200), z.boolean(), z.number()])).optional(),
+  })
+  .strict();
+
+export const updateRegistrationCategoryBodySchema = createRegistrationCategoryBodySchema
+  .omit({ code: true })
+  .partial()
+  .strict();
+
 export type CreateEventInput = z.infer<typeof createEventBodySchema>;
 export type UpdateEventInput = z.infer<typeof updateEventBodySchema>;
 export type CreateEventCategoryInput = z.infer<typeof createEventCategoryBodySchema>;

@@ -12,6 +12,7 @@ import {
   cancelEventBodySchema,
   createEventBodySchema,
   createEventCategoryBodySchema,
+  createRegistrationCategoryBodySchema,
   createSessionBodySchema,
   createSpeakerProfileBodySchema,
   createTrackBodySchema,
@@ -25,6 +26,8 @@ import {
   unpublishEventBodySchema,
   updateEventBodySchema,
   updateEventSpeakerBodySchema,
+  updateRegistrationCategoryBodySchema,
+  updateRegistrationConfigBodySchema,
   updateRegistrationStatusBodySchema,
   updateSessionBodySchema,
   updateSpeakerProfileBodySchema,
@@ -819,6 +822,151 @@ export function registerEventRoutes(
       const trackId = typeof req.query['trackId'] === 'string' ? req.query['trackId'] : undefined;
       const agenda = await eventService.program.getEventAgenda(req.tenantContext!, eid.data, { trackId });
       res.status(200).json({ data: { agenda }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Event Registration Configuration Routes (PROMPT 046)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/:eventId/registration-config',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const registrationConfig = await eventService.registration.getConfig(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { registrationConfig }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.put(
+    '/:eventId/registration-config',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const input = parseBodyOrThrow(updateRegistrationConfigBodySchema, req.body);
+      const registrationConfig = await eventService.registration.updateConfig(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({ data: { registrationConfig }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.post(
+    '/:eventId/registration-config/validate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const validation = await eventService.registration.validateConfig(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { validation }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.get(
+    '/:eventId/registration-config/preview',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const preview = await eventService.registration.getPreview(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { preview }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.get(
+    '/:eventId/available-forms',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const forms = await eventService.registration.listAvailableForms(req.tenantContext!);
+      res.status(200).json({ data: { forms }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.get(
+    '/:eventId/registration-categories',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const categories = await eventService.registration.listCategories(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { categories }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.post(
+    '/:eventId/registration-categories',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const input = parseBodyOrThrow(createRegistrationCategoryBodySchema, req.body);
+      const category = await eventService.registration.createCategory(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({ data: { category }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.patch(
+    '/:eventId/registration-categories/:categoryId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const cid = uuidParamSchema.safeParse(req.params['categoryId']);
+      if (!eid.success || !cid.success) throw new ValidationError([{ field: 'categoryId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const patch = parseBodyOrThrow(updateRegistrationCategoryBodySchema, req.body);
+      const category = await eventService.registration.updateCategory(
+        req.tenantContext!,
+        eid.data,
+        cid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({ data: { category }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.delete(
+    '/:eventId/registration-categories/:categoryId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const cid = uuidParamSchema.safeParse(req.params['categoryId']);
+      if (!eid.success || !cid.success) throw new ValidationError([{ field: 'categoryId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const result = await eventService.registration.deleteCategory(
+        req.tenantContext!,
+        eid.data,
+        cid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({ data: result, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
     })
   );
 
