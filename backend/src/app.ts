@@ -11,6 +11,8 @@ import {
 } from './health/health.ts';
 import { asyncHandler, createErrorHandler, notFoundHandler } from './middleware/error-handler.ts';
 import { createRequestContextMiddleware } from './middleware/request-context.ts';
+import { registerEventRoutes } from './events/routes.ts';
+import type { EventService } from './events/service.ts';
 import { registerTenantRoutes } from './tenancy/routes.ts';
 import type { TenantService } from './tenancy/service.ts';
 
@@ -27,6 +29,10 @@ export interface CreateAppOptions {
    * Optional multi-tenant service mounted at /api/v1/tenants/* and /api/v1/auth/switch-tenant.
    */
   tenantService?: TenantService;
+  /**
+   * Optional event management service mounted at /api/v1/tenants/current/events/*.
+   */
+  eventService?: EventService;
   /**
    * Optional hook to register additional test/extension routes before the 404/error handlers.
    */
@@ -49,6 +55,7 @@ export function createApp(options: CreateAppOptions): Express {
     dependencies,
     authService,
     tenantService,
+    eventService,
     registerRoutes,
     finalizeApiErrors = true,
   } = options;
@@ -94,8 +101,15 @@ export function createApp(options: CreateAppOptions): Express {
   // Correlation ID propagation + structured completion logging
   app.use(createRequestContextMiddleware(logger));
 
-  // Bounded JSON payload parser (prevents oversized payload DoS)
-  app.use(express.json({ limit: '1mb' }));
+  // Bounded JSON payload parser (prevents oversized payload DoS; media upload route uses its own 8mb limit)
+  const defaultJsonParser = express.json({ limit: '1mb' });
+  app.use((req, res, next) => {
+    if (req.path === '/api/v1/tenants/current/events/media') {
+      next();
+      return;
+    }
+    defaultJsonParser(req, res, next);
+  });
 
   app.get('/', (_req: Request, res: Response) => {
     res.status(200).json({
@@ -129,6 +143,10 @@ export function createApp(options: CreateAppOptions): Express {
 
   if (authService) {
     registerAuthRoutes(app, authService, config);
+  }
+
+  if (authService && tenantService && eventService) {
+    registerEventRoutes(app, eventService, tenantService, authService, config);
   }
 
   if (authService && tenantService) {

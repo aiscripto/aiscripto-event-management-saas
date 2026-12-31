@@ -1,0 +1,333 @@
+import express, { Router, type Express, type Response } from 'express';
+import { z } from 'zod';
+import { createAuthGuards, type AuthenticatedRequest } from '../auth/middleware.ts';
+import type { AuthRequestMeta, AuthService } from '../auth/service.ts';
+import type { AppConfig } from '../config/config.ts';
+import { ValidationError } from '../errors/app-error.ts';
+import { asyncHandler } from '../middleware/error-handler.ts';
+import { createTenantGuards, type TenantAuthenticatedRequest } from '../tenancy/middleware.ts';
+import type { TenantService } from '../tenancy/service.ts';
+import {
+  createEventBodySchema,
+  createEventCategoryBodySchema,
+  eventReasonBodySchema,
+  updateEventBodySchema,
+  uploadEventMediaBodySchema,
+} from './schemas.ts';
+import type { EventService } from './service.ts';
+
+const uuidParamSchema = z.string().uuid();
+
+function parseBodyOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    throw new ValidationError(
+      result.error.issues.map((issue) => ({
+        field: issue.path.join('.') || 'body',
+        rule: issue.code,
+        message: issue.message,
+      })),
+      'Invalid request payload.'
+    );
+  }
+  return result.data;
+}
+
+function extractMeta(req: AuthenticatedRequest): AuthRequestMeta {
+  return {
+    ip: req.ip ?? req.socket.remoteAddress ?? undefined,
+    userAgent:
+      typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : undefined,
+    correlationId: req.correlationId,
+  };
+}
+
+export function registerEventRoutes(
+  app: Express,
+  eventService: EventService,
+  tenantService: TenantService,
+  authService: AuthService,
+  config: AppConfig
+): void {
+  const authGuards = createAuthGuards(authService, {
+    allowedOrigins: config.app.corsAllowedOrigins,
+  });
+  const tenantGuards = createTenantGuards(tenantService);
+  const router = Router();
+
+  router.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  // Categories
+  router.get(
+    '/categories',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const categories = await eventService.listCategories(req.tenantContext!);
+      res.status(200).json({
+        data: { categories },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/categories',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(createEventCategoryBodySchema, req.body);
+      const category = await eventService.createCategory(
+        req.tenantContext!,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { category },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  // Slug availability check
+  router.get(
+    '/slug-availability',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const slug = typeof req.query['slug'] === 'string' ? req.query['slug'] : '';
+      const excludeEventId =
+        typeof req.query['excludeEventId'] === 'string' ? req.query['excludeEventId'] : undefined;
+      const result = await eventService.checkSlugAvailability(
+        req.tenantContext!,
+        slug,
+        excludeEventId
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  // Event Media Upload & Tenant-Scoped Download
+  router.post(
+    '/media',
+    express.json({ limit: '8mb' }),
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(uploadEventMediaBodySchema, req.body);
+      const media = await eventService.uploadMedia(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({
+        data: { media },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/media/:fileId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['fileId']);
+      if (!fid.success) {
+        throw new ValidationError([{ field: 'fileId', rule: 'INVALID_UUID', message: 'Invalid fileId.' }]);
+      }
+      const file = await eventService.downloadMedia(req.tenantContext!, fid.data);
+      res.setHeader('Content-Type', file.contentType);
+      res.setHeader('Content-Disposition', `inline; filename="${file.filename.replace(/"/g, '')}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.status(200).send(file.data);
+    })
+  );
+
+  // Event CRUD
+  router.get(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const status = typeof req.query['status'] === 'string' ? req.query['status'] : undefined;
+      const registrationStatus =
+        typeof req.query['registrationStatus'] === 'string'
+          ? req.query['registrationStatus']
+          : undefined;
+      const eventFormat =
+        typeof req.query['eventFormat'] === 'string' ? req.query['eventFormat'] : undefined;
+      const eventType =
+        typeof req.query['eventType'] === 'string' ? req.query['eventType'] : undefined;
+      const visibility =
+        typeof req.query['visibility'] === 'string' ? req.query['visibility'] : undefined;
+      const categoryId =
+        typeof req.query['categoryId'] === 'string' ? req.query['categoryId'] : undefined;
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const rawSortBy = typeof req.query['sortBy'] === 'string' ? req.query['sortBy'] : 'startAt';
+      const sortBy =
+        rawSortBy === 'createdAt' || rawSortBy === 'title' ? rawSortBy : 'startAt';
+      const sortDir = req.query['sortDir'] === 'asc' ? 'asc' : 'desc';
+      const limit = typeof req.query['limit'] === 'string' ? Number(req.query['limit']) : undefined;
+      const offset = typeof req.query['offset'] === 'string' ? Number(req.query['offset']) : undefined;
+
+      const result = await eventService.listEvents(req.tenantContext!, {
+        q,
+        status,
+        registrationStatus,
+        eventFormat,
+        eventType,
+        visibility,
+        categoryId,
+        includeArchived,
+        sortBy,
+        sortDir,
+        limit: Number.isFinite(limit) ? limit : undefined,
+        offset: Number.isFinite(offset) ? offset : undefined,
+      });
+
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(createEventBodySchema, req.body);
+      const event = await eventService.createEvent(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const event = await eventService.getEventById(req.tenantContext!, eid.data);
+      res.status(200).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/:eventId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const patch = parseBodyOrThrow(updateEventBodySchema, req.body);
+      const event = await eventService.updateEvent(
+        req.tenantContext!,
+        eid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const body = parseBodyOrThrow(eventReasonBodySchema, req.body ?? {});
+      const event = await eventService.archiveEvent(
+        req.tenantContext!,
+        eid.data,
+        body.reason ?? 'Archived by event manager',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:eventId/restore',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const body = parseBodyOrThrow(eventReasonBodySchema, req.body ?? {});
+      const event = await eventService.restoreEvent(
+        req.tenantContext!,
+        eid.data,
+        body.reason ?? 'Restored from archive',
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/:eventId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'delete'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const result = await eventService.deleteEvent(
+        req.tenantContext!,
+        eid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.use('/api/v1/tenants/current/events', router);
+}

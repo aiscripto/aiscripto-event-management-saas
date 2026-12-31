@@ -8,8 +8,10 @@ import { loadEnvOrThrow } from './config/env.ts';
 import { createDatabaseManager } from './database/connection.ts';
 import { createPrismaClientManager } from './database/prisma.ts';
 import { createDefaultEmailService } from './email/index.ts';
+import { createEventService } from './events/index.ts';
 import { createLoggerFromConfig, setRootLogger } from './logging/logger.ts';
 import { createQueueManager } from './queue/queue.ts';
+import { createObjectStorage } from './storage/storage.ts';
 import { createDefaultTenantService } from './tenancy/index.ts';
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 25_000;
@@ -26,6 +28,7 @@ async function bootstrap(): Promise<void> {
   const queue = createQueueManager(config, logger);
   const emailService = createDefaultEmailService(config, logger);
   const authService = createDefaultAuthService({ config, logger, prisma, redis, emailService });
+  const storage = createObjectStorage(config);
   const tenantService = createDefaultTenantService({
     prisma,
     authService,
@@ -33,6 +36,7 @@ async function bootstrap(): Promise<void> {
     emailService,
     appUrl: env.APP_URL,
   });
+  const eventService = createEventService({ prisma, storage, logger });
 
   const app = createApp({
     env,
@@ -41,6 +45,7 @@ async function bootstrap(): Promise<void> {
     dependencies: { database, redis, queue },
     authService,
     tenantService,
+    eventService,
     finalizeApiErrors: true,
   });
 

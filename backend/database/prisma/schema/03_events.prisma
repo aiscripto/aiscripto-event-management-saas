@@ -57,9 +57,13 @@ model Event {
   slug               Unsupported("citext")
   title              String                   @db.VarChar(200)
   subtitle           String?                  @db.VarChar(300)
+  eventType          String                   @default("CONFERENCE") @map("event_type") @db.VarChar(32)
+  summary            String?                  @db.VarChar(500)
   descriptionHtml    String?                  @map("description_html") @db.Text
+  tags               String[]                 @default([])
   eventFormat        String                   @default("IN_PERSON") @map("event_format") @db.VarChar(16)
   status             String                   @default("DRAFT") @db.VarChar(24) // [SQL-CHK]
+  registrationStatus String                   @default("NOT_OPEN") @map("registration_status") @db.VarChar(24)
   visibility         String                   @default("PUBLIC") @db.VarChar(16)
   startAt            DateTime                 @map("start_at") @db.Timestamptz(3)
   endAt              DateTime                 @map("end_at") @db.Timestamptz(3) // [SQL-CHK] end_at > start_at
@@ -69,8 +73,12 @@ model Event {
   regCloseAt         DateTime?                @map("reg_close_at") @db.Timestamptz(3)
   virtualJoinUrl     String?                  @map("virtual_join_url") @db.Text
   bannerFileId       String?                  @map("banner_file_id") @db.Uuid
+  brandingJson       Json                     @default("{}") @map("branding_jsonb") @db.JsonB
+  organizerMetaJson  Json                     @default("{}") @map("organizer_meta_jsonb") @db.JsonB
+  locationDetailsJson Json                    @default("{}") @map("location_details_jsonb") @db.JsonB
   searchTsv          Unsupported("tsvector")? @map("search_tsv")
   publishedAt        DateTime?                @map("published_at") @db.Timestamptz(3)
+  archivedAt         DateTime?                @map("archived_at") @db.Timestamptz(3)
   lockVersion        Int                      @default(1) @map("lock_version")
   createdByUserId    String?                  @map("created_by_user_id") @db.Uuid
   createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)

@@ -6,6 +6,7 @@ import {
   Activity,
   AlertTriangle,
   Building2,
+  Calendar,
   Layers,
   Loader2,
   Mail,
@@ -202,6 +203,7 @@ export function UserWorkspaceView() {
               <h2 className="text-base font-semibold text-slate-900 mb-4">Organization Modules</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {[
+                  { href: '/events', label: 'Events', desc: 'Create & manage events, venues & drafts', perm: 'events.read', icon: <Calendar className="w-4 h-4" /> },
                   { href: '/organizations', label: 'Organization Profile', desc: 'Details, slug & lifecycle', perm: 'org.read', icon: <Building2 className="w-4 h-4" /> },
                   { href: '/organizations/members', label: 'Members', desc: 'Directory, roles & status', perm: 'members.read', icon: <Users className="w-4 h-4" /> },
                   { href: '/organizations/teams', label: 'Teams', desc: 'Operational crew assignments', perm: 'members.read', icon: <UserCheck className="w-4 h-4" /> },
