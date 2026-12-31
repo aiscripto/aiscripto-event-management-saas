@@ -557,3 +557,34 @@ export const updateWaitlistStatusBodySchema = z
     notes: z.string().trim().max(512).nullable().optional(),
   })
   .strict();
+
+export const updatePublicPageConfigBodySchema = z
+  .object({
+    accentColor: hexColor.optional(),
+    backgroundStyle: z.enum(['light', 'slate', 'warm']).optional(),
+    fontPair: z.enum(['modern', 'editorial', 'mono']).optional(),
+    buttonStyle: z.enum(['solid', 'outline', 'pill']).optional(),
+    ctaLabel: z.string().trim().min(2).max(60).optional(),
+    showHero: z.boolean().optional(),
+    showAbout: z.boolean().optional(),
+    showSchedule: z.boolean().optional(),
+    showSpeakers: z.boolean().optional(),
+    showVenue: z.boolean().optional(),
+    showSponsors: z.boolean().optional(),
+    showRegistrationCta: z.boolean().optional(),
+    showFooter: z.boolean().optional(),
+    footerText: z.string().trim().max(300).nullable().optional(),
+    sponsors: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(120),
+            tier: z.string().trim().min(1).max(40),
+            websiteUrl: safeHttpsUrl.nullable().optional(),
+          })
+          .strict()
+      )
+      .max(24)
+      .optional(),
+  })
+  .strict();

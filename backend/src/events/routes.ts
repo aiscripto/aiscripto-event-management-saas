@@ -31,6 +31,7 @@ import {
   updateEventBodySchema,
   updateEventCapacityBodySchema,
   updateEventSpeakerBodySchema,
+  updatePublicPageConfigBodySchema,
   updateRegistrationCategoryBodySchema,
   updateRegistrationConfigBodySchema,
   updateRegistrationStatusBodySchema,
@@ -1240,6 +1241,51 @@ export function registerEventRoutes(
     })
   );
 
+  // ---------------------------------------------------------------------------
+  // Public Event Page Builder Config (Organizer-Scoped, PROMPT 048)
+  // ---------------------------------------------------------------------------
+  router.get(
+    '/:eventId/public-page-config',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const config = await eventService.publicPages.getPublicPageConfig(req.tenantContext!, eid.data);
+      res.status(200).json({
+        data: { config },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.put(
+    '/:eventId/public-page-config',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const input = parseBodyOrThrow(updatePublicPageConfigBodySchema, req.body);
+      const config = await eventService.publicPages.updatePublicPageConfig(
+        req.tenantContext!,
+        eid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { config },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
   app.use('/api/v1/tenants/current/events', router);
 
   // Reusable Organization Speaker Directory
@@ -1289,6 +1335,92 @@ export function registerEventRoutes(
   );
 
   app.use('/api/v1/tenants/current/speakers', speakerRouter);
+
+  // Public Event Discovery, Pages & Media (PROMPT 048)
+  app.get(
+    '/api/v1/public/events',
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const eventFormat =
+        typeof req.query['format'] === 'string' ? req.query['format'].toUpperCase() : undefined;
+      const eventType =
+        typeof req.query['type'] === 'string' ? req.query['type'].toUpperCase() : undefined;
+      const city = typeof req.query['city'] === 'string' ? req.query['city'] : undefined;
+      const upcomingOnly = req.query['upcoming'] === 'true';
+      const dateFromRaw =
+        typeof req.query['dateFrom'] === 'string' ? new Date(req.query['dateFrom']) : undefined;
+      const dateToRaw =
+        typeof req.query['dateTo'] === 'string' ? new Date(req.query['dateTo']) : undefined;
+      const sortRaw = typeof req.query['sort'] === 'string' ? req.query['sort'].toUpperCase() : undefined;
+      const sort =
+        sortRaw === 'START_DESC' || sortRaw === 'RECENTLY_PUBLISHED' ? sortRaw : 'START_ASC';
+      const page = req.query['page'] ? Number(req.query['page']) : 1;
+      const limit = req.query['limit'] ? Number(req.query['limit']) : 12;
+
+      const result = await eventService.publicPages.discoverEvents({
+        q,
+        eventFormat,
+        eventType,
+        city,
+        upcomingOnly,
+        dateFrom: dateFromRaw && !Number.isNaN(dateFromRaw.getTime()) ? dateFromRaw : undefined,
+        dateTo: dateToRaw && !Number.isNaN(dateToRaw.getTime()) ? dateToRaw : undefined,
+        sort,
+        page: Number.isFinite(page) ? page : 1,
+        limit: Number.isFinite(limit) ? limit : 12,
+      });
+
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.get(
+    '/api/v1/public/events/sitemap',
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const entries = await eventService.publicPages.getPublicSitemapEntries();
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+      res.status(200).json({
+        data: { entries },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.get(
+    '/api/v1/public/events/:orgSlug/:eventSlug',
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '');
+      const eventSlug = String(req.params['eventSlug'] ?? '');
+      const event = await eventService.publicPages.getPublicEventPage(orgSlug, eventSlug);
+      res.setHeader(
+        'Cache-Control',
+        event.visibility === 'PUBLIC'
+          ? 'public, max-age=30, stale-while-revalidate=60'
+          : 'private, no-store'
+      );
+      res.status(200).json({
+        data: { event },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  app.get(
+    '/api/v1/public/events/:orgSlug/:eventSlug/media/:fileId',
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '');
+      const eventSlug = String(req.params['eventSlug'] ?? '');
+      const fileId = String(req.params['fileId'] ?? '');
+      const asset = await eventService.publicPages.getPublicEventMedia(orgSlug, eventSlug, fileId);
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.setHeader('Content-Type', asset.mimeType);
+      res.status(200).send(asset.buffer);
+    })
+  );
 
   // Public Event Agenda Projection (Read-only, respects PUBLISHED & PUBLIC/UNLISTED visibility)
   app.get(

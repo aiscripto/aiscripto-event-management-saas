@@ -198,6 +198,7 @@ model EventSetting {
   enableAiSupport          Boolean  @default(false) @map("enable_ai_support")
   localeCodes              String[] @default(["en-US"]) @map("locale_codes")
   registrationConfigJson   Json     @default("{}") @map("registration_config_jsonb") @db.JsonB
+  publicPageConfigJson     Json     @default("{}") @map("public_page_config_jsonb") @db.JsonB
   customMetaJson           Json     @default("{}") @map("custom_meta_jsonb") @db.JsonB
   updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
