@@ -4,6 +4,7 @@ import type { PrismaDatabaseClient } from '../database/prisma.ts';
 import type { EmailService } from '../email/index.ts';
 import { createOrganizationInvitationService } from './invitation-service.ts';
 import { createOrganizationMembershipService } from './membership-service.ts';
+import { createOrganizationRbacService } from './rbac-service.ts';
 import { createPrismaTenantRepository } from './repository.ts';
 import { createTenantService, type TenantService } from './service.ts';
 import { createOrganizationSettingsService } from './settings-service.ts';
@@ -144,6 +145,18 @@ export {
   type OrganizationMembershipService,
 } from './membership-service.ts';
 export {
+  BUILTIN_ROLE_CATALOG,
+  PERMISSION_CATALOG,
+  VALID_PERMISSION_KEYS,
+  type BuiltinRoleDefinition,
+  type PermissionDefinition,
+} from './rbac-catalog.ts';
+export {
+  createOrganizationRbacService,
+  type OrganizationRbacService,
+  type OrganizationRoleRecord,
+} from './rbac-service.ts';
+export {
   createOrganizationTeamService,
   type OrganizationTeamRecord,
   type OrganizationTeamService,
@@ -176,6 +189,10 @@ export function createDefaultTenantService(params: {
     appUrl: params.appUrl ?? 'http://localhost:3000',
     logger: params.logger,
   });
+  const rbacService = createOrganizationRbacService({
+    prisma: params.prisma,
+    logger: params.logger,
+  });
   return createTenantService({
     repository,
     authService: params.authService,
@@ -184,5 +201,6 @@ export function createDefaultTenantService(params: {
     membershipService,
     teamService,
     invitationService,
+    rbacService,
   });
 }

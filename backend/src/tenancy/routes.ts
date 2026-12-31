@@ -124,6 +124,29 @@ const invitationTokenBodySchema = z
   })
   .strict();
 
+const createCustomRoleBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    code: z.string().trim().min(3).max(64).optional(),
+    description: z.string().trim().max(512).nullable().optional(),
+    permissions: z.array(z.string().trim().min(2).max(128)).min(1).max(64),
+  })
+  .strict();
+
+const updateCustomRoleBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    description: z.string().trim().max(512).nullable().optional(),
+    permissions: z.array(z.string().trim().min(2).max(128)).min(1).max(64).optional(),
+  })
+  .strict();
+
+const assignRoleBodySchema = z
+  .object({
+    membershipId: z.string().uuid(),
+  })
+  .strict();
+
 const createWorkspaceBodySchema = z
   .object({
     name: z.string().trim().min(2).max(120),
@@ -463,6 +486,152 @@ export function registerTenantRoutes(
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',
         },
+      });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Roles & Permissions Management Routes (PROMPT 038)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/current/permissions',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      res.status(200).json({
+        data: { permissions: tenantService.rbac.getPermissionCatalog() },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/roles',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const roles = await tenantService.rbac.listRoles(req.tenantContext!, { includeArchived });
+      res.status(200).json({
+        data: { roles },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/roles',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const input = parseBodyOrThrow(createCustomRoleBodySchema, req.body);
+      const role = await tenantService.rbac.createCustomRole(
+        req.tenantContext!,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { role },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/roles/:roleId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const rid = uuidParamSchema.safeParse(req.params['roleId']);
+      if (!rid.success) {
+        throw new ValidationError([{ field: 'roleId', rule: 'INVALID_UUID', message: 'Invalid roleId.' }]);
+      }
+      const role = await tenantService.rbac.getRoleById(req.tenantContext!, rid.data);
+      res.status(200).json({
+        data: { role },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/roles/:roleId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const rid = uuidParamSchema.safeParse(req.params['roleId']);
+      if (!rid.success) {
+        throw new ValidationError([{ field: 'roleId', rule: 'INVALID_UUID', message: 'Invalid roleId.' }]);
+      }
+      const patch = parseBodyOrThrow(updateCustomRoleBodySchema, req.body);
+      const role = await tenantService.rbac.updateCustomRole(
+        req.tenantContext!,
+        rid.data,
+        patch,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: { role },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/current/roles/:roleId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const rid = uuidParamSchema.safeParse(req.params['roleId']);
+      if (!rid.success) {
+        throw new ValidationError([{ field: 'roleId', rule: 'INVALID_UUID', message: 'Invalid roleId.' }]);
+      }
+      const result = await tenantService.rbac.archiveCustomRole(
+        req.tenantContext!,
+        rid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/roles/:roleId/assign',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('role', 'admin'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.rbac) throw new ServiceUnavailableError('RBAC service is not configured.', 30);
+      const rid = uuidParamSchema.safeParse(req.params['roleId']);
+      if (!rid.success) {
+        throw new ValidationError([{ field: 'roleId', rule: 'INVALID_UUID', message: 'Invalid roleId.' }]);
+      }
+      const input = parseBodyOrThrow(assignRoleBodySchema, req.body);
+      const result = await tenantService.rbac.assignRoleToMembership(
+        req.tenantContext!,
+        rid.data,
+        input.membershipId,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
   );

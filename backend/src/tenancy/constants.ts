@@ -93,6 +93,10 @@ export const ORG_AUDIT_ACTIONS = {
   INVITATION_REVOKED: 'invitation.revoked',
   INVITATION_ACCEPTED: 'invitation.accepted',
   INVITATION_DECLINED: 'invitation.declined',
+  ROLE_CREATED: 'role.created',
+  ROLE_UPDATED: 'role.updated',
+  ROLE_ARCHIVED: 'role.archived',
+  ROLE_ASSIGNED: 'role.assigned',
 } as const;
 
 export const MEMBERSHIP_STATUSES = [

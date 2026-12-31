@@ -381,9 +381,10 @@ model Role {
   scope          String   @default("ORG") @db.VarChar(16)
   isSystem       Boolean  @default(false) @map("is_system")
   maskPiiDefault Boolean  @default(true) @map("mask_pii_default")
-  description    String?  @db.VarChar(512)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  description    String?   @db.VarChar(512)
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   tenant               Tenant?               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   rolePermissions      RolePermission[]

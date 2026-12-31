@@ -32,6 +32,7 @@ import {
 } from './data-access.ts';
 import type { OrganizationInvitationService } from './invitation-service.ts';
 import type { OrganizationMembershipService } from './membership-service.ts';
+import type { OrganizationRbacService } from './rbac-service.ts';
 import type { OrganizationSettingsService } from './settings-service.ts';
 import type { OrganizationTeamService } from './team-service.ts';
 import type {
@@ -91,6 +92,7 @@ export interface TenantServiceOptions {
   readonly membershipService?: OrganizationMembershipService;
   readonly teamService?: OrganizationTeamService;
   readonly invitationService?: OrganizationInvitationService;
+  readonly rbacService?: OrganizationRbacService;
 }
 
 export interface TenantService {
@@ -99,6 +101,7 @@ export interface TenantService {
   readonly memberships?: OrganizationMembershipService;
   readonly teams?: OrganizationTeamService;
   readonly invitations?: OrganizationInvitationService;
+  readonly rbac?: OrganizationRbacService;
   checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult>;
   listUserTenants(auth: AuthenticatedContext): Promise<readonly UserTenantSummary[]>;
   provisionTenant(
@@ -246,6 +249,7 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
     memberships: options.membershipService,
     teams: options.teamService,
     invitations: options.invitationService,
+    rbac: options.rbacService,
 
     async checkSlugAvailability(rawSlug: string): Promise<SlugAvailabilityResult> {
       const normalizedSlug = normalizeTenantSlug(rawSlug);
