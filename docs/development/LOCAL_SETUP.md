@@ -5,84 +5,69 @@
 | Tool                | Required? | Version / Notes                                                         |
 | :------------------ | :-------: | :---------------------------------------------------------------------- |
 | Node.js             |    Yes    | `>= 22.12.0` (target production LTS: `26.x`, see `.nvmrc`)              |
-| npm or bun          |    Yes    | `npm` `10+` or `bun` `1.4+`                                             |
-| Git                 |    Yes    | For branch management and history                                       |
-| Docker + Compose v2 | Optional  | Required for local PostgreSQL 18, PgBouncer, dual Redis, MinIO, Mailpit |
+| npm                 |    Yes    | `npm >= 10.0.0`                                                         |
+| PostgreSQL 16–18    |    Yes    | Local PostgreSQL (`pgvector`, `pg_trgm`, `citext`, `pgcrypto`) or Docker |
+| Redis 8             | Optional  | Recommended for cache, rate-limiting, and BullMQ queues                 |
+| Docker + Compose v2 | Optional  | Runs full local stack (`docker compose up -d --build`)                  |
 
-## 2. Clone & Install
+## 2. Backend Setup (`http://localhost:4000`)
 
 ```bash
+cd backend
 npm install
-```
-
-_(If your team uses `bun`, `bun install` is also compatible with the checked-in `bun.lock`.)_
-
-## 3. Configure Environment Variables
-
-Copy the template without committing `.env`:
-
-```bash
 cp .env.example .env
 ```
 
-Review [`ENVIRONMENT_VARIABLES.md`](./ENVIRONMENT_VARIABLES.md) for every variable. In bare local preview mode, no external database or API keys are required to boot the app shell and liveness probe.
+Populate database, Redis, and crypto variables in `backend/.env`:
+- `DATABASE_URL` (e.g. `postgresql://app_runtime:<password>@127.0.0.1:5433/event_saas_dev`)
+- `DIRECT_DATABASE_URL` (e.g. `postgresql://postgres:<password>@127.0.0.1:5433/event_saas_dev`)
+- `PASSWORD_PEPPER`, `ENCRYPTION_MASTER_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`
+- `CORS_ALLOWED_ORIGINS=http://localhost:3000`
 
-To run the full local infrastructure stack with Docker Compose, populate local-only values in `.env`:
-
-- `POSTGRES_PASSWORD`
-- `POSTGRES_APP_PASSWORD`
-- `S3_ACCESS_KEY_ID`
-- `S3_SECRET_ACCESS_KEY`
-- `DATABASE_URL` (pointing to `postgresql://app_runtime:<password>@localhost:6432/event_saas_dev`)
-- `DIRECT_DATABASE_URL` (pointing to `postgresql://postgres:<password>@localhost:5432/event_saas_dev`)
-- `REDIS_CACHE_URL` (`redis://localhost:6379`)
-- `REDIS_QUEUE_URL` (`redis://localhost:6380`)
-- `S3_ENDPOINT` (`http://localhost:9000`)
-
-## 4. Start Local Infrastructure (Optional — Requires Docker)
+Apply migrations, seed, and start backend:
 
 ```bash
-# Core services: PostgreSQL 18 (pgvector), PgBouncer, dual Redis, MinIO (+3 buckets), Mailpit
-docker compose -f infrastructure/docker/docker-compose.yml --env-file .env up -d
-
-# Add ClamAV malware scanner daemon
-docker compose -f infrastructure/docker/docker-compose.yml --env-file .env --profile security up -d
-
-# Add OpenTelemetry Collector
-docker compose -f infrastructure/docker/docker-compose.yml --env-file .env --profile observability up -d
-
-# Check container health
-docker compose -f infrastructure/docker/docker-compose.yml ps
-```
-
-Stop services (preserving volumes):
-
-```bash
-docker compose -f infrastructure/docker/docker-compose.yml down
-```
-
-## 5. Validate & Run Application
-
-```bash
-npm run check:env
-npm run verify:repo
-npm run lint
-npm run lint:strict
-npm test
+npm run db:generate
+npm run db:migrate:deploy
+npm run db:seed:system
+npm run db:seed:demo
 npm run dev
 ```
 
-Verify endpoints once running on port `3000`:
-
-- Application UI: `http://localhost:3000`
-- Liveness Probe: `http://localhost:3000/health/live`
-- Readiness Probe: `http://localhost:3000/health/ready`
-- Mailpit UI (if Docker running): `http://localhost:8025`
-- MinIO Console (if Docker running): `http://localhost:9001`
-
-## 6. Production Build Verification
+## 3. Frontend Setup (`http://localhost:3000`)
 
 ```bash
-npm run build
-npm run build:server
+cd frontend
+npm install
+cp .env.example .env.local
 ```
+
+Ensure `frontend/.env.local` sets:
+```env
+BACKEND_API_INTERNAL_URL=http://127.0.0.1:4000
+NEXT_PUBLIC_API_BASE_URL=/api/v1
+```
+
+Start Next.js frontend:
+
+```bash
+npm run dev
+```
+
+## 4. Verification Commands (from Repository Root)
+
+```bash
+npm run verify:repo
+npm run check:workflows
+npm run check:boundaries
+npm run check:env
+npm run type-check
+npm test
+npm run build
+```
+
+Verify live endpoints:
+- Frontend UI: `http://localhost:3000` (`/login`, `/register`)
+- Frontend Health: `http://localhost:3000/api/health`
+- Proxied Session Check: `http://localhost:3000/api/v1/auth/session`
+- Backend Liveness/Readiness: `http://localhost:4000/health/live` · `http://localhost:4000/health/ready`

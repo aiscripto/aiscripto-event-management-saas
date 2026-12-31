@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+frontend/node_modules/
+backend/node_modules/
 .pnp/
 .pnp.*
 .pnpm-store/
@@ -7,7 +9,11 @@ node_modules/
 # Build & Compilation Outputs
 build/
 dist/
+backend/dist/
 .next/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
 out/
 .turbo/
 server.js
@@ -16,7 +22,13 @@ server.js
 # Environment & Secrets (NEVER commit real secrets)
 .env
 .env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 *.pem
 *.key
 *.p12
@@ -26,6 +38,8 @@ secrets/
 
 # Testing & Coverage
 coverage/
+backend/coverage/
+frontend/coverage/
 test-results/
 playwright-report/
 blob-report/
@@ -47,6 +61,7 @@ pids/
 # Database / Local Docker Volumes
 .data/
 .local-storage/
+backend/.local-storage/
 pgdata/
 redisdata/
 miniodata/

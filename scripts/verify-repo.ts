@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -11,26 +11,39 @@ const REQUIRED_FILES = [
   '.nvmrc',
   '.prettierrc.json',
   'package.json',
-  'tsconfig.json',
-  'tsconfig.strict.json',
-  'vitest.config.ts',
-  'vite.config.ts',
-  'server.ts',
-  'server/app.ts',
-  'server/config/env.ts',
-  'server/config/config.ts',
-  'server/logging/logger.ts',
-  'server/logging/redaction.ts',
-  'server/errors/error-catalog.ts',
-  'server/errors/app-error.ts',
-  'server/middleware/request-context.ts',
-  'server/middleware/error-handler.ts',
-  'server/database/connection.ts',
-  'server/cache/redis.ts',
-  'server/queue/queue.ts',
-  'server/queue/worker.ts',
-  'server/storage/storage.ts',
-  'server/health/health.ts',
+  'docker-compose.yml',
+  'frontend/package.json',
+  'frontend/tsconfig.json',
+  'frontend/next.config.ts',
+  'frontend/Dockerfile',
+  'frontend/.env.example',
+  'frontend/src/app/layout.tsx',
+  'frontend/src/app/page.tsx',
+  'frontend/src/app/api/health/route.ts',
+  'frontend/src/app/api/v1/[...path]/route.ts',
+  'frontend/src/auth/AuthContext.tsx',
+  'frontend/src/components/LoginView.tsx',
+  'backend/package.json',
+  'backend/tsconfig.json',
+  'backend/vitest.config.ts',
+  'backend/Dockerfile',
+  'backend/.env.example',
+  'backend/src/server.ts',
+  'backend/src/app.ts',
+  'backend/src/config/env.ts',
+  'backend/src/config/config.ts',
+  'backend/src/logging/logger.ts',
+  'backend/src/logging/redaction.ts',
+  'backend/src/errors/error-catalog.ts',
+  'backend/src/errors/app-error.ts',
+  'backend/src/middleware/request-context.ts',
+  'backend/src/middleware/error-handler.ts',
+  'backend/src/database/connection.ts',
+  'backend/src/cache/redis.ts',
+  'backend/src/queue/queue.ts',
+  'backend/src/queue/worker.ts',
+  'backend/src/storage/storage.ts',
+  'backend/src/health/health.ts',
   '.github/workflows/ci.yml',
   '.github/workflows/pr-validation.yml',
   '.github/workflows/release-dry-run.yml',
@@ -48,48 +61,49 @@ const REQUIRED_FILES = [
   'docs/development/21_ENVIRONMENT_VALIDATION.md',
   'docs/development/22_CI_CD_WORKFLOW.md',
   'docs/development/22_RELEASE_PROCESS.md',
-  'database/prisma.config.ts',
-  'database/migrations/migration_lock.toml',
-  'database/rls/tenant_rls_policies.sql',
-  'database/scripts/verify_rls_ct04.sql',
-  'database/scripts/ensure_partitions.sql',
-  'database/seeds/tier1_system_reference.ts',
-  'database/seeds/tier2_dev_demo_data.ts',
-  'database/seeds/tier3_test_fixtures.ts',
-  'database/seeds/run-seed.ts',
-  'server/database/prisma.ts',
-  'server/database/tenant-context.ts',
-  'server/database/repository.ts',
-  'server/database/uuid.ts',
-  'server/database/index.ts',
-  'scripts/db-status.ts',
-  'scripts/db-reset-guard.ts',
+  'backend/database/prisma.config.ts',
+  'backend/database/migrations/migration_lock.toml',
+  'backend/database/rls/tenant_rls_policies.sql',
+  'backend/database/scripts/verify_rls_ct04.sql',
+  'backend/database/scripts/ensure_partitions.sql',
+  'backend/database/seeds/tier1_system_reference.ts',
+  'backend/database/seeds/tier2_dev_demo_data.ts',
+  'backend/database/seeds/tier3_test_fixtures.ts',
+  'backend/database/seeds/run-seed.ts',
+  'backend/src/database/prisma.ts',
+  'backend/src/database/tenant-context.ts',
+  'backend/src/database/repository.ts',
+  'backend/src/database/uuid.ts',
+  'backend/src/database/index.ts',
+  'backend/scripts/db-status.ts',
+  'backend/scripts/db-reset-guard.ts',
   'docs/database/25_DATABASE_IMPLEMENTATION.md',
   'docs/database/25_MIGRATION_OPERATIONS.md',
-  'server/auth/constants.ts',
-  'server/auth/identity.ts',
-  'server/auth/password.ts',
-  'server/auth/jwt.ts',
-  'server/auth/cookies.ts',
-  'server/auth/rate-limiter.ts',
-  'server/auth/token-store.ts',
-  'server/auth/repository.ts',
-  'server/auth/audit.ts',
-  'server/auth/service.ts',
-  'server/auth/middleware.ts',
-  'server/auth/routes.ts',
-  'server/auth/index.ts',
+  'backend/src/auth/constants.ts',
+  'backend/src/auth/identity.ts',
+  'backend/src/auth/password.ts',
+  'backend/src/auth/jwt.ts',
+  'backend/src/auth/cookies.ts',
+  'backend/src/auth/rate-limiter.ts',
+  'backend/src/auth/token-store.ts',
+  'backend/src/auth/repository.ts',
+  'backend/src/auth/audit.ts',
+  'backend/src/auth/service.ts',
+  'backend/src/auth/middleware.ts',
+  'backend/src/auth/routes.ts',
+  'backend/src/auth/index.ts',
   'docs/authentication/26_AUTHENTICATION_ARCHITECTURE.md',
   'docs/authentication/26_AUTHENTICATION_API.md',
 ];
 
 const REQUIRED_DIRS = [
-  'apps',
+  'frontend',
+  'backend',
+  'backend/database',
+  'backend/tests',
   'packages',
-  'database',
   'infrastructure',
   'scripts',
-  'tests',
   'docs/development',
 ];
 
@@ -118,31 +132,34 @@ for (const dir of REQUIRED_DIRS) {
 const gitignorePath = path.join(ROOT, '.gitignore');
 if (fs.existsSync(gitignorePath)) {
   const gitignore = fs.readFileSync(gitignorePath, 'utf8');
-  for (const rule of ['node_modules/', 'dist/', '.env', '!.env.example', 'coverage/']) {
+  for (const rule of ['node_modules/', 'dist/', '.env', '!.env.example', 'coverage/', 'frontend/.next/']) {
     if (!gitignore.includes(rule)) {
       errors.push(`.gitignore missing expected rule: ${rule}`);
     }
   }
 }
 
-const envExamplePath = path.join(ROOT, '.env.example');
-if (fs.existsSync(envExamplePath)) {
-  const content = fs.readFileSync(envExamplePath, 'utf8');
-  for (const pattern of SECRET_PATTERNS) {
-    if (pattern.regex.test(content)) {
-      errors.push(`.env.example matched secret pattern: ${pattern.label}`);
+for (const envExampleRel of ['.env.example', 'backend/.env.example', 'frontend/.env.example']) {
+  const envExamplePath = path.join(ROOT, envExampleRel);
+  if (fs.existsSync(envExamplePath)) {
+    const content = fs.readFileSync(envExamplePath, 'utf8');
+    for (const pattern of SECRET_PATTERNS) {
+      if (pattern.regex.test(content)) {
+        errors.push(`${envExampleRel} matched secret pattern: ${pattern.label}`);
+      }
     }
   }
 }
 
 const scanFiles = [
   'README.md',
-  'server.ts',
-  'server/config/env.ts',
-  'server/health/health.ts',
+  'backend/src/server.ts',
+  'backend/src/config/env.ts',
+  'backend/src/health/health.ts',
   '.github/workflows/ci.yml',
   '.github/workflows/pr-validation.yml',
   '.github/workflows/release-dry-run.yml',
+  'docker-compose.yml',
   'infrastructure/docker/docker-compose.yml',
   'docs/development/21_ENVIRONMENT_VALIDATION.md',
   'docs/development/22_CI_CD_WORKFLOW.md',
@@ -159,13 +176,15 @@ for (const rel of scanFiles) {
   }
 }
 
-const pkgPath = path.join(ROOT, 'package.json');
-if (fs.existsSync(pkgPath)) {
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    engines?: { node?: string };
-  };
-  if (!pkg.engines?.node) {
-    errors.push('package.json missing engines.node runtime declaration');
+for (const pkgRel of ['package.json', 'backend/package.json', 'frontend/package.json']) {
+  const pkgPath = path.join(ROOT, pkgRel);
+  if (fs.existsSync(pkgPath)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
+      engines?: { node?: string };
+    };
+    if (!pkg.engines?.node) {
+      errors.push(`${pkgRel} missing engines.node runtime declaration`);
+    }
   }
 }
 

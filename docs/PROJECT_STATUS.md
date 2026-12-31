@@ -2,7 +2,7 @@
 
 **Product**: Enterprise AI-Powered Event Management, Advanced Form Builder, Workflow Automation & Business Process SaaS
 **Roadmap**: 168 Sequential Prompts | 33 Development Phases | 17 Batches
-**Current Status**: **PROMPT 026 Completed — Awaiting User Approval** *(Authentication System Architecture and Implementation — Batch 03; installed `@node-rs/argon2`, implemented modular `server/auth/` infrastructure with Argon2id + optional HMAC pepper, EdDSA (Ed25519) JWT + JWKS, SHA-256 hashed rotating refresh cookies with 5s grace window & family replay revocation, CSRF protection, Redis/memory rate limiting & deny-list, dual-sink Pino + `auth_audit_logs` security logging, real PostgreSQL/Prisma repository failing closed with `503` when DB unconfigured, Zod `.strict()` routes + RFC 7807 auth errors, minimal React `AuthContext` (in-memory access token) + `LoginView` protecting workspace routes without redesigning existing screens, unit + Supertest integration tests, and `docs/authentication/26_*.md`; live PostgreSQL execution deferred until a PG instance is provisioned)*
+**Current Status**: **PROMPT 026 Completed (Separated `frontend/` Next.js + `backend/` Express/Prisma Architecture Active) — Awaiting User Approval** *(Authentication System Architecture and Implementation — Batch 03; separated repository into standalone `frontend/` Next.js App Router on `:3000` with `/api/v1/[...path]` BFF proxy and standalone `backend/` Express 4 + Prisma 7.10.1 + PostgreSQL 18 on `:4000` matching `aiscripto/erp.git` separation conventions while preserving `DOC-026` Argon2id + EdDSA JWT + rotating refresh cookie auth, `FORCE RLS`, unit + Supertest integration suites, and live PostgreSQL 18 migration/seed execution)*
 
 ---
 

@@ -1,67 +1,59 @@
 # Repository Structure Guide
 
-Maps both the **preserved starter runtime** and the **approved target modular-monolith/monorepo structure** (`DOC-011`, `DOC-012`, `DOC-013`).
+Maps the separated **Next.js frontend (`frontend/`)** and **Express + Prisma 7 backend (`backend/`)** structure alongside approved platform specifications (`DOC-011`–`DOC-026`).
 
 ```text
 /
-├── server.ts                          # Express 4 full-stack entry point (env validation, health probes, Vite dev middleware)
-├── server/
-│   ├── config/
-│   │   └── env.ts                     # Zod 4 startup environment validation (secret-safe)
-│   └── health/
-│       └── health.ts                  # Honest /health/live & /health/ready TCP probes
-├── src/                               # Preserved working React 19 + Vite 8 + Tailwind 4 UI starter
-│   ├── App.tsx                        # Main workspace shell
-│   ├── main.tsx                       # Browser entry point
-│   ├── index.css                      # Tailwind v4 design tokens
-│   ├── types.ts                       # Frontend starter types
-│   ├── assets/                        # Local visual assets
-│   ├── components/                    # Existing interactive views
-│   └── data/                          # Existing discovery/starter data
-├── apps/                              # Approved target applications (activated post UD-01 approval)
-│   └── README.md                      # Boundaries: api, web-portal, web-public, web-pwa, web-admin
-├── packages/                          # Approved target pure shared packages
-│   └── README.md                      # Boundaries: config, contracts, form-engine, pricing-math, qr-crypto, ui, api-client
-├── database/                          # Reserved for Phase 06 (PostgreSQL schema, Prisma 7, FORCE RLS, seeds)
-│   └── README.md
-├── infrastructure/
-│   └── docker/
-│       ├── docker-compose.yml         # PostgreSQL 18 (pgvector), PgBouncer, dual Redis, MinIO, Mailpit, ClamAV/OTel profiles
-│       ├── init-postgres.sql          # Extensions bootstrap (vector, pg_trgm, citext, pgcrypto)
-│       └── README.md
-├── scripts/
-│   ├── check-env.ts                   # Masked environment validator CLI
-│   └── verify-repo.ts                 # Required structure, .gitignore, and secret-pattern checker
-├── tests/
-│   ├── README.md                      # Pyramid overview (unit, integration, e2e, security, load)
-│   └── unit/
-│       ├── env-validation.test.ts     # Vitest unit tests for Zod env schema
-│       └── health.test.ts             # Vitest unit tests for health probes
-├── docs/
-│   ├── PROJECT_STATUS.md              # Sequential prompt tracker (Prompts 001–168)
-│   ├── development/                   # Prompt 019 developer setup & environment docs
-│   ├── product/                       # Prompts 001, 006, 008
-│   ├── research/                      # Prompts 002–005
-│   ├── requirements/                  # Prompts 007, 009
-│   ├── architecture/                  # Prompts 010–014 + ADR-001..013
-│   ├── security/                      # Prompt 015
-│   └── design/                        # Prompts 016–018
-├── public/                            # Static public assets
-├── .env.example                       # Complete secret-free env template
-├── .gitignore                         # Excludes secrets, build outputs, logs, volumes, IaC state
-├── .editorconfig                      # Shared editor formatting rules
-├── .nvmrc                             # Target Node.js LTS major (26)
-├── .prettierrc.json / .prettierignore # Prettier formatting config
-├── tsconfig.json                      # Root TS config (starter + path aliases)
-├── tsconfig.strict.json               # Strict TS check for server, scripts, packages, tests
-├── vitest.config.ts                   # Vitest unit test runner config
-├── vite.config.ts                     # Preserved Vite 8 config
-├── metadata.json                      # AI Studio app metadata
-└── README.md                          # Developer quick start
+├── package.json                       # Root orchestration (dev:frontend, dev:backend, build, type-check, test, db:*)
+├── docker-compose.yml                 # Local separated PostgreSQL 18, Redis, backend (4000), frontend (3000)
+├── frontend/                          # Standalone Next.js App Router application (PORT=3000)
+│   ├── package.json
+│   ├── next.config.ts                 # Standalone output configuration
+│   ├── tsconfig.json
+│   ├── postcss.config.mjs             # Tailwind CSS v4 PostCSS config
+│   ├── Dockerfile
+│   ├── .env.example
+│   ├── public/                        # Static images & assets
+│   └── src/
+│       ├── app/
+│       │   ├── layout.tsx             # Root layout + AuthProvider
+│       │   ├── globals.css            # Tailwind v4 design tokens
+│       │   ├── page.tsx               # Authenticated workspace / Login gate
+│       │   ├── login/page.tsx         # Sign-in route
+│       │   ├── register/page.tsx      # Account registration route
+│       │   ├── .well-known/jwks.json/ # Proxied JWKS public key endpoint
+│       │   └── api/
+│       │       ├── health/route.ts    # Frontend + backend readiness probe
+│       │       └── v1/[...path]/route.ts # Server-side BFF proxy forwarding to BACKEND_API_INTERNAL_URL
+│       ├── auth/AuthContext.tsx       # In-memory EdDSA access token + refresh cookie session state
+│       ├── components/                # Client UI modules (LoginView, EventFlowApp, Events, Forms, Workflows, CRM)
+│       ├── data/                      # Discovery & baseline workspace data
+│       ├── lib/backend-url.ts         # Internal backend URL resolver
+│       └── types.ts                   # Frontend UI types
+├── backend/                           # Standalone Express + Prisma 7 API & Worker service (PORT=4000)
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vitest.config.ts
+│   ├── Dockerfile
+│   ├── .env.example
+│   ├── src/
+│   │   ├── server.ts                  # HTTP server entry point (API port 4000, graceful shutdown)
+│   │   ├── app.ts                     # Express app factory (CORS, security headers, health, auth, RFC 7807 errors)
+│   │   ├── auth/                      # Argon2id, EdDSA JWT/JWKS, refresh rotation, CSRF, rate-limit, audit
+│   │   ├── config/                    # Zod 4 env validation & immutable AppConfig
+│   │   ├── database/                  # pg.Pool, Prisma 7 adapter, withTenantContext() RLS helper, UUIDv7
+│   │   ├── cache/                     # Dual isolated ioredis pools (cache + queue)
+│   │   ├── queue/                     # BullMQ priority queues & worker.ts
+│   │   ├── storage/                   # ObjectStoragePort & local private adapter
+│   │   ├── errors/                    # RFC 7807 ProblemDetails & PG error mapping
+│   │   ├── health/                    # /health/live, /health/ready, /api/v1/health
+│   │   ├── logging/                   # Pino logger & secret/PII redaction
+│   │   └── middleware/                # Request correlation ID & error handler
+│   ├── database/                      # Prisma 7 schema (14 files, 186 models), 4 SQL migrations, FORCE RLS, seeds
+│   ├── scripts/                       # check-env.ts, check-boundaries.ts, db-status.ts, db-reset-guard.ts
+│   └── tests/                         # Unit & Supertest/PostgreSQL integration suites
+├── packages/                          # Reserved shared pure TypeScript packages (contracts, form-engine, pricing-math)
+├── infrastructure/docker/             # Full Compose stack (PostgreSQL 18 pgvector, PgBouncer, dual Redis, MinIO, Mailpit)
+├── scripts/                           # Root verify-repo.ts & check-workflows.ts
+└── docs/                              # Approved product, research, architecture, security, design, DB & auth specs
 ```
-
-## Path Aliases (`tsconfig.json` & `vitest.config.ts`)
-
-- `@/*` → `./*`
-- `@server/*` → `./server/*`
-- `@packages/*` → `./packages/*`
