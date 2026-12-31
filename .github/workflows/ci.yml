@@ -1,0 +1,279 @@
+name: CI Foundation
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_ENV: test
+  LOG_LEVEL: error
+
+jobs:
+  hygiene-and-security:
+    name: Hygiene, Boundaries & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-
+            npm-${{ runner.os }}-
+
+      - name: Verify lockfile and install dependencies
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::Missing package-lock.json. Commit a lockfile for deterministic npm ci installs (or ratify pnpm via UD-01)."
+            exit 1
+          fi
+          npm ci
+
+      - name: Verify repository hygiene and secret patterns
+        run: npm run verify:repo
+
+      - name: Validate GitHub Actions workflow policy
+        run: npm run check:workflows
+
+      - name: Enforce module boundaries and code safety
+        run: npm run check:boundaries
+
+      - name: Validate environment schema (development)
+        run: npm run check:env -- --env=development
+
+      - name: Validate environment schema (test)
+        run: npm run check:env -- --env=test
+
+      - name: Audit runtime dependencies (advisory baseline)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+
+  code-quality:
+    name: Formatting & Type Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-
+            npm-${{ runner.os }}-
+
+      - name: Verify lockfile and install dependencies
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::Missing package-lock.json. Commit a lockfile for deterministic npm ci installs (or ratify pnpm via UD-01)."
+            exit 1
+          fi
+          npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Type-check workspace (tsconfig.json)
+        run: npm run lint
+
+      - name: Type-check strict server, scripts & tests (tsconfig.strict.json)
+        run: npm run lint:strict
+
+  test:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-
+            npm-${{ runner.os }}-
+
+      - name: Verify lockfile and install dependencies
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::Missing package-lock.json. Commit a lockfile for deterministic npm ci installs (or ratify pnpm via UD-01)."
+            exit 1
+          fi
+          npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Generate coverage report
+        run: npm run test:coverage
+
+      - name: Upload coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-coverage-${{ github.run_id }}
+          path: |
+            coverage/lcov.info
+            coverage/coverage-summary.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  build:
+    name: Production Build Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-
+            npm-${{ runner.os }}-
+
+      - name: Verify lockfile and install dependencies
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::Missing package-lock.json. Commit a lockfile for deterministic npm ci installs (or ratify pnpm via UD-01)."
+            exit 1
+          fi
+          npm ci
+
+      - name: Build frontend bundle
+        run: npm run build
+
+      - name: Build backend server bundle
+        run: npm run build:server
+
+      - name: Verify built artifacts and scan client bundle for secret patterns
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import path from 'node:path';
+            if (!fs.existsSync('dist/index.html')) throw new Error('Missing dist/index.html');
+            if (!fs.existsSync('server.js')) throw new Error('Missing server.js');
+            const patterns = [
+              ['AWS Access Key', /\bAKIA[0-9A-Z]{16}\b/],
+              ['Secret Key', /\bsk_(?:live|test)_[0-9a-zA-Z]{16,}\b/],
+              ['GitHub PAT', /\bgh[pousr]_[A-Za-z0-9_]{30,}\b/],
+              ['Private Key', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/]
+            ];
+            function walk(dir) {
+              const out = [];
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) out.push(...walk(full));
+                else if (/\.(js|css|html|json)$/.test(entry.name)) out.push(full);
+              }
+              return out;
+            }
+            for (const file of walk('dist')) {
+              const text = fs.readFileSync(file, 'utf8');
+              for (const [label, re] of patterns) {
+                if (re.test(text)) throw new Error(file + ' matched secret pattern: ' + label);
+              }
+            }
+            console.log('Build artifact verification and client secret scan PASSED.');
+          "
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts-${{ github.sha }}
+          path: |
+            dist/
+            server.js
+          retention-days: 7
+          if-no-files-found: error
+
+  ci-summary:
+    name: CI Required Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [hygiene-and-security, code-quality, test, build]
+    timeout-minutes: 5
+
+    steps:
+      - name: Evaluate upstream job results
+        shell: bash
+        env:
+          HYGIENE_RESULT: ${{ needs.hygiene-and-security.result }}
+          QUALITY_RESULT: ${{ needs.code-quality.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          {
+            echo "## CI Foundation Summary"
+            echo ""
+            echo "| Job | Result |"
+            echo "| :--- | :--- |"
+            echo "| Hygiene, Boundaries & Security | \`${HYGIENE_RESULT}\` |"
+            echo "| Formatting & Type Checks | \`${QUALITY_RESULT}\` |"
+            echo "| Unit & Integration Tests | \`${TEST_RESULT}\` |"
+            echo "| Production Build Verification | \`${BUILD_RESULT}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$HYGIENE_RESULT" != "success" ] || \
+             [ "$QUALITY_RESULT" != "success" ] || \
+             [ "$TEST_RESULT" != "success" ] || \
+             [ "$BUILD_RESULT" != "success" ]; then
+            echo "::error::One or more required CI jobs failed or were skipped."
+            exit 1
+          fi
+          echo "All required CI gates passed."

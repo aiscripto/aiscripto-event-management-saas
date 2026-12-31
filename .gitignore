@@ -1,8 +1,88 @@
+# Dependencies
 node_modules/
+.pnp/
+.pnp.*
+.pnpm-store/
+
+# Build & Compilation Outputs
 build/
 dist/
-coverage/
-.DS_Store
-*.log
-.env*
+.next/
+out/
+.turbo/
+server.js
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+
+# Testing & Coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.vitest-cache/
+
+# Logs & Runtime Artifacts
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun-debug.log*
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Database / Local Docker Volumes
+.data/
+.local-storage/
+pgdata/
+redisdata/
+miniodata/
+*.sqlite
+*.sqlite3
+
+# Caches & Temporary Files
+.cache/
+.eslintcache
+.stylelintcache
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Infrastructure / IaC Local State
+**/.terraform/*
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+!**/*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

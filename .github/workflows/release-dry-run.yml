@@ -1,0 +1,128 @@
+name: Release Readiness Dry Run
+
+# NOTE: This workflow performs verification and packaging ONLY.
+# It MUST NOT deploy to staging or production.
+# Automated deployment workflows belong to Phase 32 (Prompts 160-162).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release candidate SemVer tag (e.g. v0.1.0 or v0.1.0-rc.1)'
+        required: true
+        type: string
+      target_profile:
+        description: 'Configuration profile to validate (dry-run only; no deployment)'
+        required: true
+        type: choice
+        default: staging-dry-run
+        options:
+          - staging-dry-run
+          - production-dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  release-dry-run:
+    name: Verify & Package Release Candidate (No Deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate SemVer release version input
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          TARGET_PROFILE: ${{ inputs.target_profile }}
+        run: |
+          PATTERN='^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+          if [[ ! "$RELEASE_VERSION" =~ $PATTERN ]]; then
+            echo "::error::Invalid SemVer version '$RELEASE_VERSION'. Expected format like v0.1.0 or v0.1.0-rc.1."
+            exit 1
+          fi
+          echo "Release dry-run validated for version ${RELEASE_VERSION} (${TARGET_PROFILE})."
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-
+            npm-${{ runner.os }}-
+
+      - name: Verify lockfile and install dependencies
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::Missing package-lock.json. Commit a lockfile for deterministic npm ci installs (or ratify pnpm via UD-01)."
+            exit 1
+          fi
+          npm ci
+
+      - name: Run full CI quality, test, and build verification
+        env:
+          NODE_ENV: test
+          LOG_LEVEL: error
+        run: npm run ci:check
+
+      - name: Smoke-test strict environment schema with synthetic placeholders
+        shell: bash
+        env:
+          TARGET_PROFILE: ${{ inputs.target_profile }}
+          APP_URL: https://example.invalid
+          API_BASE_URL: https://api.example.invalid
+          DATABASE_URL: postgresql://app_runtime:placeholder@db.example.invalid:5432/event_saas?sslmode=verify-full
+          REDIS_CACHE_URL: rediss://cache.example.invalid:6379
+          REDIS_QUEUE_URL: rediss://queue.example.invalid:6380
+          ENCRYPTION_MASTER_KEY: dry-run-synthetic-key-placeholder-not-a-secret
+        run: |
+          if [ "$TARGET_PROFILE" = "staging-dry-run" ]; then
+            npm run check:env -- --env=staging
+          else
+            npm run check:env -- --env=production
+          fi
+
+      - name: Generate SHA-256 checksums for release candidate bundle
+        shell: bash
+        run: |
+          mkdir -p release-bundle
+          cp -r dist release-bundle/dist
+          cp server.js package.json release-bundle/
+          cd release-bundle
+          find . -type f ! -name 'SHA256SUMS.txt' | sort | xargs sha256sum > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload release candidate artifact (dry-run only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate-${{ inputs.version }}
+          path: release-bundle/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Record dry-run notice
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          TARGET_PROFILE: ${{ inputs.target_profile }}
+        run: |
+          {
+            echo "## Release Readiness Dry Run"
+            echo ""
+            echo "- **Version**: \`${RELEASE_VERSION}\`"
+            echo "- **Profile Checked**: \`${TARGET_PROFILE}\`"
+            echo "- **Commit SHA**: \`${{ github.sha }}\`"
+            echo "- **Deployment Performed**: **NO** (dry-run verification and packaging only)"
+            echo ""
+            echo "Production and staging deployments require Phase 32 pipelines (Prompts 160-162) and human approval."
+          } >> "$GITHUB_STEP_SUMMARY"

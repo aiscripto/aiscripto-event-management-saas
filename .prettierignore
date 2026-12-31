@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+bun.lock
+pnpm-lock.yaml
+package-lock.json
+docs/product/
+docs/research/
+docs/requirements/
+docs/architecture/
+docs/design/
+docs/security/
+docs/PROJECT_STATUS.md
+public/assets/
+*.min.js
