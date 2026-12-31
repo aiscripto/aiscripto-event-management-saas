@@ -237,6 +237,7 @@ interface AuthContextValue {
   logoutAll: () => Promise<{ ok: boolean; revokedCount?: number; error?: AuthApiError }>;
   logout: () => Promise<void>;
   clearError: () => void;
+  updateAccessToken: (accessToken: string, activeTenantId: string | null) => void;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 
@@ -1039,6 +1040,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearError = useCallback(() => setError(null), []);
 
+  const updateAccessToken = useCallback((accessToken: string, activeTenantId: string | null) => {
+    accessTokenRef.current = accessToken;
+    setUser((prev) => (prev ? { ...prev, activeTenantId } : prev));
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
@@ -1069,6 +1075,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logoutAll,
       logout,
       clearError,
+      updateAccessToken,
       authFetch,
     }),
     [
@@ -1099,6 +1106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logoutAll,
       logout,
       clearError,
+      updateAccessToken,
       authFetch,
     ]
   );

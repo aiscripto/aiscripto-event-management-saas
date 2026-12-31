@@ -38,6 +38,8 @@ export const AUTH_RATE_LIMITS = {
   passwordResetIpMaxRequests: 15,
   mfaVerifyIpWindowMs: 60_000,
   mfaVerifyIpMaxRequests: 15,
+  mfaManageIpWindowMs: 60_000,
+  mfaManageIpMaxRequests: 15,
 } as const;
 
 export const AUTH_MFA_POLICY = {

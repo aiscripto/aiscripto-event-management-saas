@@ -1853,4 +1853,116 @@ describe('Authentication API integration tests (supertest)', () => {
     expect(serializedAudits).not.toContain(recoveryCodes1[0]!);
     expect(serializedAudits).not.toContain(recoveryCodes2[0]!);
   });
+
+  it('enforces Prompt 030 security regressions: DB-backed session revocation, MFA management rate limit, 413 payload limit, CORS allowlist, and security headers', async () => {
+    const env = loadEnvOrThrow({
+      NODE_ENV: 'test',
+      APP_URL: 'https://app.eventflow.test',
+      CORS_ALLOWED_ORIGINS: 'https://app.eventflow.test',
+      PASSWORD_PEPPER: 'unit-test-pepper',
+      AUTH_REQUIRE_VERIFIED_EMAIL_ON_LOGIN: 'true',
+    });
+    const config = buildAppConfig(env);
+    const logger = createLogger({
+      level: 'silent',
+      destination: new Writable({
+        write(_chunk, _enc, cb) {
+          cb();
+        },
+      }),
+    });
+    const harness = createTestAuthRepository();
+    const sentEmails: EmailMessage[] = [];
+    const emailService = createEmailService({
+      provider: {
+        name: 'smtp',
+        configured: true,
+        async send(m) {
+          sentEmails.push(m);
+          return { messageId: `m-${sentEmails.length}`, provider: 'smtp', accepted: true };
+        },
+      },
+      logger,
+      maxAttempts: 1,
+      baseRetryDelayMs: 0,
+    });
+    const jwt = createJwtManager({
+      issuer: config.security.authIssuer,
+      audience: config.security.authAudience,
+      accessTokenTtlSeconds: config.security.accessTokenTtlSeconds,
+    });
+    const authService = createAuthService({
+      config,
+      logger,
+      repository: harness.repo,
+      jwt,
+      rateLimiter: createAuthRateLimiter(),
+      revocationStore: createTokenRevocationStore(),
+      mfaChallengeStore: createMfaChallengeStore(),
+      auditLogger: createAuthAuditLogger(logger, harness.repo),
+      emailService,
+    });
+    const app = createApp({ env, config, logger, authService });
+
+    const user = await registerAndVerifyUser(app, sentEmails, {
+      email: 'sec-audit@example.com',
+      password: 'Harbor!Lantern#9284',
+      fullName: 'Security Audit User',
+    });
+
+    // VULN-01 regression: session revoked directly in DB (bypassing in-memory deny-list) -> 401
+    const [sessionId] = harness.sessions.keys();
+    await harness.repo.revokeSession(sessionId!, 'DB_ADMIN_REVOKE');
+    const postDbRevoke = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${user.accessToken}`);
+    expect(postDbRevoke.status).toBe(401);
+
+    // Fresh login for remaining checks
+    const freshLogin = await request(app).post('/api/v1/auth/login').send({
+      email: 'sec-audit@example.com',
+      password: 'Harbor!Lantern#9284',
+    });
+    const freshToken = freshLogin.body.data.accessToken as string;
+
+    // Security headers & strict CORS allowlist
+    const corsOk = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${freshToken}`)
+      .set('Origin', 'https://app.eventflow.test');
+    expect(corsOk.status).toBe(200);
+    expect(corsOk.headers['access-control-allow-origin']).toBe('https://app.eventflow.test');
+    expect(corsOk.headers['access-control-allow-credentials']).toBe('true');
+    expect(corsOk.headers['cache-control']).toBe('no-store');
+    expect(corsOk.headers['x-frame-options']).toBe('DENY');
+    expect(corsOk.headers['x-content-type-options']).toBe('nosniff');
+
+    const corsBlocked = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${freshToken}`)
+      .set('Origin', 'https://evil.attacker.invalid');
+    expect(corsBlocked.headers['access-control-allow-origin']).toBeUndefined();
+
+    // VULN-04 regression: oversized JSON payload (> 1mb) returns RFC 7807 413, not 500
+    const hugeBody = { email: 'sec-audit@example.com', password: 'A'.repeat(1_200_000) };
+    const oversizedRes = await request(app).post('/api/v1/auth/login').send(hugeBody);
+    expect(oversizedRes.status).toBe(413);
+    expect(oversizedRes.headers['content-type']).toContain('application/problem+json');
+    expect(oversizedRes.body.code).toBe('PAYLOAD_TOO_LARGE');
+
+    // VULN-03 regression: MFA management endpoints enforce rate limiting (429 ERR-094)
+    let hitMfaRateLimit = false;
+    for (let i = 0; i < 18; i++) {
+      const res = await request(app)
+        .post('/api/v1/auth/mfa/totp/enroll')
+        .set('Authorization', `Bearer ${freshToken}`)
+        .send({ currentPassword: 'WrongPassword!1234' });
+      if (res.status === 429) {
+        hitMfaRateLimit = true;
+        expect(res.body.errId).toBe('ERR-094');
+        break;
+      }
+    }
+    expect(hitMfaRateLimit).toBe(true);
+  });
 });

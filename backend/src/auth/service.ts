@@ -625,6 +625,10 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
           max: AUTH_RATE_LIMITS.mfaVerifyIpMaxRequests,
           windowMs: AUTH_RATE_LIMITS.mfaVerifyIpWindowMs,
         },
+        mfa_manage: {
+          max: AUTH_RATE_LIMITS.mfaManageIpMaxRequests,
+          windowMs: AUTH_RATE_LIMITS.mfaManageIpWindowMs,
+        },
       };
       const policy = limitsByScope[scope] ?? {
         max: AUTH_RATE_LIMITS.ipMaxRequests,
@@ -2536,12 +2540,28 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
         throw new UnauthorizedError('Authentication session has been revoked.');
       }
 
-      const relation = await repository.findUserById(claims.sub);
+      const [relation, session] = await Promise.all([
+        repository.findUserById(claims.sub),
+        repository.findSessionById(claims.sid),
+      ]);
+
       if (!relation) {
         throw new UnauthorizedError('Authentication identity is no longer valid.');
       }
 
-      const eligibility = checkUserAuthEligibility(relation.user, relation.credential);
+      const now = new Date();
+      if (
+        !session ||
+        session.userId !== relation.user.id ||
+        session.revokedAt !== null ||
+        session.expiresAt.getTime() <= now.getTime() ||
+        now.getTime() - session.lastSeenAt.getTime() > sessionIdleTimeoutMs
+      ) {
+        await revocationStore.revokeSession(claims.sid, config.security.accessTokenTtlSeconds);
+        throw new UnauthorizedError('Authentication session is expired or has been revoked.');
+      }
+
+      const eligibility = checkUserAuthEligibility(relation.user, relation.credential, now);
       if (!eligibility.allowed && 'reason' in eligibility) {
         throw new AccountSuspendedError(
           eligibility.reason === 'suspended'

@@ -334,22 +334,19 @@ export function createPrismaAuthRepository(prismaManager: PrismaDatabaseClient):
           mfaEnforcedAt: true,
         },
       }),
-      // Safe parameterized lookup; note org_memberships RLS policies apply when using app_runtime.
+      // Uses SECURITY DEFINER fn_list_user_tenant_memberships so app_runtime (NOBYPASSRLS)
+      // can resolve the user's own memberships prior to binding app.current_tenant_id.
       client.$queryRaw<
         Array<{
-          id: string;
+          membership_id: string;
           tenant_id: string;
           organization_id: string;
           role_code: string;
-          status: string;
+          membership_status: string;
         }>
       >`
-        SELECT m.id, m.tenant_id, m.organization_id, r.code AS role_code, m.status
-        FROM "org_memberships" m
-        JOIN "roles" r ON r.id = m.role_id
-        WHERE m.user_id = ${user.id}::uuid
-          AND m.status = 'ACTIVE'
-        ORDER BY m.joined_at ASC
+        SELECT membership_id, tenant_id, organization_id, role_code, membership_status
+        FROM public.fn_list_user_tenant_memberships(${user.id}::uuid)
       `.catch(() => []),
     ]);
 
@@ -359,11 +356,11 @@ export function createPrismaAuthRepository(prismaManager: PrismaDatabaseClient):
       profile,
       security,
       memberships: membershipRows.map((row) => ({
-        membershipId: row.id,
+        membershipId: row.membership_id,
         tenantId: row.tenant_id,
         organizationId: row.organization_id,
         roleCode: row.role_code,
-        status: row.status,
+        status: row.membership_status,
       })),
     };
   }

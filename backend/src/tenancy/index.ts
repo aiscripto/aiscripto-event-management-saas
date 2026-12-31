@@ -1,0 +1,81 @@
+import type { Logger } from 'pino';
+import type { AuthService } from '../auth/service.ts';
+import type { PrismaDatabaseClient } from '../database/prisma.ts';
+import { createPrismaTenantRepository } from './repository.ts';
+import { createTenantService, type TenantService } from './service.ts';
+
+export {
+  ORG_AUDIT_ACTIONS,
+  RESERVED_TENANT_SLUGS,
+  TENANT_HEADERS,
+  TENANT_OPERATIONAL_STATUSES,
+  TENANT_STATUSES,
+  WORKSPACE_STATUSES,
+  type OrgAuditAction,
+  type TenantStatus,
+  type WorkspaceStatus,
+} from './constants.ts';
+export {
+  bindTenantContextToRequest,
+  buildTenantCacheKey,
+  buildTenantRealtimeRoom,
+  buildTenantStorageKey,
+  createTenantJobEnvelope,
+  getTrustedTenantContext,
+  isValidTenantSlug,
+  normalizeTenantSlug,
+  requireTrustedTenantContext,
+  runWithTrustedTenantContext,
+  toDbTenantContext,
+  type TrustedTenantContext,
+} from './context.ts';
+export {
+  createTenantCache,
+  createTenantFileAccessService,
+  createTenantJobExecutor,
+  createTenantRealtimeAuthorizer,
+  type TenantCache,
+  type TenantFileAccessService,
+  type TenantJobExecutor,
+  type TenantRealtimeAuthorizer,
+} from './isolation.ts';
+export {
+  createTenantGuards,
+  type TenantAuthenticatedRequest,
+  type TenantGuards,
+} from './middleware.ts';
+export {
+  createPrismaTenantRepository,
+  type CreateWorkspaceInput,
+  type OrganizationRecord,
+  type ProvisionTenantInput,
+  type ProvisionTenantResult,
+  type TenantAuditMeta,
+  type TenantRepository,
+  type UpdateOrganizationPatch,
+  type UpdateWorkspacePatch,
+  type UserTenantSummary,
+  type VerifiedTenantMembership,
+  type WorkspaceRecord,
+} from './repository.ts';
+export { registerTenantRoutes } from './routes.ts';
+export {
+  createTenantService,
+  type CreateTenantInput,
+  type SwitchTenantResult,
+  type TenantService,
+  type TenantServiceOptions,
+} from './service.ts';
+
+export function createDefaultTenantService(params: {
+  prisma: PrismaDatabaseClient;
+  authService: AuthService;
+  logger: Logger;
+}): TenantService {
+  const repository = createPrismaTenantRepository(params.prisma);
+  return createTenantService({
+    repository,
+    authService: params.authService,
+    logger: params.logger,
+  });
+}

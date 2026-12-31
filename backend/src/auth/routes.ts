@@ -544,13 +544,17 @@ export function registerAuthRoutes(
     })
   );
 
-  // POST /api/v1/auth/mfa/totp/enroll — Initiate TOTP setup (re-auth required)
+  // POST /api/v1/auth/mfa/totp/enroll — Initiate TOTP setup (re-auth + rate limit required)
   router.post(
     '/mfa/totp/enroll',
     guards.requireAuth,
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('mfa_manage', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
       const input = parseBodyOrThrow(mfaEnrollBodySchema, req.body);
-      const result = await authService.enrollTotpMfa(req.auth!, input, extractRequestMeta(req));
+      const result = await authService.enrollTotpMfa(req.auth!, input, meta);
       res.status(200).json({
         data: result,
         meta: {
@@ -566,8 +570,12 @@ export function registerAuthRoutes(
     '/mfa/totp/activate',
     guards.requireAuth,
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('mfa_manage', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
       const input = parseBodyOrThrow(mfaActivateBodySchema, req.body);
-      const result = await authService.activateTotpMfa(req.auth!, input, extractRequestMeta(req));
+      const result = await authService.activateTotpMfa(req.auth!, input, meta);
       res.status(200).json({
         data: result,
         meta: {
@@ -607,17 +615,17 @@ export function registerAuthRoutes(
     })
   );
 
-  // POST /api/v1/auth/mfa/recovery-codes/regenerate — Re-auth + TOTP required; returns new codes once
+  // POST /api/v1/auth/mfa/recovery-codes/regenerate — Re-auth + TOTP + rate limit required; returns new codes once
   router.post(
     '/mfa/recovery-codes/regenerate',
     guards.requireAuth,
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('mfa_manage', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
       const input = parseBodyOrThrow(mfaSensitiveActionBodySchema, req.body);
-      const result = await authService.regenerateRecoveryCodes(
-        req.auth!,
-        input,
-        extractRequestMeta(req)
-      );
+      const result = await authService.regenerateRecoveryCodes(req.auth!, input, meta);
       res.status(200).json({
         data: result,
         meta: {
@@ -628,13 +636,17 @@ export function registerAuthRoutes(
     })
   );
 
-  // POST /api/v1/auth/mfa/disable — Re-auth + TOTP/recovery code required; revokes other sessions
+  // POST /api/v1/auth/mfa/disable — Re-auth + TOTP/recovery code + rate limit required; revokes other sessions
   router.post(
     '/mfa/disable',
     guards.requireAuth,
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const meta = extractRequestMeta(req);
+      const rateInfo = await authService.checkIpRateLimit('mfa_manage', meta.ip, meta);
+      setRateLimitHeaders(res, rateInfo);
+
       const input = parseBodyOrThrow(mfaSensitiveActionBodySchema, req.body);
-      const result = await authService.disableMfa(req.auth!, input, extractRequestMeta(req));
+      const result = await authService.disableMfa(req.auth!, input, meta);
       res.status(200).json({
         data: result,
         meta: {

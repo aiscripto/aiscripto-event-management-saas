@@ -8,6 +8,11 @@ export interface RequestContext {
   method?: string;
   path?: string;
   startTimeMs: number;
+  tenantId?: string;
+  organizationId?: string;
+  workspaceId?: string;
+  userId?: string;
+  trustedTenant?: unknown;
 }
 
 const requestContextStorage = new AsyncLocalStorage<RequestContext>();
@@ -18,6 +23,23 @@ export function runWithRequestContext<T>(context: RequestContext, fn: () => T): 
 
 export function getRequestContext(): RequestContext | undefined {
   return requestContextStorage.getStore();
+}
+
+export function setRequestTenantContext(patch: {
+  tenantId: string;
+  organizationId?: string;
+  workspaceId?: string;
+  userId?: string;
+  trustedTenant?: unknown;
+}): void {
+  const store = requestContextStorage.getStore();
+  if (store) {
+    store.tenantId = patch.tenantId;
+    if (patch.organizationId !== undefined) store.organizationId = patch.organizationId;
+    if (patch.workspaceId !== undefined) store.workspaceId = patch.workspaceId;
+    if (patch.userId !== undefined) store.userId = patch.userId;
+    if (patch.trustedTenant !== undefined) store.trustedTenant = patch.trustedTenant;
+  }
 }
 
 export function getCorrelationId(): string | undefined {
@@ -48,9 +70,12 @@ export function createLogger(options: CreateLoggerOptions = {}): Logger {
       },
       log(object) {
         const redacted = redactValue(object) as Record<string, unknown>;
-        const correlationId = getCorrelationId();
-        if (correlationId && redacted['correlationId'] === undefined) {
-          redacted['correlationId'] = correlationId;
+        const store = getRequestContext();
+        if (store?.correlationId && redacted['correlationId'] === undefined) {
+          redacted['correlationId'] = store.correlationId;
+        }
+        if (store?.tenantId && redacted['tenantId'] === undefined) {
+          redacted['tenantId'] = store.tenantId;
         }
         return redacted;
       },

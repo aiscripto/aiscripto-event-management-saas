@@ -172,6 +172,13 @@ export const ERROR_CATALOG = {
     title: 'Unsupported File Type or Size',
     retryable: false,
   },
+  PAYLOAD_TOO_LARGE: {
+    errId: 'ERR-028',
+    code: 'PAYLOAD_TOO_LARGE',
+    status: 413,
+    title: 'Payload Too Large',
+    retryable: false,
+  },
   RATE_LIMITED: {
     errId: 'ERR-094',
     code: 'API_RATE_LIMIT_EXCEEDED',

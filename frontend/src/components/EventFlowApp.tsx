@@ -2,10 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
+  Building2,
   Calendar,
   FileSpreadsheet,
   GitBranch,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Map,
   Menu,
@@ -16,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
+import { useTenant } from '@/tenancy/TenantContext';
 import { CompetitorMatrixView } from '@/components/CompetitorMatrixView';
 import { CrmPaymentsView } from '@/components/CrmPaymentsView';
 import { EventsView } from '@/components/EventsView';
@@ -81,10 +85,27 @@ export function AuthenticatedWorkspace({
   initialSection?: NavSection;
 } = {}) {
   const { user, logout } = useAuth();
+  const {
+    tenants,
+    activeTenant,
+    workspaces: tenantWorkspaces,
+    activeWorkspace: activeTenantWorkspace,
+    tenantScopeKey,
+    loading: tenantsLoading,
+    switching: tenantSwitching,
+    error: tenantError,
+    switchTenant,
+    selectWorkspace,
+    createTenant,
+  } = useTenant();
   const [activeSection, setActiveSection] = useState<NavSection>(initialSection);
   const [workspaceId, setWorkspaceId] = useState<string>(WORKSPACES[0].id);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showCreateEventModal, setShowCreateEventModal] = useState(false);
+  const [showCreateOrgModal, setShowCreateOrgModal] = useState(false);
+  const [newOrgName, setNewOrgName] = useState('');
+  const [newOrgError, setNewOrgError] = useState<string | null>(null);
+  const [creatingOrg, setCreatingOrg] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const [events, setEvents] = useState<EventItem[]>(INITIAL_EVENTS);
@@ -246,23 +267,92 @@ export function AuthenticatedWorkspace({
         </button>
       </div>
 
-      <div className="p-4 border-b border-slate-100">
-        <label htmlFor="workspace-select" className="block text-xs font-medium text-slate-500 mb-1.5">
-          Tenant Workspace
-        </label>
-        <select
-          id="workspace-select"
-          value={workspaceId}
-          onChange={(e) => setWorkspaceId(e.target.value)}
-          className="w-full px-2.5 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
-        >
-          {WORKSPACES.map((ws) => (
-            <option key={ws.id} value={ws.id}>
-              {ws.name}
-            </option>
-          ))}
-        </select>
-        <p className="mt-1.5 text-[11px] text-slate-500 truncate">{activeWorkspace.plan}</p>
+      <div className="p-4 border-b border-slate-100 space-y-3">
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="tenant-org-select" className="text-xs font-medium text-slate-500">
+              Organization
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setNewOrgError(null);
+                setShowCreateOrgModal(true);
+              }}
+              className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+            >
+              + New
+            </button>
+          </div>
+
+          {tenantsLoading ? (
+            <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-md">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+              <span>Loading organizations...</span>
+            </div>
+          ) : tenants.length > 0 ? (
+            <select
+              id="tenant-org-select"
+              value={activeTenant?.tenantId ?? ''}
+              disabled={tenantSwitching}
+              onChange={(e) => void switchTenant(e.target.value)}
+              className="w-full px-2.5 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
+            >
+              {tenants.map((t) => (
+                <option key={t.tenantId} value={t.tenantId}>
+                  {t.organizationName} ({t.roleCode})
+                </option>
+              ))}
+            </select>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCreateOrgModal(true)}
+              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 cursor-pointer"
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Create Organization</span>
+            </button>
+          )}
+        </div>
+
+        {tenantWorkspaces.length > 0 ? (
+          <div>
+            <label htmlFor="workspace-select" className="block text-xs font-medium text-slate-500 mb-1">
+              Workspace
+            </label>
+            <select
+              id="workspace-select"
+              value={activeTenantWorkspace?.id ?? ''}
+              onChange={(e) => selectWorkspace(e.target.value)}
+              className="w-full px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
+            >
+              {tenantWorkspaces.map((ws) => (
+                <option key={ws.id} value={ws.id}>
+                  {ws.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="workspace-select" className="block text-xs font-medium text-slate-500 mb-1.5">
+              Demo Workspace
+            </label>
+            <select
+              id="workspace-select"
+              value={workspaceId}
+              onChange={(e) => setWorkspaceId(e.target.value)}
+              className="w-full px-2.5 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
+            >
+              {WORKSPACES.map((ws) => (
+                <option key={ws.id} value={ws.id}>
+                  {ws.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
@@ -387,6 +477,36 @@ export function AuthenticatedWorkspace({
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
+          {tenantError && (
+            <div
+              role="alert"
+              className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+              <span>{tenantError}</span>
+            </div>
+          )}
+
+          {tenantSwitching ? (
+            <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-600">
+              <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+              <p className="text-sm font-medium">Switching organization workspace...</p>
+            </div>
+          ) : activeTenant &&
+          activeTenant.tenantStatus !== 'ACTIVE' &&
+          activeTenant.tenantStatus !== 'TRIAL' &&
+          activeSection !== 'security' ? (
+            <div className="bg-white border border-amber-200 rounded-xl p-8 text-center max-w-lg mx-auto mt-8">
+              <AlertCircle className="w-8 h-8 text-amber-600 mx-auto mb-3" />
+              <h2 className="text-lg font-bold text-slate-900">Organization Unavailable</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                <span className="font-semibold text-slate-900">{activeTenant.organizationName}</span>{' '}
+                is currently in <span className="font-mono">{activeTenant.tenantStatus}</span> status.
+                Switch to another authorized organization or contact platform support.
+              </p>
+            </div>
+          ) : (
+            <div key={tenantScopeKey}>
           {activeSection === 'overview' && (
             <OverviewView
               workspace={activeWorkspace}
@@ -441,8 +561,93 @@ export function AuthenticatedWorkspace({
           {activeSection === 'matrix' && <CompetitorMatrixView />}
 
           {activeSection === 'roadmap' && <RoadmapView />}
+            </div>
+          )}
         </main>
       </div>
+
+      {showCreateOrgModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40">
+          <div className="bg-white border border-slate-200 rounded-xl shadow-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-bold text-slate-900">Create Organization</h2>
+              <button
+                type="button"
+                onClick={() => setShowCreateOrgModal(false)}
+                aria-label="Close modal"
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 mb-4">
+              Provision an isolated tenant environment with its own default workspace and owner membership.
+            </p>
+            {newOrgError && (
+              <div
+                role="alert"
+                className="mb-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs"
+              >
+                {newOrgError}
+              </div>
+            )}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!newOrgName.trim() || creatingOrg) return;
+                setCreatingOrg(true);
+                setNewOrgError(null);
+                const result = await createTenant({ name: newOrgName.trim() });
+                setCreatingOrg(false);
+                if (result.ok) {
+                  setNewOrgName('');
+                  setShowCreateOrgModal(false);
+                } else {
+                  setNewOrgError(result.error ?? 'Unable to create organization.');
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label
+                  htmlFor="new-org-name"
+                  className="block text-xs font-medium text-slate-700 mb-1.5"
+                >
+                  Organization name
+                </label>
+                <input
+                  id="new-org-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={160}
+                  value={newOrgName}
+                  onChange={(e) => setNewOrgName(e.target.value)}
+                  placeholder="Acme Global Events"
+                  className="w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateOrgModal(false)}
+                  className="px-3.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingOrg || newOrgName.trim().length < 2}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+                >
+                  {creatingOrg && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Create organization</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

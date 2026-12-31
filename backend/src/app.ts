@@ -11,6 +11,8 @@ import {
 } from './health/health.ts';
 import { asyncHandler, createErrorHandler, notFoundHandler } from './middleware/error-handler.ts';
 import { createRequestContextMiddleware } from './middleware/request-context.ts';
+import { registerTenantRoutes } from './tenancy/routes.ts';
+import type { TenantService } from './tenancy/service.ts';
 
 export interface CreateAppOptions {
   env: AppEnv;
@@ -21,6 +23,10 @@ export interface CreateAppOptions {
    * Optional authentication service mounted at /.well-known/jwks.json, /api/v1/auth/*, and /api/v1/users/me.
    */
   authService?: AuthService;
+  /**
+   * Optional multi-tenant service mounted at /api/v1/tenants/* and /api/v1/auth/switch-tenant.
+   */
+  tenantService?: TenantService;
   /**
    * Optional hook to register additional test/extension routes before the 404/error handlers.
    */
@@ -42,6 +48,7 @@ export function createApp(options: CreateAppOptions): Express {
     logger,
     dependencies,
     authService,
+    tenantService,
     registerRoutes,
     finalizeApiErrors = true,
   } = options;
@@ -60,7 +67,7 @@ export function createApp(options: CreateAppOptions): Express {
       res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader(
         'Access-Control-Allow-Headers',
-        'Content-Type, Authorization, X-Requested-With, X-Correlation-Id, Idempotency-Key'
+        'Content-Type, Authorization, X-Requested-With, X-Correlation-Id, Idempotency-Key, X-Tenant-Id, X-Workspace-Id'
       );
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     }
@@ -122,6 +129,10 @@ export function createApp(options: CreateAppOptions): Express {
 
   if (authService) {
     registerAuthRoutes(app, authService, config);
+  }
+
+  if (authService && tenantService) {
+    registerTenantRoutes(app, tenantService, authService, config);
   }
 
   if (registerRoutes) {

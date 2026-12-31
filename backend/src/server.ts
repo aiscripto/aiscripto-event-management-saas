@@ -9,6 +9,7 @@ import { createDatabaseManager } from './database/connection.ts';
 import { createPrismaClientManager } from './database/prisma.ts';
 import { createLoggerFromConfig, setRootLogger } from './logging/logger.ts';
 import { createQueueManager } from './queue/queue.ts';
+import { createDefaultTenantService } from './tenancy/index.ts';
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 25_000;
 
@@ -23,6 +24,7 @@ async function bootstrap(): Promise<void> {
   const redis = createRedisManager(config, logger);
   const queue = createQueueManager(config, logger);
   const authService = createDefaultAuthService({ config, logger, prisma, redis });
+  const tenantService = createDefaultTenantService({ prisma, authService, logger });
 
   const app = createApp({
     env,
@@ -30,6 +32,7 @@ async function bootstrap(): Promise<void> {
     logger,
     dependencies: { database, redis, queue },
     authService,
+    tenantService,
     finalizeApiErrors: true,
   });
 

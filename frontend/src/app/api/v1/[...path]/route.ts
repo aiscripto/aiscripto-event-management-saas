@@ -15,8 +15,10 @@ const FORWARDED_REQUEST_HEADERS = [
   'if-none-match',
   'origin',
   'referer',
+  'user-agent',
   'x-correlation-id',
   'x-requested-with',
+  'x-tenant-id',
   'x-workspace-id',
 ] as const;
 

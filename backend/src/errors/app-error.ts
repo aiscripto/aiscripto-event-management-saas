@@ -392,7 +392,19 @@ export function normalizeError(error: unknown): AppError {
       return mapDatabaseError(error);
     }
   }
-  // Express JSON body parse SyntaxError
+  // Express JSON body parse SyntaxError or PayloadTooLargeError
+  const httpLike = error as { status?: unknown; type?: unknown } | null;
+  if (
+    httpLike &&
+    typeof httpLike === 'object' &&
+    (httpLike.status === 413 || httpLike.type === 'entity.too.large')
+  ) {
+    return new AppError(ERROR_CATALOG.PAYLOAD_TOO_LARGE, {
+      detail: 'Request payload exceeds the maximum permitted size.',
+      cause: error,
+      expose: true,
+    });
+  }
   if (
     error instanceof SyntaxError &&
     'status' in error &&
