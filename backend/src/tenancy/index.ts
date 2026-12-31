@@ -3,6 +3,7 @@ import type { AuthService } from '../auth/service.ts';
 import type { PrismaDatabaseClient } from '../database/prisma.ts';
 import { createPrismaTenantRepository } from './repository.ts';
 import { createTenantService, type TenantService } from './service.ts';
+import { createOrganizationSettingsService } from './settings-service.ts';
 
 export {
   authorizeResourceOrThrow,
@@ -103,15 +104,38 @@ export {
   type TenantServiceOptions,
 } from './service.ts';
 
+export {
+  CATEGORY_SCHEMAS,
+  DEFAULT_ORGANIZATION_SETTINGS,
+  FEATURE_ENTITLEMENT_KEY_MAP,
+  mergeWithDefaultSettings,
+  SETTINGS_CATEGORIES,
+  updateAllSettingsBodySchema,
+  type OrganizationSettingsPayload,
+  type SettingsCategory,
+} from './settings-schema.ts';
+export {
+  createOrganizationSettingsService,
+  isSettingsCategory,
+  type EffectiveOrganizationConfig,
+  type OrganizationSettingsRecord,
+  type OrganizationSettingsService,
+} from './settings-service.ts';
+
 export function createDefaultTenantService(params: {
   prisma: PrismaDatabaseClient;
   authService: AuthService;
   logger: Logger;
 }): TenantService {
   const repository = createPrismaTenantRepository(params.prisma);
+  const settingsService = createOrganizationSettingsService({
+    prisma: params.prisma,
+    logger: params.logger,
+  });
   return createTenantService({
     repository,
     authService: params.authService,
     logger: params.logger,
+    settingsService,
   });
 }

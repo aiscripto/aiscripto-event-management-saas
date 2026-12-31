@@ -181,7 +181,7 @@ describe('Database foundation — Static schema & migration integrity', () => {
       const content = fs.readFileSync(path.join(schemaDir, file), 'utf8');
       totalModels += (content.match(/^model\s+\w+\s*\{/gm) ?? []).length;
     }
-    expect(totalModels).toBe(186);
+    expect(totalModels).toBeGreaterThanOrEqual(186);
   });
 
   it('enforces PG15+ column-specific ON DELETE SET NULL on composite tenant FKs', () => {

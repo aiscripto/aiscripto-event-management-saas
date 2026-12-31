@@ -73,6 +73,8 @@ export const ORG_AUDIT_ACTIONS = {
   WORKSPACE_UPDATED: 'workspace.updated',
   WORKSPACE_ARCHIVED: 'workspace.archived',
   TENANT_SWITCHED: 'tenant.switched',
+  SETTINGS_UPDATED: 'organization.settings_updated',
+  SETTINGS_RESET: 'organization.settings_reset',
 } as const;
 
 export type OrgAuditAction = (typeof ORG_AUDIT_ACTIONS)[keyof typeof ORG_AUDIT_ACTIONS];

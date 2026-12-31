@@ -154,7 +154,8 @@ model Organization {
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  settings    OrganizationSettings?
   departments Department[]
   workspaces  Workspace[]
   teams       Team[]
@@ -164,6 +165,31 @@ model Organization {
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
   @@map("organizations")
+}
+
+model OrganizationSettings {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  organizationId    String   @unique @map("organization_id") @db.Uuid
+  generalJson       Json     @default("{}") @map("general_jsonb") @db.JsonB
+  brandingJson      Json     @default("{}") @map("branding_jsonb") @db.JsonB
+  localizationJson  Json     @default("{}") @map("localization_jsonb") @db.JsonB
+  notificationsJson Json     @default("{}") @map("notifications_jsonb") @db.JsonB
+  securityJson      Json     @default("{}") @map("security_jsonb") @db.JsonB
+  workspaceJson     Json     @default("{}") @map("workspace_jsonb") @db.JsonB
+  featuresJson      Json     @default("{}") @map("features_jsonb") @db.JsonB
+  integrationsJson  Json     @default("{}") @map("integrations_jsonb") @db.JsonB
+  enterpriseJson    Json     @default("{}") @map("enterprise_jsonb") @db.JsonB
+  lockVersion       Int      @default(1) @map("lock_version")
+  updatedByUserId   String?  @map("updated_by_user_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [tenantId, organizationId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, organizationId])
+  @@index([tenantId])
+  @@map("organization_settings")
 }
 
 model Department {

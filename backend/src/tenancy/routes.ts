@@ -3,11 +3,12 @@ import { z } from 'zod';
 import { createAuthGuards, type AuthenticatedRequest } from '../auth/middleware.ts';
 import type { AuthRequestMeta, AuthService } from '../auth/service.ts';
 import type { AppConfig } from '../config/config.ts';
-import { ValidationError } from '../errors/app-error.ts';
+import { BadRequestError, ServiceUnavailableError, ValidationError } from '../errors/app-error.ts';
 import { asyncHandler } from '../middleware/error-handler.ts';
 import { ORGANIZATION_SIZES, ORGANIZATION_TYPES } from './constants.ts';
 import { createTenantGuards, type TenantAuthenticatedRequest } from './middleware.ts';
 import type { TenantService } from './service.ts';
+import { isSettingsCategory } from './settings-service.ts';
 
 const createTenantBodySchema = z
   .object({
@@ -314,6 +315,150 @@ export function registerTenantRoutes(
           correlationId: req.correlationId ?? 'unknown',
           apiVersion: 'v1',
         },
+      });
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Organization Settings & Configuration Routes (PROMPT 035)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/current/settings',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const record = await tenantService.settings.getSettings(req.tenantContext!);
+      res.status(200).json({
+        data: record,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/current/settings/effective',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const effective = await tenantService.settings.getEffectiveConfig(req.tenantContext!);
+      res.status(200).json({
+        data: effective,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/settings/validate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const validation = await tenantService.settings.validateSettingsPatch(
+        req.tenantContext!,
+        req.body
+      );
+      res.status(200).json({
+        data: validation,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/settings',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const updated = await tenantService.settings.updateSettings(
+        req.tenantContext!,
+        req.body,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: updated,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/current/settings/:category',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const category = String(req.params['category'] ?? '').trim();
+      if (!isSettingsCategory(category)) {
+        throw new BadRequestError(`Invalid settings category '${category}'.`);
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const { expectedLockVersion, ...values } = body;
+      const lockVer =
+        typeof expectedLockVersion === 'number' && Number.isInteger(expectedLockVersion)
+          ? expectedLockVersion
+          : undefined;
+      const updated = await tenantService.settings.updateCategory(
+        req.tenantContext!,
+        category,
+        values,
+        lockVer,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: updated,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/current/settings/:category/reset',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      if (!tenantService.settings) {
+        throw new ServiceUnavailableError('Organization settings service is not configured.', 30);
+      }
+      const category = String(req.params['category'] ?? '').trim();
+      if (!isSettingsCategory(category)) {
+        throw new BadRequestError(`Invalid settings category '${category}'.`);
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const lockVer =
+        typeof body['expectedLockVersion'] === 'number' &&
+        Number.isInteger(body['expectedLockVersion'])
+          ? (body['expectedLockVersion'] as number)
+          : undefined;
+      const updated = await tenantService.settings.resetCategory(
+        req.tenantContext!,
+        category,
+        lockVer,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: updated,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
   );
