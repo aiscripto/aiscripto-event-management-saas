@@ -1563,15 +1563,16 @@ export function registerEventRoutes(
   // Public Event Agenda Projection (Read-only, respects PUBLISHED & PUBLIC/UNLISTED visibility)
   app.get(
     '/api/v1/public/events/:orgSlug/:eventSlug/agenda',
-    (_req, res, next) => {
-      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
-      next();
-    },
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const orgSlug = String(req.params['orgSlug'] ?? '');
       const eventSlug = String(req.params['eventSlug'] ?? '');
       const trackId = typeof req.query['trackId'] === 'string' ? req.query['trackId'] : undefined;
       const agenda = await eventService.program.getPublicEventAgenda(orgSlug, eventSlug, { trackId });
+      const visibility = (agenda as { event?: { visibility?: string } }).event?.visibility;
+      res.setHeader(
+        'Cache-Control',
+        visibility === 'PUBLIC' ? 'public, max-age=30, stale-while-revalidate=60' : 'private, no-store'
+      );
       res.status(200).json({
         data: { agenda },
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
