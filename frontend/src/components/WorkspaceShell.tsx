@@ -13,6 +13,7 @@ import {
   MapPin,
   Menu,
   Mic,
+  Plus,
   Settings,
   Shield,
   UserCheck,
@@ -20,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
+import { useTenant } from '@/tenancy/TenantContext';
 import { OrganizationSelector } from '@/components/OrganizationSelector';
 
 const SHELL_ROUTE_PREFIXES = [
@@ -37,6 +39,28 @@ function shouldUseShell(pathname: string): boolean {
   );
 }
 
+function resolvePageTitle(pathname: string): string {
+  if (pathname === '/events') return 'Events';
+  if (pathname === '/events/new') return 'Create Event';
+  if (pathname.endsWith('/publishing')) return 'Event Lifecycle & Publishing';
+  if (pathname.endsWith('/schedule')) return 'Event Schedule & Sessions';
+  if (pathname.endsWith('/agenda')) return 'Tracks, Speakers & Agenda';
+  if (pathname.endsWith('/registration')) return 'Registration Configuration';
+  if (pathname.startsWith('/events/')) return 'Event Overview';
+  if (pathname.startsWith('/speakers')) return 'Speakers Directory';
+  if (pathname.startsWith('/venues')) return 'Venues & Rooms';
+  if (pathname === '/workspace') return 'Workspace Hub';
+  if (pathname === '/organizations') return 'Organization Profile';
+  if (pathname === '/organizations/new') return 'Create Organization';
+  if (pathname.startsWith('/organizations/members')) return 'Members';
+  if (pathname.startsWith('/organizations/teams')) return 'Teams';
+  if (pathname.startsWith('/organizations/invitations')) return 'Invitations';
+  if (pathname.startsWith('/organizations/roles')) return 'Roles & Permissions';
+  if (pathname.startsWith('/organizations/settings')) return 'Organization Settings';
+  if (pathname.startsWith('/security')) return 'Security & Active Sessions';
+  return 'Platform Workspace';
+}
+
 function getUserInitials(name: string, email: string): string {
   const source = name.trim() || email.trim();
   const parts = source.split(/\s+/).filter(Boolean);
@@ -49,11 +73,15 @@ function getUserInitials(name: string, email: string): string {
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? '/';
   const { status, user, logout } = useAuth();
+  const { activeTenant, activePermissions } = useTenant();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!shouldUseShell(pathname) || status !== 'authenticated') {
     return <>{children}</>;
   }
+
+  const pageTitle = resolvePageTitle(pathname);
+  const canCreateEvent = activePermissions.size === 0 || activePermissions.has('events.write');
 
   const eventNav = [
     { href: '/events', label: 'Events', icon: <Calendar className="w-4 h-4" /> },
@@ -149,7 +177,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Platform</p>
+          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Platform Workspace</p>
           <div className="space-y-0.5">
             {platformNav.map((item) => {
               const active = isActive(item.href, item.exact);
@@ -211,21 +239,64 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <div className="lg:hidden h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between sticky top-0 z-30">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation"
-            className="p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-md"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <Link href="/" className="font-bold text-slate-900 text-sm">
-            EventFlow OS
-          </Link>
-          <div className="w-8" />
-        </div>
+        {/* Unified Platform Workspace Header (matches EventFlowApp.tsx) */}
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation"
+              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-md"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm min-w-0">
+              <span className="text-slate-500 truncate hidden sm:inline">
+                {activeTenant?.organizationName || 'AIScripto Workspace'}
+              </span>
+              <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
+                /
+              </span>
+              <span className="font-semibold text-slate-900 truncate">{pageTitle}</span>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {canCreateEvent && (
+              <Link
+                href="/events/new"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Event</span>
+              </Link>
+            )}
+          </div>
+        </header>
+
         <div className="flex-1 min-w-0">{children}</div>
+
+        {/* Unified Platform Workspace Footer */}
+        <footer className="border-t border-slate-200 bg-white px-4 sm:px-8 py-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span>
+            EventFlow OS · {activeTenant?.organizationName || 'Enterprise SaaS'} (PostgreSQL RLS Isolated)
+          </span>
+          <div className="flex items-center gap-4">
+            <Link href="/workspace" className="hover:text-slate-900">
+              Workspace
+            </Link>
+            <Link href="/events" className="hover:text-slate-900">
+              Events
+            </Link>
+            <Link href="/organizations/settings" className="hover:text-slate-900">
+              Settings
+            </Link>
+            <Link href="/security" className="hover:text-slate-900">
+              Security
+            </Link>
+          </div>
+        </footer>
       </div>
     </div>
   );

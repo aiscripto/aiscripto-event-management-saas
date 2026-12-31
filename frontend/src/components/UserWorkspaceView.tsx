@@ -18,10 +18,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useTenant } from '@/tenancy/TenantContext';
-import { OrganizationSelector } from '@/components/OrganizationSelector';
 
 export function UserWorkspaceView() {
-  const { status, user } = useAuth();
+  const { status } = useAuth();
   const {
     tenants,
     activeTenant,
@@ -67,30 +66,7 @@ export function UserWorkspaceView() {
     activeTenant && (activeTenant.tenantStatus === 'ACTIVE' || activeTenant.tenantStatus === 'TRIAL');
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Workspace Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link href="/" className="font-bold text-slate-900 tracking-tight shrink-0">
-              EventFlow OS
-            </Link>
-            <div className="w-60 sm:w-72">
-              <OrganizationSelector />
-            </div>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden sm:inline text-slate-600">{user?.email}</span>
-            <Link
-              href="/security"
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Account Security
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-slate-50">
       <main key={tenantScopeKey} className="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
         {error && (
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between gap-3">

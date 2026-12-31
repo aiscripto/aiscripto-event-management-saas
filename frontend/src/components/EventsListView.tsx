@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useTenant } from '@/tenancy/TenantContext';
-import { OrganizationSelector } from '@/components/OrganizationSelector';
 
 export interface EventSummaryItem {
   id: string;
@@ -150,48 +149,7 @@ export function EventsListView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link href="/workspace" className="font-bold text-slate-900 tracking-tight shrink-0">
-              EventFlow OS
-            </Link>
-            <div className="w-56 sm:w-68">
-              <OrganizationSelector />
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/speakers"
-              className="text-xs font-medium text-slate-600 hover:text-slate-900"
-            >
-              Speakers
-            </Link>
-            <Link
-              href="/venues"
-              className="text-xs font-medium text-slate-600 hover:text-slate-900"
-            >
-              Venues
-            </Link>
-            <Link
-              href="/workspace"
-              className="text-xs font-medium text-slate-600 hover:text-slate-900"
-            >
-              Workspace
-            </Link>
-            {canWrite && (
-              <Link
-                href="/events/new"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
-              >
-                <Plus className="w-4 h-4" /> Create Event
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-slate-50">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
