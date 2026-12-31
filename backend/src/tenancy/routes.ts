@@ -392,6 +392,24 @@ export function registerTenantRoutes(
     })
   );
 
+  // GET /api/v1/tenants/current/workspace-summary — Real tenant-scoped dashboard metrics, features & activity
+  router.get(
+    '/current/workspace-summary',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('organization', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const summary = await tenantService.getWorkspaceSummary(req.tenantContext!);
+      res.status(200).json({
+        data: summary,
+        meta: {
+          correlationId: req.correlationId ?? 'unknown',
+          apiVersion: 'v1',
+        },
+      });
+    })
+  );
+
   // PATCH /api/v1/tenants/current/organization — Update active organization settings
   router.patch(
     '/current/organization',

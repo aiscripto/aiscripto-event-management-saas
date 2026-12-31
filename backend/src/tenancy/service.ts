@@ -36,6 +36,7 @@ import type { OrganizationRbacService } from './rbac-service.ts';
 import type { OrganizationSettingsService } from './settings-service.ts';
 import type { OrganizationTeamService } from './team-service.ts';
 import type {
+  OrganizationDashboardMetrics,
   OrganizationRecord,
   ProvisionTenantResult,
   TenantRepository,
@@ -133,6 +134,23 @@ export interface TenantService {
       readonly roleName: string;
       readonly permissions: readonly string[];
     };
+  }>;
+  getWorkspaceSummary(ctx: TrustedTenantContext): Promise<{
+    readonly tenant: {
+      readonly id: string;
+      readonly slug: string;
+      readonly name: string;
+      readonly status: TenantStatus;
+    };
+    readonly organization: OrganizationRecord;
+    readonly membership: {
+      readonly id: string;
+      readonly roleCode: string;
+      readonly roleName: string;
+      readonly permissions: readonly string[];
+    };
+    readonly metrics: OrganizationDashboardMetrics;
+    readonly effectiveFeatures: Record<string, boolean>;
   }>;
   updateCurrentOrganization(
     ctx: TrustedTenantContext,
@@ -532,6 +550,23 @@ export function createTenantService(options: TenantServiceOptions): TenantServic
           roleName: ctx.roleName,
           permissions: Array.from(ctx.permissions),
         },
+      };
+    },
+
+    async getWorkspaceSummary(ctx: TrustedTenantContext) {
+      authorizeResourceOrThrow(ctx, { domain: 'organization', action: 'read' }, logger);
+      const current = await this.getCurrentOrganization(ctx);
+      const metrics = await repository.getOrganizationDashboardMetrics(
+        toDbTenantContext(ctx),
+        ctx.organizationId
+      );
+      const effectiveFeatures: Record<string, boolean> = options.settingsService
+        ? { ...(await options.settingsService.getEffectiveConfig(ctx)).effectiveFeatures }
+        : {};
+      return {
+        ...current,
+        metrics,
+        effectiveFeatures,
       };
     },
 

@@ -146,6 +146,20 @@ export interface WorkspaceSummaryReport {
   readonly byCurrency: ReadonlyArray<{ readonly currencyCode: string; readonly count: number }>;
 }
 
+export interface OrganizationDashboardMetrics {
+  readonly activeWorkspaces: number;
+  readonly activeMembers: number;
+  readonly activeTeams: number;
+  readonly pendingInvitations: number;
+  readonly customRoles: number;
+  readonly recentActivity: ReadonlyArray<{
+    readonly id: string;
+    readonly action: string;
+    readonly targetType: string;
+    readonly occurredAt: Date;
+  }>;
+}
+
 export interface TenantAuditMeta {
   readonly actorUserId: string;
   readonly correlationId: string | null;
@@ -209,6 +223,10 @@ export interface TenantRepository {
     auditMeta: TenantAuditMeta
   ): Promise<readonly string[]>;
   getWorkspaceSummaryReport(ctx: TenantExecutionContext): Promise<WorkspaceSummaryReport>;
+  getOrganizationDashboardMetrics(
+    ctx: TenantExecutionContext,
+    organizationId: string
+  ): Promise<OrganizationDashboardMetrics>;
 }
 
 interface RawMembershipRow {
@@ -1178,6 +1196,57 @@ export function createPrismaTenantRepository(
           byCurrency: currencyRows.map((r) => ({
             currencyCode: r.currency_code,
             count: Number(r.cnt),
+          })),
+        };
+      });
+    },
+
+    async getOrganizationDashboardMetrics(
+      ctx: TenantExecutionContext,
+      organizationId: string
+    ): Promise<OrganizationDashboardMetrics> {
+      ensureConfigured();
+      const client = prismaManager.getClient();
+      return withTenantContext(client, ctx, async (tx) => {
+        const countRows = await tx.$queryRaw<
+          Array<{
+            active_workspaces: number;
+            active_members: number;
+            active_teams: number;
+            pending_invitations: number;
+            custom_roles: number;
+          }>
+        >`
+          SELECT
+            (SELECT COUNT(*)::int FROM "workspaces" WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "organization_id" = ${organizationId}::uuid AND "status" = 'ACTIVE') AS "active_workspaces",
+            (SELECT COUNT(*)::int FROM "org_memberships" WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "organization_id" = ${organizationId}::uuid AND "status" = 'ACTIVE') AS "active_members",
+            (SELECT COUNT(*)::int FROM "teams" WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "organization_id" = ${organizationId}::uuid AND "status" = 'ACTIVE') AS "active_teams",
+            (SELECT COUNT(*)::int FROM "invitations" WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "organization_id" = ${organizationId}::uuid AND "status" = 'PENDING' AND "expires_at" > CURRENT_TIMESTAMP) AS "pending_invitations",
+            (SELECT COUNT(*)::int FROM "roles" WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "is_system" = false AND "archived_at" IS NULL) AS "custom_roles"
+        `;
+
+        const activityRows = await tx.$queryRaw<
+          Array<{ id: string; action: string; target_type: string; occurred_at: Date }>
+        >`
+          SELECT "id", "action", "target_type", "occurred_at"
+          FROM "org_audit_logs"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+          ORDER BY "occurred_at" DESC
+          LIMIT 8
+        `;
+
+        const counts = countRows[0];
+        return {
+          activeWorkspaces: Number(counts?.active_workspaces ?? 0),
+          activeMembers: Number(counts?.active_members ?? 0),
+          activeTeams: Number(counts?.active_teams ?? 0),
+          pendingInvitations: Number(counts?.pending_invitations ?? 0),
+          customRoles: Number(counts?.custom_roles ?? 0),
+          recentActivity: activityRows.map((a) => ({
+            id: a.id,
+            action: a.action,
+            targetType: a.target_type,
+            occurredAt: new Date(a.occurred_at),
           })),
         };
       });

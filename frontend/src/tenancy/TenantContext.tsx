@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useAuth } from '@/auth/AuthContext';
@@ -68,17 +69,51 @@ export interface SlugAvailability {
   reason?: 'INVALID_FORMAT_OR_RESERVED' | 'ALREADY_TAKEN';
 }
 
+export interface WorkspaceSummaryData {
+  tenant: { id: string; slug: string; name: string; status: TenantStatus };
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    industry: string | null;
+    logoUrl: string | null;
+  };
+  membership: {
+    id: string;
+    roleCode: string;
+    roleName: string;
+    permissions: string[];
+  };
+  metrics: {
+    activeWorkspaces: number;
+    activeMembers: number;
+    activeTeams: number;
+    pendingInvitations: number;
+    customRoles: number;
+    recentActivity: Array<{
+      id: string;
+      action: string;
+      targetType: string;
+      occurredAt: string;
+    }>;
+  };
+  effectiveFeatures: Record<string, boolean>;
+}
+
 interface TenantContextValue {
   tenants: TenantMembershipSummary[];
   activeTenant: TenantMembershipSummary | null;
   workspaces: TenantWorkspace[];
   activeWorkspace: TenantWorkspace | null;
+  workspaceSummary: WorkspaceSummaryData | null;
+  activePermissions: ReadonlySet<string>;
   /** Changes atomically on every tenant switch to force React remount and prevent stale tenant UI flashes. */
   tenantScopeKey: string;
   loading: boolean;
   switching: boolean;
   error: string | null;
   refreshTenants: () => Promise<void>;
+  refreshWorkspaceSummary: () => Promise<void>;
   switchTenant: (tenantId: string) => Promise<boolean>;
   selectWorkspace: (workspaceId: string) => void;
   checkSlugAvailability: (slug: string) => Promise<SlugAvailability | null>;
@@ -97,7 +132,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
   const [activeTenantId, setActiveTenantId] = useState<string | null>(null);
   const [workspaces, setWorkspaces] = useState<TenantWorkspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
+  const [workspaceSummary, setWorkspaceSummary] = useState<WorkspaceSummaryData | null>(null);
   const [switchEpoch, setSwitchEpoch] = useState(0);
+  const switchSeqRef = useRef(0);
   const [loading, setLoading] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,39 +149,74 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     [workspaces, activeWorkspaceId]
   );
 
+  const activePermissions = useMemo<ReadonlySet<string>>(
+    () => new Set(workspaceSummary?.membership.permissions ?? []),
+    [workspaceSummary]
+  );
+
   const loadWorkspacesForTenant = useCallback(
-    async (tenant: TenantMembershipSummary | null) => {
+    async (tenant: TenantMembershipSummary | null, expectedSeq?: number) => {
       if (!tenant || (tenant.tenantStatus !== 'ACTIVE' && tenant.tenantStatus !== 'TRIAL')) {
         setWorkspaces([]);
         setActiveWorkspaceId(null);
+        setWorkspaceSummary(null);
         return;
       }
       try {
-        const res = await authFetch('/api/v1/tenants/current/workspaces', {
-          method: 'GET',
-          headers: {
-            Accept: 'application/json',
-            'X-Tenant-Id': tenant.tenantId,
-          },
-        });
-        if (!res.ok) {
-          setWorkspaces([]);
-          setActiveWorkspaceId(null);
+        const [wsRes, summaryRes] = await Promise.all([
+          authFetch('/api/v1/tenants/current/workspaces', {
+            method: 'GET',
+            headers: {
+              Accept: 'application/json',
+              'X-Tenant-Id': tenant.tenantId,
+            },
+          }),
+          authFetch('/api/v1/tenants/current/workspace-summary', {
+            method: 'GET',
+            headers: {
+              Accept: 'application/json',
+              'X-Tenant-Id': tenant.tenantId,
+            },
+          }),
+        ]);
+
+        // Discard stale responses if another tenant switch started while in-flight
+        if (expectedSeq !== undefined && expectedSeq !== switchSeqRef.current) {
           return;
         }
-        const payload = (await res.json()) as { data?: { workspaces?: TenantWorkspace[] } };
-        const list = payload.data?.workspaces ?? [];
-        setWorkspaces(list);
-        setActiveWorkspaceId((prev) =>
-          prev && list.some((w) => w.id === prev) ? prev : (list[0]?.id ?? null)
-        );
+
+        if (!wsRes.ok) {
+          setWorkspaces([]);
+          setActiveWorkspaceId(null);
+        } else {
+          const payload = (await wsRes.json()) as { data?: { workspaces?: TenantWorkspace[] } };
+          const list = payload.data?.workspaces ?? [];
+          setWorkspaces(list);
+          setActiveWorkspaceId((prev) =>
+            prev && list.some((w) => w.id === prev) ? prev : (list[0]?.id ?? null)
+          );
+        }
+
+        if (summaryRes.ok) {
+          const sumPayload = (await summaryRes.json()) as { data?: WorkspaceSummaryData };
+          setWorkspaceSummary(sumPayload.data ?? null);
+        } else {
+          setWorkspaceSummary(null);
+        }
       } catch {
-        setWorkspaces([]);
-        setActiveWorkspaceId(null);
+        if (expectedSeq === undefined || expectedSeq === switchSeqRef.current) {
+          setWorkspaces([]);
+          setActiveWorkspaceId(null);
+          setWorkspaceSummary(null);
+        }
       }
     },
     [authFetch]
   );
+
+  const refreshWorkspaceSummary = useCallback(async () => {
+    await loadWorkspacesForTenant(activeTenant, switchSeqRef.current);
+  }, [activeTenant, loadWorkspacesForTenant]);
 
   const refreshTenants = useCallback(async () => {
     if (status !== 'authenticated') {
@@ -205,11 +277,13 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
   const switchTenant = useCallback(
     async (tenantId: string): Promise<boolean> => {
+      const seq = ++switchSeqRef.current;
       setSwitching(true);
       setError(null);
-      // Immediately clear previous tenant's workspace list so stale data never flashes
+      // Immediately clear previous tenant's workspace list & summary so stale data never flashes
       setWorkspaces([]);
       setActiveWorkspaceId(null);
+      setWorkspaceSummary(null);
       try {
         const res = await authFetch('/api/v1/auth/switch-tenant', {
           method: 'POST',
@@ -220,6 +294,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           },
           body: JSON.stringify({ tenantId }),
         });
+        if (seq !== switchSeqRef.current) {
+          return false;
+        }
         if (!res.ok) {
           const errBody = (await res.json().catch(() => ({}))) as { detail?: string };
           setError(errBody.detail ?? 'Unable to switch organization.');
@@ -232,17 +309,24 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         const payload = (await res.json()) as {
           data: { accessToken: string; activeTenantId: string };
         };
+        if (seq !== switchSeqRef.current) {
+          return false;
+        }
         updateAccessToken(payload.data.accessToken, payload.data.activeTenantId);
         setActiveTenantId(payload.data.activeTenantId);
         setSwitchEpoch((prev) => prev + 1);
         const target = tenants.find((t) => t.tenantId === payload.data.activeTenantId) ?? null;
-        await loadWorkspacesForTenant(target);
+        await loadWorkspacesForTenant(target, seq);
         return true;
       } catch {
-        setError('Unable to reach the server to switch organization.');
+        if (seq === switchSeqRef.current) {
+          setError('Unable to reach the server to switch organization.');
+        }
         return false;
       } finally {
-        setSwitching(false);
+        if (seq === switchSeqRef.current) {
+          setSwitching(false);
+        }
       }
     },
     [authFetch, updateAccessToken, tenants, loadWorkspacesForTenant, refreshTenants]
@@ -377,11 +461,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       activeTenant,
       workspaces,
       activeWorkspace,
+      workspaceSummary,
+      activePermissions,
       tenantScopeKey,
       loading,
       switching,
       error,
       refreshTenants,
+      refreshWorkspaceSummary,
       switchTenant,
       selectWorkspace,
       checkSlugAvailability,
@@ -395,11 +482,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       activeTenant,
       workspaces,
       activeWorkspace,
+      workspaceSummary,
+      activePermissions,
       tenantScopeKey,
       loading,
       switching,
       error,
       refreshTenants,
+      refreshWorkspaceSummary,
       switchTenant,
       selectWorkspace,
       checkSlugAvailability,
