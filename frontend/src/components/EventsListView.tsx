@@ -125,7 +125,7 @@ export function EventsListView() {
 
   if (authStatus === 'loading' || tenantLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+      <div className="py-16 flex items-center justify-center text-slate-600">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading events workspace...
       </div>
     );
@@ -133,8 +133,8 @@ export function EventsListView() {
 
   if (authStatus === 'unauthenticated') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm">
+      <div className="py-16 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-lg p-6 text-center">
           <Calendar className="w-10 h-10 text-blue-600 mx-auto mb-3" />
           <h1 className="text-lg font-semibold text-slate-900">Sign in to manage events</h1>
           <Link
@@ -149,22 +149,21 @@ export function EventsListView() {
   }
 
   return (
-    <div className="bg-slate-50">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Events</h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Create, configure, and manage in-person, virtual, and hybrid events for{' '}
-              <span className="font-medium text-slate-900">{activeTenant?.tenantName ?? 'your organization'}</span>.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium">
-              {totalCount} {totalCount === 1 ? 'event' : 'events'}
-            </span>
-          </div>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Events</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Create, configure, and manage in-person, virtual, and hybrid events for{' '}
+            <span className="font-medium text-slate-900">{activeTenant?.tenantName ?? 'your organization'}</span>.
+          </p>
         </div>
+        <div className="flex items-center gap-2 text-xs text-slate-600">
+          <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium">
+            {totalCount} {totalCount === 1 ? 'event' : 'events'}
+          </span>
+        </div>
+      </div>
 
         {/* Filters */}
         <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
@@ -335,7 +334,6 @@ export function EventsListView() {
             </button>
           </div>
         )}
-      </main>
     </div>
   );
 }

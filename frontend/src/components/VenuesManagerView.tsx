@@ -152,8 +152,7 @@ export function VenuesManagerView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Link href="/events" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900">
             <ArrowLeft className="w-4 h-4" /> Back to Events
@@ -364,7 +363,6 @@ export function VenuesManagerView() {
             })}
           </div>
         )}
-      </div>
     </div>
   );
 }

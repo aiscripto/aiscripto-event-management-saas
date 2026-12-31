@@ -200,7 +200,7 @@ export function OrganizationRolesView() {
 
   if (status === 'loading' || tenantLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+      <div className="py-16 flex items-center justify-center text-slate-600">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading roles & permissions...
       </div>
     );
@@ -208,7 +208,7 @@ export function OrganizationRolesView() {
 
   if (status === 'unauthenticated' || !activeTenant) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+      <div className="py-16 flex items-center justify-center">
         <Link href="/organizations" className="text-blue-600 underline text-sm">
           Return to Organizations
         </Link>
@@ -219,8 +219,7 @@ export function OrganizationRolesView() {
   const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? null;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <Link
@@ -456,7 +455,6 @@ export function OrganizationRolesView() {
             )}
           </section>
         </div>
-      </div>
     </div>
   );
 }

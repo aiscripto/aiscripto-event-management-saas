@@ -152,7 +152,7 @@ export function EventScheduleView({ eventId }: { eventId: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+      <div className="py-16 flex items-center justify-center text-slate-600">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading event schedule...
       </div>
     );
@@ -160,8 +160,8 @@ export function EventScheduleView({ eventId }: { eventId: string }) {
 
   if (!schedule) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-6 max-w-md w-full text-center">
+      <div className="py-16 flex items-center justify-center">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 max-w-md w-full text-center">
           <p className="text-sm text-rose-700 mb-3">{error || 'Schedule not found.'}</p>
           <Link href="/events" className="text-sm text-blue-600 font-medium hover:underline">
             Back to Events
@@ -175,8 +175,7 @@ export function EventScheduleView({ eventId }: { eventId: string }) {
     selectedDay === 'ALL' ? schedule.days : schedule.days.filter((d) => d.dateKey === selectedDay);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/events/${eventId}`}
@@ -353,7 +352,6 @@ export function EventScheduleView({ eventId }: { eventId: string }) {
             </section>
           ))}
         </div>
-      </div>
     </div>
   );
 }

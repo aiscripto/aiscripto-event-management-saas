@@ -90,8 +90,7 @@ export function SpeakersDirectoryView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="space-y-6">
         <Link href="/events" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900">
           <ArrowLeft className="w-4 h-4" /> Back to Events
         </Link>
@@ -199,7 +198,6 @@ export function SpeakersDirectoryView() {
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

@@ -617,6 +617,26 @@ export function AuthenticatedWorkspace({
             </div>
           )}
         </main>
+
+        <footer className="border-t border-slate-200 bg-white px-4 sm:px-8 py-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span>
+            EventFlow OS · {activeTenant?.organizationName || activeWorkspace.name} (PostgreSQL RLS Isolated)
+          </span>
+          <div className="flex items-center gap-4">
+            <Link href="/workspace" className="hover:text-slate-900">
+              Workspace
+            </Link>
+            <Link href="/events" className="hover:text-slate-900">
+              Events
+            </Link>
+            <Link href="/organizations/settings" className="hover:text-slate-900">
+              Settings
+            </Link>
+            <Link href="/security" className="hover:text-slate-900">
+              Security
+            </Link>
+          </div>
+        </footer>
       </div>
 
       {showCreateOrgModal && (

@@ -218,7 +218,7 @@ export function OrganizationTeamsView() {
 
   if (status === 'loading' || tenantLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+      <div className="py-16 flex items-center justify-center text-slate-600">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading teams...
       </div>
     );
@@ -226,7 +226,7 @@ export function OrganizationTeamsView() {
 
   if (status === 'unauthenticated' || !activeTenant) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+      <div className="py-16 flex items-center justify-center">
         <Link href="/organizations" className="text-blue-600 underline text-sm">
           Return to Organizations
         </Link>
@@ -237,8 +237,7 @@ export function OrganizationTeamsView() {
   const selectedTeam = teams.find((t) => t.id === selectedTeamId) ?? null;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
         <div>
           <Link
             href="/organizations"
@@ -424,7 +423,6 @@ export function OrganizationTeamsView() {
             )}
           </section>
         </div>
-      </div>
     </div>
   );
 }

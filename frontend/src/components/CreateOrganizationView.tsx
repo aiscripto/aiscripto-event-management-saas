@@ -112,7 +112,7 @@ export function CreateOrganizationView() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+      <div className="py-16 flex items-center justify-center text-slate-600">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading session...
       </div>
     );
@@ -120,8 +120,8 @@ export function CreateOrganizationView() {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm">
+      <div className="py-16 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-lg p-6 text-center">
           <Building2 className="w-10 h-10 text-blue-600 mx-auto mb-3" />
           <h1 className="text-lg font-semibold text-slate-900">Sign in required</h1>
           <p className="text-sm text-slate-600 mt-1 mb-4">
@@ -139,8 +139,7 @@ export function CreateOrganizationView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto">
+    <div className="max-w-3xl space-y-6">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/organizations"
@@ -357,7 +356,6 @@ export function CreateOrganizationView() {
             </div>
           </form>
         </div>
-      </div>
     </div>
   );
 }

@@ -261,8 +261,7 @@ export function EventCreationWizardView() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-4xl space-y-6">
         <div className="flex items-center justify-between">
           <Link
             href="/events"
@@ -724,7 +723,6 @@ export function EventCreationWizardView() {
             )}
           </div>
         </div>
-      </div>
     </div>
   );
 }
