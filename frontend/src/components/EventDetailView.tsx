@@ -193,6 +193,12 @@ export function EventDetailView({ eventId }: { eventId: string }) {
             <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
               Reg: {event.registrationStatus}
             </span>
+            <Link
+              href={`/events/${event.id}/publishing`}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700"
+            >
+              Lifecycle & Publishing
+            </Link>
           </div>
         </div>
 

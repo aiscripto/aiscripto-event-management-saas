@@ -36,7 +36,7 @@ async function bootstrap(): Promise<void> {
     emailService,
     appUrl: env.APP_URL,
   });
-  const eventService = createEventService({ prisma, storage, logger });
+  const eventService = createEventService({ prisma, storage, queue, logger });
 
   const app = createApp({
     env,

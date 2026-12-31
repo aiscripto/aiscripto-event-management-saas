@@ -175,7 +175,60 @@ export const uploadEventMediaBodySchema = z
   })
   .strict();
 
+export const publishEventBodySchema = z
+  .object({
+    reason: z.string().trim().min(3).max(512).optional(),
+    openRegistration: z.boolean().optional(),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const schedulePublishBodySchema = z
+  .object({
+    scheduledPublishAt: z.string().datetime({ offset: true }),
+    reason: z.string().trim().min(3).max(512).optional(),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const unpublishEventBodySchema = z
+  .object({
+    reason: z.string().trim().min(3).max(512).optional(),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const cancelEventBodySchema = z
+  .object({
+    reason: z.string().trim().min(5).max(512),
+    confirmCancellation: z.literal(true),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const transitionEventStatusBodySchema = z
+  .object({
+    targetStatus: z.enum(['ONGOING', 'COMPLETED', 'ARCHIVED', 'DRAFT']),
+    reason: z.string().trim().min(3).max(512).optional(),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const updateRegistrationStatusBodySchema = z
+  .object({
+    registrationStatus: z.enum(EVENT_REGISTRATION_STATUSES),
+    reason: z.string().trim().min(3).max(512).optional(),
+    expectedLockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
 export type CreateEventInput = z.infer<typeof createEventBodySchema>;
 export type UpdateEventInput = z.infer<typeof updateEventBodySchema>;
 export type CreateEventCategoryInput = z.infer<typeof createEventCategoryBodySchema>;
 export type UploadEventMediaInput = z.infer<typeof uploadEventMediaBodySchema>;
+export type PublishEventInput = z.infer<typeof publishEventBodySchema>;
+export type SchedulePublishInput = z.infer<typeof schedulePublishBodySchema>;
+export type UnpublishEventInput = z.infer<typeof unpublishEventBodySchema>;
+export type CancelEventInput = z.infer<typeof cancelEventBodySchema>;
+export type TransitionEventStatusInput = z.infer<typeof transitionEventStatusBodySchema>;
+export type UpdateRegistrationStatusInput = z.infer<typeof updateRegistrationStatusBodySchema>;

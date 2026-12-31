@@ -14,8 +14,10 @@ import {
   ValidationError,
 } from '../errors/app-error.ts';
 import type { ObjectStoragePort } from '../storage/storage.ts';
+import type { QueueManager } from '../queue/queue.ts';
 import { authorizeResourceOrThrow } from '../tenancy/authorization.ts';
 import { toDbTenantContext, type TrustedTenantContext } from '../tenancy/context.ts';
+import { createEventLifecycleService, type EventLifecycleService } from './lifecycle-service.ts';
 import {
   detectImageMimeFromMagicBytes,
   EVENT_AUDIT_ACTIONS,
@@ -205,6 +207,7 @@ export interface EventListQuery {
 }
 
 export interface EventService {
+  readonly lifecycle: EventLifecycleService;
   listCategories(ctx: TrustedTenantContext): Promise<readonly EventCategoryRecord[]>;
   createCategory(
     ctx: TrustedTenantContext,
@@ -265,9 +268,11 @@ export interface EventService {
 export function createEventService(params: {
   prisma: PrismaDatabaseClient;
   storage: ObjectStoragePort;
+  queue?: QueueManager;
   logger: Logger;
 }): EventService {
-  const { prisma, storage, logger } = params;
+  const { prisma, storage, queue, logger } = params;
+  const lifecycle = createEventLifecycleService({ prisma, queue, logger });
 
   function ensureConfigured(): void {
     if (!prisma.configured) {
@@ -357,6 +362,7 @@ export function createEventService(params: {
   }
 
   return {
+    lifecycle,
     async listCategories(ctx) {
       authorizeResourceOrThrow(ctx, { domain: 'event', action: 'read' }, logger);
       ensureConfigured();
