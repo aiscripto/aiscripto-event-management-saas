@@ -588,3 +588,23 @@ export const updatePublicPageConfigBodySchema = z
       .optional(),
   })
   .strict();
+
+export const bulkArchiveEventsBodySchema = z
+  .object({
+    eventIds: z.array(z.string().uuid()).min(1).max(100),
+    reason: z.string().trim().max(512).optional(),
+  })
+  .strict();
+
+export const bulkAssignCategoryBodySchema = z
+  .object({
+    eventIds: z.array(z.string().uuid()).min(1).max(100),
+    categoryId: z.string().uuid(),
+  })
+  .strict();
+
+export const exportEventsBodySchema = z
+  .object({
+    eventIds: z.array(z.string().uuid()).max(500).optional(),
+  })
+  .strict();

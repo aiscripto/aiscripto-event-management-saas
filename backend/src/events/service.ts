@@ -19,6 +19,7 @@ import { authorizeResourceOrThrow } from '../tenancy/authorization.ts';
 import { toDbTenantContext, type TrustedTenantContext } from '../tenancy/context.ts';
 import { createEventCapacityService, type EventCapacityService } from './capacity-service.ts';
 import { createEventLifecycleService, type EventLifecycleService } from './lifecycle-service.ts';
+import { createEventOperationsService, type EventOperationsService } from './operations-service.ts';
 import { createEventProgramService, type EventProgramService } from './program-service.ts';
 import { createPublicEventService, type PublicEventService } from './public-service.ts';
 import {
@@ -223,6 +224,7 @@ export interface EventService {
   readonly registration: EventRegistrationConfigService;
   readonly capacity: EventCapacityService;
   readonly publicPages: PublicEventService;
+  readonly operations: EventOperationsService;
   listCategories(ctx: TrustedTenantContext): Promise<readonly EventCategoryRecord[]>;
   createCategory(
     ctx: TrustedTenantContext,
@@ -294,6 +296,7 @@ export function createEventService(params: {
   const registration = createEventRegistrationConfigService({ prisma, logger });
   const capacity = createEventCapacityService({ prisma, logger });
   const publicPages = createPublicEventService({ prisma, storage, logger });
+  const operations = createEventOperationsService({ prisma, logger });
 
   function ensureConfigured(): void {
     if (!prisma.configured) {
@@ -390,6 +393,7 @@ export function createEventService(params: {
     registration,
     capacity,
     publicPages,
+    operations,
     async listCategories(ctx) {
       authorizeResourceOrThrow(ctx, { domain: 'event', action: 'read' }, logger);
       ensureConfigured();

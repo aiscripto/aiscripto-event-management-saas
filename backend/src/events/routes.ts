@@ -10,6 +10,8 @@ import type { TenantService } from '../tenancy/service.ts';
 import {
   addEventSpeakerBodySchema,
   allocateCapacityBodySchema,
+  bulkArchiveEventsBodySchema,
+  bulkAssignCategoryBodySchema,
   cancelEventBodySchema,
   createEventBodySchema,
   createEventCategoryBodySchema,
@@ -20,6 +22,7 @@ import {
   createVenueBodySchema,
   createVenueRoomBodySchema,
   eventReasonBodySchema,
+  exportEventsBodySchema,
   joinWaitlistBodySchema,
   publishEventBodySchema,
   releaseCapacityBodySchema,
@@ -141,6 +144,141 @@ export function registerEventRoutes(
       );
       res.status(200).json({
         data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  // Event Management Dashboard & Bulk Operations (PROMPT 049)
+  router.get(
+    '/dashboard',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const overview = await eventService.operations.getDashboardOverview(req.tenantContext!);
+      res.status(200).json({
+        data: { overview },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/bulk/archive',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'archive'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(bulkArchiveEventsBodySchema, req.body);
+      const result = await eventService.operations.bulkArchiveEvents(
+        req.tenantContext!,
+        input.eventIds,
+        input.reason,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/bulk/assign-category',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(bulkAssignCategoryBodySchema, req.body);
+      const result = await eventService.operations.bulkAssignCategory(
+        req.tenantContext!,
+        input.eventIds,
+        input.categoryId,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/export',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(exportEventsBodySchema, req.body ?? {});
+      const csv = await eventService.operations.exportEventsCsv(req.tenantContext!, input.eventIds);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="events-export.csv"');
+      res.status(200).send(csv);
+    })
+  );
+
+  router.post(
+    '/:eventId/duplicate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const duplicated = await eventService.operations.duplicateEvent(
+        req.tenantContext!,
+        eid.data,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { event: duplicated },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId/activity',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const limit = req.query['limit'] ? Number(req.query['limit']) : 50;
+      const activity = await eventService.operations.getEventActivityTimeline(
+        req.tenantContext!,
+        eid.data,
+        { limit: Number.isFinite(limit) ? limit : 50 }
+      );
+      res.status(200).json({
+        data: { activity },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:eventId/alerts',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) {
+        throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      }
+      const alerts = await eventService.operations.getEventOperationalAlerts(
+        req.tenantContext!,
+        eid.data
+      );
+      res.status(200).json({
+        data: { alerts },
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })

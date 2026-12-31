@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, ArrowLeft, Loader2, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { AlertTriangle, Archive, ArrowLeft, ExternalLink, History, Loader2, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { useTenant } from '@/tenancy/TenantContext';
 
 interface EventDetail {
@@ -33,6 +33,8 @@ export function EventDetailView({ eventId }: { eventId: string }) {
   const initialTenantRef = useRef<string | null>(null);
 
   const [event, setEvent] = useState<EventDetail | null>(null);
+  const [alerts, setAlerts] = useState<Array<{ id: string; severity: string; message: string; actionHref: string }>>([]);
+  const [activity, setActivity] = useState<Array<{ id: string; occurredAt: string; action: string; actorName: string | null; actorEmail: string | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,11 +66,23 @@ export function EventDetailView({ eventId }: { eventId: string }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await tenantFetch(`/api/v1/tenants/current/events/${eventId}`);
+      const [res, alertsRes, actRes] = await Promise.all([
+        tenantFetch(`/api/v1/tenants/current/events/${eventId}`),
+        tenantFetch(`/api/v1/tenants/current/events/${eventId}/alerts`),
+        tenantFetch(`/api/v1/tenants/current/events/${eventId}/activity?limit=15`),
+      ]);
       const json = await res.json();
       if (!res.ok) throw new Error(json?.detail || 'Event not found.');
       const ev: EventDetail = json.data.event;
       setEvent(ev);
+      if (alertsRes.ok) {
+        const aJson = await alertsRes.json();
+        setAlerts(aJson.data?.alerts ?? []);
+      }
+      if (actRes.ok) {
+        const actJson = await actRes.json();
+        setActivity(actJson.data?.activity ?? []);
+      }
       setTitle(ev.title);
       setSlug(ev.slug);
       setSummary(ev.summary ?? '');
@@ -192,6 +206,15 @@ export function EventDetailView({ eventId }: { eventId: string }) {
             <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
               Reg: {event.registrationStatus}
             </span>
+            {event.status === 'PUBLISHED' && event.visibility !== 'PRIVATE' && activeTenant && (
+              <Link
+                href={`/e/${encodeURIComponent(activeTenant.organizationSlug)}/${encodeURIComponent(event.slug)}`}
+                target="_blank"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-medium hover:bg-blue-100"
+              >
+                <ExternalLink className="w-3.5 h-3.5" /> View Live Page
+              </Link>
+            )}
             <Link
               href={`/events/${event.id}/public-page`}
               className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
@@ -382,6 +405,48 @@ export function EventDetailView({ eventId }: { eventId: string }) {
             </div>
           )}
         </form>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <AlertTriangle className="w-4 h-4 text-amber-500" /> Operational Alerts
+            </h2>
+            {alerts.length === 0 ? (
+              <p className="mt-3 text-xs text-slate-500">No operational alerts for this event.</p>
+            ) : (
+              <ul className="mt-3 space-y-2 text-xs">
+                {alerts.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+                    <span>{a.message}</span>
+                    <Link href={a.actionHref} className="font-semibold underline shrink-0">
+                      Open
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <History className="w-4 h-4 text-blue-600" /> Event Activity Timeline
+            </h2>
+            {activity.length === 0 ? (
+              <p className="mt-3 text-xs text-slate-500">No activity recorded yet.</p>
+            ) : (
+              <ul className="mt-3 space-y-2 max-h-56 overflow-y-auto text-xs">
+                {activity.map((item) => (
+                  <li key={item.id} className="border-b border-slate-100 pb-2 last:border-0">
+                    <div className="font-medium text-slate-800">{item.action.replace(/^EVENT_/, '').replace(/_/g, ' ')}</div>
+                    <div className="text-slate-500">
+                      {item.actorName ?? item.actorEmail ?? 'System'} · {new Date(item.occurredAt).toLocaleString()}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
     </div>
   );
 }
