@@ -323,6 +323,101 @@ export const createSessionBodySchema = z
 
 export const updateSessionBodySchema = createSessionBodySchema.partial().strict();
 
+export const createTrackBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    slug: z.string().trim().min(2).max(63).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    colorHex: hexColor.nullable().optional(),
+    sortOrder: z.number().int().min(0).max(1000).optional(),
+  })
+  .strict();
+
+export const updateTrackBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    colorHex: hexColor.nullable().optional(),
+    status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
+    sortOrder: z.number().int().min(0).max(1000).optional(),
+  })
+  .strict();
+
+const speakerSocialLinksSchema = z
+  .object({
+    linkedin: safeHttpsUrl.nullable().optional(),
+    x: safeHttpsUrl.nullable().optional(),
+    github: safeHttpsUrl.nullable().optional(),
+    youtube: safeHttpsUrl.nullable().optional(),
+  })
+  .strict();
+
+export const createSpeakerProfileBodySchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(160),
+    title: z.string().trim().max(140).nullable().optional(),
+    organization: z.string().trim().max(160).nullable().optional(),
+    bio: z.string().trim().max(5000).nullable().optional(),
+    websiteUrl: safeHttpsUrl.nullable().optional(),
+    photoFileId: z.string().uuid().nullable().optional(),
+    socialLinks: speakerSocialLinksSchema.optional(),
+    expertiseTags: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
+    privateEmail: z.string().trim().email().max(255).nullable().optional(),
+    privateNotes: z.string().trim().max(2000).nullable().optional(),
+  })
+  .strict();
+
+export const updateSpeakerProfileBodySchema = createSpeakerProfileBodySchema
+  .extend({ status: z.enum(['ACTIVE', 'ARCHIVED']).optional() })
+  .partial()
+  .strict();
+
+export const addEventSpeakerBodySchema = z
+  .object({
+    speakerProfileId: z.string().uuid().nullable().optional(),
+    fullName: z.string().trim().min(2).max(160).optional(),
+    title: z.string().trim().max(140).nullable().optional(),
+    organization: z.string().trim().max(160).nullable().optional(),
+    bio: z.string().trim().max(5000).nullable().optional(),
+    websiteUrl: safeHttpsUrl.nullable().optional(),
+    photoFileId: z.string().uuid().nullable().optional(),
+    socialLinks: speakerSocialLinksSchema.optional(),
+    expertiseTags: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
+    privateNotes: z.string().trim().max(2000).nullable().optional(),
+    isFeatured: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).max(1000).optional(),
+  })
+  .strict();
+
+export const updateEventSpeakerBodySchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(160).optional(),
+    title: z.string().trim().max(140).nullable().optional(),
+    organization: z.string().trim().max(160).nullable().optional(),
+    bio: z.string().trim().max(5000).nullable().optional(),
+    websiteUrl: safeHttpsUrl.nullable().optional(),
+    isFeatured: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).max(1000).optional(),
+    privateNotes: z.string().trim().max(2000).nullable().optional(),
+  })
+  .strict();
+
+export const setSessionSpeakersBodySchema = z
+  .object({
+    speakers: z
+      .array(
+        z
+          .object({
+            speakerId: z.string().uuid(),
+            speakerRole: z.enum(['KEYNOTE', 'SPEAKER', 'MODERATOR', 'PANELIST', 'HOST']).optional(),
+            sortOrder: z.number().int().min(0).max(100).optional(),
+          })
+          .strict()
+      )
+      .max(20),
+  })
+  .strict();
+
 export type CreateEventInput = z.infer<typeof createEventBodySchema>;
 export type UpdateEventInput = z.infer<typeof updateEventBodySchema>;
 export type CreateEventCategoryInput = z.infer<typeof createEventCategoryBodySchema>;

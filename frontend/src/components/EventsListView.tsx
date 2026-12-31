@@ -163,6 +163,12 @@ export function EventsListView() {
           </div>
           <div className="flex items-center gap-3">
             <Link
+              href="/speakers"
+              className="text-xs font-medium text-slate-600 hover:text-slate-900"
+            >
+              Speakers
+            </Link>
+            <Link
               href="/venues"
               className="text-xs font-medium text-slate-600 hover:text-slate-900"
             >

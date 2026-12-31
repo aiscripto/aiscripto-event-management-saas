@@ -8,20 +8,27 @@ import { asyncHandler } from '../middleware/error-handler.ts';
 import { createTenantGuards, type TenantAuthenticatedRequest } from '../tenancy/middleware.ts';
 import type { TenantService } from '../tenancy/service.ts';
 import {
+  addEventSpeakerBodySchema,
   cancelEventBodySchema,
   createEventBodySchema,
   createEventCategoryBodySchema,
   createSessionBodySchema,
+  createSpeakerProfileBodySchema,
+  createTrackBodySchema,
   createVenueBodySchema,
   createVenueRoomBodySchema,
   eventReasonBodySchema,
   publishEventBodySchema,
   schedulePublishBodySchema,
+  setSessionSpeakersBodySchema,
   transitionEventStatusBodySchema,
   unpublishEventBodySchema,
   updateEventBodySchema,
+  updateEventSpeakerBodySchema,
   updateRegistrationStatusBodySchema,
   updateSessionBodySchema,
+  updateSpeakerProfileBodySchema,
+  updateTrackBodySchema,
   updateVenueBodySchema,
   updateVenueRoomBodySchema,
   uploadEventMediaBodySchema,
@@ -664,7 +671,225 @@ export function registerEventRoutes(
     })
   );
 
+  // ---------------------------------------------------------------------------
+  // Event Tracks, Speakers & Agenda Routes (PROMPT 045)
+  // ---------------------------------------------------------------------------
+
+  router.get(
+    '/:eventId/tracks',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const tracks = await eventService.program.listTracks(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { tracks }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.post(
+    '/:eventId/tracks',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const input = parseBodyOrThrow(createTrackBodySchema, req.body);
+      const track = await eventService.program.createTrack(req.tenantContext!, eid.data, input, extractMeta(req));
+      res.status(201).json({ data: { track }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.patch(
+    '/:eventId/tracks/:trackId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const tid = uuidParamSchema.safeParse(req.params['trackId']);
+      if (!eid.success || !tid.success) throw new ValidationError([{ field: 'trackId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const patch = parseBodyOrThrow(updateTrackBodySchema, req.body);
+      const track = await eventService.program.updateTrack(req.tenantContext!, eid.data, tid.data, patch, extractMeta(req));
+      res.status(200).json({ data: { track }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.delete(
+    '/:eventId/tracks/:trackId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const tid = uuidParamSchema.safeParse(req.params['trackId']);
+      if (!eid.success || !tid.success) throw new ValidationError([{ field: 'trackId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const result = await eventService.program.deleteTrack(req.tenantContext!, eid.data, tid.data, extractMeta(req));
+      res.status(200).json({ data: result, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.get(
+    '/:eventId/speakers',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const speakers = await eventService.program.listEventSpeakers(req.tenantContext!, eid.data);
+      res.status(200).json({ data: { speakers }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.post(
+    '/:eventId/speakers',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const input = parseBodyOrThrow(addEventSpeakerBodySchema, req.body);
+      const speaker = await eventService.program.addSpeakerToEvent(req.tenantContext!, eid.data, input, extractMeta(req));
+      res.status(201).json({ data: { speaker }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.patch(
+    '/:eventId/speakers/:speakerId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['speakerId']);
+      if (!eid.success || !sid.success) throw new ValidationError([{ field: 'speakerId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const patch = parseBodyOrThrow(updateEventSpeakerBodySchema, req.body);
+      const speaker = await eventService.program.updateEventSpeaker(req.tenantContext!, eid.data, sid.data, patch, extractMeta(req));
+      res.status(200).json({ data: { speaker }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.delete(
+    '/:eventId/speakers/:speakerId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['speakerId']);
+      if (!eid.success || !sid.success) throw new ValidationError([{ field: 'speakerId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const result = await eventService.program.removeSpeakerFromEvent(req.tenantContext!, eid.data, sid.data, extractMeta(req));
+      res.status(200).json({ data: result, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.put(
+    '/:eventId/sessions/:sessionId/speakers',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      const sid = uuidParamSchema.safeParse(req.params['sessionId']);
+      if (!eid.success || !sid.success) throw new ValidationError([{ field: 'sessionId', rule: 'INVALID_UUID', message: 'Invalid UUID.' }]);
+      const input = parseBodyOrThrow(setSessionSpeakersBodySchema, req.body);
+      const speakers = await eventService.program.setSessionSpeakers(
+        req.tenantContext!,
+        eid.data,
+        sid.data,
+        input.speakers,
+        extractMeta(req)
+      );
+      res.status(200).json({ data: { speakers }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  router.get(
+    '/:eventId/agenda',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const eid = uuidParamSchema.safeParse(req.params['eventId']);
+      if (!eid.success) throw new ValidationError([{ field: 'eventId', rule: 'INVALID_UUID', message: 'Invalid eventId.' }]);
+      const trackId = typeof req.query['trackId'] === 'string' ? req.query['trackId'] : undefined;
+      const agenda = await eventService.program.getEventAgenda(req.tenantContext!, eid.data, { trackId });
+      res.status(200).json({ data: { agenda }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
   app.use('/api/v1/tenants/current/events', router);
+
+  // Reusable Organization Speaker Directory
+  const speakerRouter = Router();
+  speakerRouter.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  speakerRouter.get(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const q = typeof req.query['q'] === 'string' ? req.query['q'] : undefined;
+      const includeArchived = req.query['includeArchived'] === 'true';
+      const speakers = await eventService.program.listSpeakerProfiles(req.tenantContext!, { q, includeArchived });
+      res.status(200).json({ data: { speakers }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  speakerRouter.post(
+    '/',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(createSpeakerProfileBodySchema, req.body);
+      const speaker = await eventService.program.createSpeakerProfile(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({ data: { speaker }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  speakerRouter.patch(
+    '/:profileId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('event', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const pid = uuidParamSchema.safeParse(req.params['profileId']);
+      if (!pid.success) throw new ValidationError([{ field: 'profileId', rule: 'INVALID_UUID', message: 'Invalid profileId.' }]);
+      const patch = parseBodyOrThrow(updateSpeakerProfileBodySchema, req.body);
+      const speaker = await eventService.program.updateSpeakerProfile(req.tenantContext!, pid.data, patch, extractMeta(req));
+      res.status(200).json({ data: { speaker }, meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' } });
+    })
+  );
+
+  app.use('/api/v1/tenants/current/speakers', speakerRouter);
+
+  // Public Event Agenda Projection (Read-only, respects PUBLISHED & PUBLIC/UNLISTED visibility)
+  app.get(
+    '/api/v1/public/events/:orgSlug/:eventSlug/agenda',
+    (_req, res, next) => {
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+      next();
+    },
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '');
+      const eventSlug = String(req.params['eventSlug'] ?? '');
+      const trackId = typeof req.query['trackId'] === 'string' ? req.query['trackId'] : undefined;
+      const agenda = await eventService.program.getPublicEventAgenda(orgSlug, eventSlug, { trackId });
+      res.status(200).json({
+        data: { agenda },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
 
   // ---------------------------------------------------------------------------
   // Organization-Scoped Venues & Rooms Routes (PROMPT 044)
