@@ -27,6 +27,10 @@ import {
   type FormThemeTokens,
 } from './theme-presets.ts';
 import {
+  PLATFORM_FORM_TEMPLATES,
+  type FormTemplateSchemaSnapshot,
+} from './template-catalog.ts';
+import {
   validateFormLogicRules,
   validateSubmissionWithLogic,
   type FormLogicRuleInput,
@@ -150,6 +154,31 @@ export interface FormLogicRuleRecord {
   readonly isEnabled: boolean;
 }
 
+export interface FormTemplateRecord {
+  readonly id: string;
+  readonly tenantId: string | null;
+  readonly slug: string;
+  readonly name: string;
+  readonly category: string;
+  readonly formKind: string;
+  readonly description: string | null;
+  readonly isPlatformTemplate: boolean;
+  readonly isFeatured: boolean;
+  readonly schemaJson: FormTemplateSchemaSnapshot;
+  readonly createdAt: Date | null;
+  readonly updatedAt: Date | null;
+}
+
+export interface FormVersionDiff {
+  readonly fromVersionNumber: number;
+  readonly toVersionNumber: number;
+  readonly addedFields: readonly string[];
+  readonly removedFields: readonly string[];
+  readonly modifiedFields: readonly string[];
+  readonly sectionCountDelta: number;
+  readonly ruleCountDelta: number;
+}
+
 export interface FormDetailBundle {
   readonly form: FormRecord;
   readonly sections: readonly FormSectionRecord[];
@@ -209,6 +238,50 @@ export interface FormService {
     meta: AuthRequestMeta
   ): Promise<{ readonly form: FormRecord; readonly version: FormVersionRecord }>;
   listVersions(ctx: TrustedTenantContext, formId: string): Promise<readonly FormVersionRecord[]>;
+  listTemplates(
+    ctx: TrustedTenantContext,
+    query?: { readonly q?: string; readonly category?: string }
+  ): Promise<readonly FormTemplateRecord[]>;
+  createTemplateFromForm(
+    ctx: TrustedTenantContext,
+    formId: string,
+    input: { readonly name: string; readonly category: string; readonly description?: string | null },
+    meta: AuthRequestMeta
+  ): Promise<FormTemplateRecord>;
+  createFormFromTemplate(
+    ctx: TrustedTenantContext,
+    templateId: string,
+    input: { readonly title?: string; readonly eventId?: string | null },
+    meta: AuthRequestMeta
+  ): Promise<FormDetailBundle>;
+  duplicateTemplate(
+    ctx: TrustedTenantContext,
+    templateId: string,
+    meta: AuthRequestMeta
+  ): Promise<FormTemplateRecord>;
+  deleteTemplate(
+    ctx: TrustedTenantContext,
+    templateId: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly deleted: true; readonly templateId: string }>;
+  duplicateForm(
+    ctx: TrustedTenantContext,
+    formId: string,
+    input: { readonly title?: string },
+    meta: AuthRequestMeta
+  ): Promise<FormDetailBundle>;
+  restoreVersionAsDraft(
+    ctx: TrustedTenantContext,
+    formId: string,
+    versionId: string,
+    meta: AuthRequestMeta
+  ): Promise<FormDetailBundle>;
+  compareVersions(
+    ctx: TrustedTenantContext,
+    formId: string,
+    fromVersionId: string,
+    toVersionId: string
+  ): Promise<FormVersionDiff>;
   getVersionById(
     ctx: TrustedTenantContext,
     formId: string,
@@ -2241,6 +2314,688 @@ export function createFormService(deps: {
           bundle.sections.map((s) => ({ sectionKey: s.sectionKey, sectionType: s.sectionType })),
           answers
         );
+      });
+    },
+
+    async listTemplates(ctx, query) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const rows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            tenant_id: string | null;
+            slug: string;
+            name: string;
+            category: string;
+            form_kind: string;
+            description: string | null;
+            schema_jsonb: FormTemplateSchemaSnapshot;
+            is_featured: boolean;
+            created_at: Date;
+            updated_at: Date;
+          }>
+        >`
+          SELECT "id", "tenant_id", "slug"::text AS "slug", "name", "category", "form_kind",
+                 "description", "schema_jsonb", "is_featured", "created_at", "updated_at"
+          FROM "form_templates"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+          ORDER BY "updated_at" DESC
+        `;
+        const orgTemplates: FormTemplateRecord[] = rows.map((r) => ({
+          id: r.id,
+          tenantId: r.tenant_id,
+          slug: r.slug,
+          name: r.name,
+          category: r.category,
+          formKind: r.form_kind,
+          description: r.description,
+          isPlatformTemplate: false,
+          isFeatured: r.is_featured,
+          schemaJson: r.schema_jsonb,
+          createdAt: new Date(r.created_at),
+          updatedAt: new Date(r.updated_at),
+        }));
+        const platformTemplates: FormTemplateRecord[] = PLATFORM_FORM_TEMPLATES.map((t) => ({
+          id: t.id,
+          tenantId: null,
+          slug: t.slug,
+          name: t.name,
+          category: t.category,
+          formKind: t.formKind,
+          description: t.description,
+          isPlatformTemplate: true,
+          isFeatured: t.isFeatured,
+          schemaJson: t.schemaJson,
+          createdAt: null,
+          updatedAt: null,
+        }));
+        const all = [...orgTemplates, ...platformTemplates];
+        const q = query?.q?.trim().toLowerCase();
+        const cat = query?.category?.trim().toLowerCase();
+        return all.filter((t) => {
+          if (cat && t.category.toLowerCase() !== cat) return false;
+          if (
+            q &&
+            !t.name.toLowerCase().includes(q) &&
+            !(t.description ?? '').toLowerCase().includes(q) &&
+            !t.category.toLowerCase().includes(q)
+          ) {
+            return false;
+          }
+          return true;
+        });
+      });
+    },
+
+    async createTemplateFromForm(ctx, formId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'create' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+      const now = new Date();
+      const tplId = generateUuidV7();
+      const slug = `${normalizeFormSlug(input.name)}-${Date.now().toString(36)}`;
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        const secKeyById = new Map(bundle.sections.map((s) => [s.id, s.sectionKey]));
+        const snapshot: FormTemplateSchemaSnapshot = {
+          sections: bundle.sections.map((s) => ({
+            sectionKey: s.sectionKey,
+            parentSectionKey: s.parentSectionId ? secKeyById.get(s.parentSectionId) ?? null : null,
+            title: s.title,
+            description: s.description,
+            sectionType: (s.sectionType === 'SECTION' ? 'SECTION' : 'PAGE') as 'PAGE' | 'SECTION',
+            pageIndex: s.pageIndex,
+            sortOrder: s.sortOrder,
+            layout: s.layout,
+          })),
+          fields: bundle.fields.map((f) => ({
+            fieldKey: f.fieldKey,
+            sectionKey: f.sectionId ? secKeyById.get(f.sectionId) ?? 'page-1' : 'page-1',
+            fieldType: f.fieldType,
+            label: f.label,
+            isRequired: f.isRequired,
+            isHiddenDefault: f.isHiddenDefault,
+            piiClassification: f.piiClassification as 'NONE' | 'LOW' | 'PII' | 'SENSITIVE_PII',
+            validation: f.validation,
+            options: Array.isArray(f.options)
+              ? (f.options as Array<{ value: string; label: string }>)
+              : null,
+            sortOrder: f.sortOrder,
+          })),
+          settings: bundle.form.settingsJson,
+          logicRules: bundle.logicRules.map((r) => ({
+            ruleKey: r.ruleKey,
+            ruleType: r.ruleType,
+            conditionAst: r.conditionAst,
+            action: r.action,
+            priority: r.priority,
+            isEnabled: r.isEnabled,
+          })),
+        };
+
+        await tx.$executeRaw`
+          INSERT INTO "form_templates" (
+            "id", "tenant_id", "slug", "name", "category", "form_kind",
+            "description", "schema_jsonb", "is_featured", "created_at", "updated_at"
+          ) VALUES (
+            ${tplId}::uuid, ${ctx.tenantId}::uuid, ${slug}::citext, ${input.name},
+            ${input.category}, ${bundle.form.formKind}, ${input.description ?? bundle.form.description ?? null},
+            ${JSON.stringify(snapshot)}::jsonb, false, ${now}, ${now}
+          )
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_TEMPLATE_CREATED', 'FORM_TEMPLATE', ${tplId}::uuid,
+            ${JSON.stringify({ sourceFormId: formId, name: input.name })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return {
+          id: tplId,
+          tenantId: ctx.tenantId,
+          slug,
+          name: input.name,
+          category: input.category,
+          formKind: bundle.form.formKind,
+          description: input.description ?? bundle.form.description ?? null,
+          isPlatformTemplate: false,
+          isFeatured: false,
+          schemaJson: snapshot,
+          createdAt: now,
+          updatedAt: now,
+        };
+      });
+    },
+
+    async createFormFromTemplate(ctx, templateId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'create' }, logger);
+      ensureConfigured();
+      const now = new Date();
+
+      const platformTpl = PLATFORM_FORM_TEMPLATES.find(
+        (t) => t.id === templateId || t.slug === templateId
+      );
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        let tplName = platformTpl?.name ?? 'New Form';
+        let tplFormKind = platformTpl?.formKind ?? 'CLASSIC';
+        let tplDesc = platformTpl?.description ?? null;
+        let tplSchema: FormTemplateSchemaSnapshot | undefined = platformTpl?.schemaJson;
+        let dbTemplateId: string | null = null;
+
+        if (!platformTpl) {
+          if (!isValidEntityUuid(templateId)) throw new NotFoundError('Form template not found.');
+          const rows = await tx.$queryRaw<
+            Array<{ id: string; name: string; form_kind: string; description: string | null; schema_jsonb: FormTemplateSchemaSnapshot }>
+          >`
+            SELECT "id", "name", "form_kind", "description", "schema_jsonb"
+            FROM "form_templates"
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${templateId}::uuid
+            LIMIT 1
+          `;
+          const found = rows[0];
+          if (!found) throw new NotFoundError('Form template not found.');
+          dbTemplateId = found.id;
+          tplName = found.name;
+          tplFormKind = found.form_kind as typeof tplFormKind;
+          tplDesc = found.description;
+          tplSchema = found.schema_jsonb;
+        }
+
+        const workspaceId = await resolveWorkspaceId(tx, ctx);
+        const formId = generateUuidV7();
+        const title = input.title?.trim() || `${tplName} (${now.toISOString().slice(0, 10)})`;
+        const slug = `${normalizeFormSlug(title)}-${Date.now().toString(36)}`;
+        const schema = tplSchema ?? { sections: [], fields: [] };
+
+        await tx.$executeRaw`
+          INSERT INTO "forms" (
+            "id", "tenant_id", "workspace_id", "event_id", "template_id",
+            "slug", "title", "description", "form_kind", "status", "visibility",
+            "draft_schema_jsonb", "settings_jsonb", "created_by_user_id", "created_at", "updated_at"
+          ) VALUES (
+            ${formId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid,
+            ${input.eventId ?? null}::uuid, ${dbTemplateId}::uuid,
+            ${slug}::citext, ${title}, ${tplDesc}, ${tplFormKind}, 'DRAFT', 'PUBLIC',
+            ${JSON.stringify({ sections: schema.sections, fields: schema.fields })}::jsonb,
+            ${JSON.stringify(schema.settings ?? {})}::jsonb,
+            ${ctx.userId}::uuid, ${now}, ${now}
+          )
+        `;
+
+        const sectionIdByKey = new Map<string, string>();
+        for (const s of schema.sections) sectionIdByKey.set(s.sectionKey, generateUuidV7());
+        const orderedSections = [...schema.sections].sort((a, b) =>
+          a.sectionType === 'PAGE' && b.sectionType !== 'PAGE' ? -1 : 1
+        );
+        for (const s of orderedSections) {
+          const sId = sectionIdByKey.get(s.sectionKey)!;
+          const pId = s.parentSectionKey ? sectionIdByKey.get(s.parentSectionKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_sections" (
+              "id", "tenant_id", "workspace_id", "form_id", "parent_section_id",
+              "section_key", "title", "description", "section_type", "page_index", "sort_order", "layout_jsonb"
+            ) VALUES (
+              ${sId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid, ${formId}::uuid, ${pId}::uuid,
+              ${s.sectionKey}, ${s.title}, ${s.description ?? null}, ${s.sectionType},
+              ${s.pageIndex}, ${s.sortOrder}, ${JSON.stringify(s.layout ?? {})}::jsonb
+            )
+          `;
+        }
+
+        for (const f of schema.fields) {
+          const fId = generateUuidV7();
+          const sId = f.sectionKey ? sectionIdByKey.get(f.sectionKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_fields" (
+              "id", "tenant_id", "workspace_id", "form_id", "section_id",
+              "field_key", "field_type", "label", "is_required", "is_hidden_default",
+              "pii_classification", "validation_jsonb", "options_jsonb", "sort_order"
+            ) VALUES (
+              ${fId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid, ${formId}::uuid, ${sId}::uuid,
+              ${f.fieldKey}, ${f.fieldType}, ${f.label}, ${f.isRequired}, ${f.isHiddenDefault ?? false},
+              ${f.piiClassification ?? 'NONE'}, ${JSON.stringify(f.validation ?? {})}::jsonb,
+              ${f.options ? JSON.stringify(f.options) : null}::jsonb, ${f.sortOrder}
+            )
+          `;
+        }
+
+        for (const r of schema.logicRules ?? []) {
+          const rule = r as Partial<FormLogicRuleInput>;
+          if (!rule.ruleKey || !rule.conditionAst || !rule.action) continue;
+          await tx.$executeRaw`
+            INSERT INTO "form_logic_rules" (
+              "id", "tenant_id", "workspace_id", "form_id",
+              "rule_key", "rule_type", "condition_ast_jsonb", "action_jsonb",
+              "priority", "is_enabled", "created_at", "updated_at"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid, ${formId}::uuid,
+              ${rule.ruleKey}, ${rule.ruleType ?? rule.action.type},
+              ${JSON.stringify(rule.conditionAst)}::jsonb, ${JSON.stringify(rule.action)}::jsonb,
+              ${rule.priority ?? 0}, ${rule.isEnabled ?? true}, ${now}, ${now}
+            )
+          `;
+        }
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_CREATED_FROM_TEMPLATE', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ templateId, title })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return loadBundle(tx, ctx.tenantId, formId);
+      });
+    },
+
+    async duplicateTemplate(ctx, templateId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'create' }, logger);
+      ensureConfigured();
+      const now = new Date();
+      const tplId = generateUuidV7();
+      const platformTpl = PLATFORM_FORM_TEMPLATES.find(
+        (t) => t.id === templateId || t.slug === templateId
+      );
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        let name = platformTpl?.name ?? '';
+        let category = platformTpl?.category ?? 'General Data Collection';
+        let formKind = platformTpl?.formKind ?? 'CLASSIC';
+        let description: string | null = platformTpl?.description ?? null;
+        let schemaJson: FormTemplateSchemaSnapshot | undefined = platformTpl?.schemaJson;
+
+        if (!platformTpl) {
+          if (!isValidEntityUuid(templateId)) throw new NotFoundError('Form template not found.');
+          const rows = await tx.$queryRaw<
+            Array<{ name: string; category: string; form_kind: string; description: string | null; schema_jsonb: FormTemplateSchemaSnapshot }>
+          >`
+            SELECT "name", "category", "form_kind", "description", "schema_jsonb"
+            FROM "form_templates"
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${templateId}::uuid
+            LIMIT 1
+          `;
+          const found = rows[0];
+          if (!found) throw new NotFoundError('Form template not found.');
+          name = found.name;
+          category = found.category;
+          formKind = found.form_kind as typeof formKind;
+          description = found.description;
+          schemaJson = found.schema_jsonb;
+        }
+
+        const copyName = `${name} (Copy)`;
+        const slug = `${normalizeFormSlug(copyName)}-${Date.now().toString(36)}`;
+        await tx.$executeRaw`
+          INSERT INTO "form_templates" (
+            "id", "tenant_id", "slug", "name", "category", "form_kind",
+            "description", "schema_jsonb", "is_featured", "created_at", "updated_at"
+          ) VALUES (
+            ${tplId}::uuid, ${ctx.tenantId}::uuid, ${slug}::citext, ${copyName},
+            ${category}, ${formKind}, ${description},
+            ${JSON.stringify(schemaJson)}::jsonb, false, ${now}, ${now}
+          )
+        `;
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_TEMPLATE_DUPLICATED', 'FORM_TEMPLATE', ${tplId}::uuid,
+            ${JSON.stringify({ sourceTemplateId: templateId })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return {
+          id: tplId,
+          tenantId: ctx.tenantId,
+          slug,
+          name: copyName,
+          category,
+          formKind,
+          description,
+          isPlatformTemplate: false,
+          isFeatured: false,
+          schemaJson: schemaJson!,
+          createdAt: now,
+          updatedAt: now,
+        };
+      });
+    },
+
+    async deleteTemplate(ctx, templateId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'delete' }, logger);
+      ensureConfigured();
+      if (PLATFORM_FORM_TEMPLATES.some((t) => t.id === templateId || t.slug === templateId)) {
+        throw new ForbiddenError('Platform-managed templates cannot be deleted.');
+      }
+      if (!isValidEntityUuid(templateId)) throw new NotFoundError('Form template not found.');
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const deleted = await tx.$executeRaw`
+          DELETE FROM "form_templates"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${templateId}::uuid
+        `;
+        if (deleted === 0) throw new NotFoundError('Form template not found.');
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_TEMPLATE_DELETED', 'FORM_TEMPLATE', ${templateId}::uuid,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return { deleted: true as const, templateId };
+      });
+    },
+
+    async duplicateForm(ctx, formId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'create' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+      const now = new Date();
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const src = await loadBundle(tx, ctx.tenantId, formId);
+        const newFormId = generateUuidV7();
+        const title = input.title?.trim() || `${src.form.title} (Copy)`;
+        const slug = `${normalizeFormSlug(title)}-${Date.now().toString(36)}`;
+
+        await tx.$executeRaw`
+          INSERT INTO "forms" (
+            "id", "tenant_id", "workspace_id", "event_id", "theme_id", "template_id",
+            "slug", "title", "description", "form_kind", "status", "visibility",
+            "draft_schema_jsonb", "settings_jsonb", "submission_limit", "requires_captcha",
+            "allow_save_continue", "created_by_user_id", "created_at", "updated_at"
+          ) VALUES (
+            ${newFormId}::uuid, ${ctx.tenantId}::uuid, ${src.form.workspaceId}::uuid,
+            NULL::uuid, ${src.form.themeId}::uuid, ${src.form.templateId}::uuid,
+            ${slug}::citext, ${title}, ${src.form.description}, ${src.form.formKind},
+            'DRAFT', ${src.form.visibility}, ${JSON.stringify(src.form.draftSchemaJson)}::jsonb,
+            ${JSON.stringify(src.form.settingsJson)}::jsonb, ${src.form.submissionLimit},
+            ${src.form.requiresCaptcha}, ${src.form.allowSaveContinue},
+            ${ctx.userId}::uuid, ${now}, ${now}
+          )
+        `;
+
+        const sectionIdMap = new Map<string, string>();
+        for (const s of src.sections) sectionIdMap.set(s.id, generateUuidV7());
+        const orderedSections = [...src.sections].sort((a, b) =>
+          a.sectionType === 'PAGE' && b.sectionType !== 'PAGE' ? -1 : 1
+        );
+        for (const s of orderedSections) {
+          const newSecId = sectionIdMap.get(s.id)!;
+          const newParentId = s.parentSectionId ? sectionIdMap.get(s.parentSectionId) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_sections" (
+              "id", "tenant_id", "workspace_id", "form_id", "parent_section_id",
+              "section_key", "title", "description", "section_type", "page_index", "sort_order", "layout_jsonb"
+            ) VALUES (
+              ${newSecId}::uuid, ${ctx.tenantId}::uuid, ${src.form.workspaceId}::uuid, ${newFormId}::uuid,
+              ${newParentId}::uuid, ${s.sectionKey}, ${s.title}, ${s.description},
+              ${s.sectionType}, ${s.pageIndex}, ${s.sortOrder}, ${JSON.stringify(s.layout)}::jsonb
+            )
+          `;
+        }
+
+        for (const f of src.fields) {
+          const newFldId = generateUuidV7();
+          const newSecId = f.sectionId ? sectionIdMap.get(f.sectionId) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_fields" (
+              "id", "tenant_id", "workspace_id", "form_id", "section_id",
+              "field_key", "field_type", "label", "is_required", "is_hidden_default",
+              "pii_classification", "is_indexed_for_bi", "validation_jsonb", "options_jsonb", "sort_order"
+            ) VALUES (
+              ${newFldId}::uuid, ${ctx.tenantId}::uuid, ${src.form.workspaceId}::uuid, ${newFormId}::uuid,
+              ${newSecId}::uuid, ${f.fieldKey}, ${f.fieldType}, ${f.label}, ${f.isRequired},
+              ${f.isHiddenDefault}, ${f.piiClassification}, ${f.isIndexedForBi},
+              ${JSON.stringify(f.validation)}::jsonb,
+              ${f.options ? JSON.stringify(f.options) : null}::jsonb, ${f.sortOrder}
+            )
+          `;
+        }
+
+        for (const r of src.logicRules) {
+          await tx.$executeRaw`
+            INSERT INTO "form_logic_rules" (
+              "id", "tenant_id", "workspace_id", "form_id",
+              "rule_key", "rule_type", "condition_ast_jsonb", "action_jsonb",
+              "priority", "is_enabled", "created_at", "updated_at"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${ctx.tenantId}::uuid, ${src.form.workspaceId}::uuid, ${newFormId}::uuid,
+              ${r.ruleKey}, ${r.ruleType}, ${JSON.stringify(r.conditionAst)}::jsonb,
+              ${JSON.stringify(r.action)}::jsonb, ${r.priority}, ${r.isEnabled}, ${now}, ${now}
+            )
+          `;
+        }
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_DUPLICATED', 'FORM', ${newFormId}::uuid,
+            ${JSON.stringify({ sourceFormId: formId, title })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return loadBundle(tx, ctx.tenantId, newFormId);
+      });
+    },
+
+    async restoreVersionAsDraft(ctx, formId, versionId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId) || !isValidEntityUuid(versionId)) {
+        throw new NotFoundError('Form version not found.');
+      }
+      const now = new Date();
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const form = await loadFormRow(tx, ctx.tenantId, formId);
+        const verRows = await tx.$queryRaw<
+          Array<{ id: string; version_number: number; schema_jsonb: Record<string, unknown> }>
+        >`
+          SELECT "id", "version_number", "schema_jsonb"
+          FROM "form_versions"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid AND "id" = ${versionId}::uuid
+          LIMIT 1
+        `;
+        const ver = verRows[0];
+        if (!ver) throw new NotFoundError('Form version not found.');
+
+        const snap = ver.schema_jsonb as {
+          sections?: Array<{
+            id?: string;
+            sectionKey: string;
+            parentSectionId?: string | null;
+            parentSectionKey?: string | null;
+            title: string;
+            description?: string | null;
+            sectionType: string;
+            pageIndex: number;
+            sortOrder: number;
+            layout?: Record<string, unknown>;
+          }>;
+          fields?: Array<{
+            fieldKey: string;
+            sectionId?: string | null;
+            sectionKey?: string | null;
+            fieldType: string;
+            label: string;
+            isRequired: boolean;
+            isHiddenDefault?: boolean;
+            piiClassification?: string;
+            isIndexedForBi?: boolean;
+            validation?: Record<string, unknown>;
+            options?: unknown;
+            sortOrder: number;
+          }>;
+          logicRules?: Array<Partial<FormLogicRuleInput>>;
+          settings?: Record<string, unknown>;
+        };
+
+        await tx.$executeRaw`
+          DELETE FROM "form_logic_rules"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+        await tx.$executeRaw`
+          DELETE FROM "form_fields"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+        await tx.$executeRaw`
+          DELETE FROM "form_sections"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+
+        const sections = snap.sections ?? [];
+        const oldIdToKey = new Map(sections.filter((s) => s.id).map((s) => [s.id!, s.sectionKey]));
+        const newIdByKey = new Map<string, string>();
+        for (const s of sections) newIdByKey.set(s.sectionKey, generateUuidV7());
+
+        const orderedSections = [...sections].sort((a, b) =>
+          a.sectionType === 'PAGE' && b.sectionType !== 'PAGE' ? -1 : 1
+        );
+        for (const s of orderedSections) {
+          const newId = newIdByKey.get(s.sectionKey)!;
+          const parentKey =
+            s.parentSectionKey ?? (s.parentSectionId ? oldIdToKey.get(s.parentSectionId) ?? null : null);
+          const parentId = parentKey ? newIdByKey.get(parentKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_sections" (
+              "id", "tenant_id", "workspace_id", "form_id", "parent_section_id",
+              "section_key", "title", "description", "section_type", "page_index", "sort_order", "layout_jsonb"
+            ) VALUES (
+              ${newId}::uuid, ${ctx.tenantId}::uuid, ${form.workspace_id}::uuid, ${formId}::uuid,
+              ${parentId}::uuid, ${s.sectionKey}, ${s.title}, ${s.description ?? null},
+              ${s.sectionType}, ${s.pageIndex}, ${s.sortOrder}, ${JSON.stringify(s.layout ?? {})}::jsonb
+            )
+          `;
+        }
+
+        for (const f of snap.fields ?? []) {
+          const secKey = f.sectionKey ?? (f.sectionId ? oldIdToKey.get(f.sectionId) ?? null : null);
+          const secId = secKey ? newIdByKey.get(secKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_fields" (
+              "id", "tenant_id", "workspace_id", "form_id", "section_id",
+              "field_key", "field_type", "label", "is_required", "is_hidden_default",
+              "pii_classification", "is_indexed_for_bi", "validation_jsonb", "options_jsonb", "sort_order"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${ctx.tenantId}::uuid, ${form.workspace_id}::uuid, ${formId}::uuid,
+              ${secId}::uuid, ${f.fieldKey}, ${f.fieldType}, ${f.label}, ${f.isRequired},
+              ${f.isHiddenDefault ?? false}, ${f.piiClassification ?? 'NONE'}, ${f.isIndexedForBi ?? false},
+              ${JSON.stringify(f.validation ?? {})}::jsonb,
+              ${f.options ? JSON.stringify(f.options) : null}::jsonb, ${f.sortOrder}
+            )
+          `;
+        }
+
+        for (const r of snap.logicRules ?? []) {
+          if (!r.ruleKey || !r.conditionAst || !r.action) continue;
+          await tx.$executeRaw`
+            INSERT INTO "form_logic_rules" (
+              "id", "tenant_id", "workspace_id", "form_id",
+              "rule_key", "rule_type", "condition_ast_jsonb", "action_jsonb",
+              "priority", "is_enabled", "created_at", "updated_at"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${ctx.tenantId}::uuid, ${form.workspace_id}::uuid, ${formId}::uuid,
+              ${r.ruleKey}, ${r.ruleType ?? r.action.type},
+              ${JSON.stringify(r.conditionAst)}::jsonb, ${JSON.stringify(r.action)}::jsonb,
+              ${r.priority ?? 0}, ${r.isEnabled ?? true}, ${now}, ${now}
+            )
+          `;
+        }
+
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "settings_jsonb" = ${JSON.stringify(snap.settings ?? form.settings_jsonb)}::jsonb,
+              "lock_version" = "lock_version" + 1,
+              "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_VERSION_RESTORED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ versionId, versionNumber: ver.version_number })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return loadBundle(tx, ctx.tenantId, formId);
+      });
+    },
+
+    async compareVersions(ctx, formId, fromVersionId, toVersionId) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId) || !isValidEntityUuid(fromVersionId) || !isValidEntityUuid(toVersionId)) {
+        throw new NotFoundError('Form version not found.');
+      }
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        await loadFormRow(tx, ctx.tenantId, formId);
+        const rows = await tx.$queryRaw<
+          Array<{ id: string; version_number: number; schema_jsonb: Record<string, unknown> }>
+        >`
+          SELECT "id", "version_number", "schema_jsonb"
+          FROM "form_versions"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+            AND "id" IN (${fromVersionId}::uuid, ${toVersionId}::uuid)
+        `;
+        const fromV = rows.find((r) => r.id === fromVersionId);
+        const toV = rows.find((r) => r.id === toVersionId);
+        if (!fromV || !toV) throw new NotFoundError('Form version not found.');
+
+        type SnapShape = {
+          fields?: Array<{ fieldKey: string; fieldType: string; label: string; isRequired: boolean }>;
+          sections?: Array<{ sectionKey: string }>;
+          logicRules?: Array<{ ruleKey: string }>;
+        };
+        const a = fromV.schema_jsonb as SnapShape;
+        const b = toV.schema_jsonb as SnapShape;
+        const mapA = new Map((a.fields ?? []).map((f) => [f.fieldKey, f]));
+        const mapB = new Map((b.fields ?? []).map((f) => [f.fieldKey, f]));
+
+        const addedFields = [...mapB.keys()].filter((k) => !mapA.has(k));
+        const removedFields = [...mapA.keys()].filter((k) => !mapB.has(k));
+        const modifiedFields = [...mapB.keys()].filter((k) => {
+          const fa = mapA.get(k);
+          const fb = mapB.get(k);
+          return fa && fb && (fa.label !== fb.label || fa.fieldType !== fb.fieldType || fa.isRequired !== fb.isRequired);
+        });
+
+        return {
+          fromVersionNumber: Number(fromV.version_number),
+          toVersionNumber: Number(toV.version_number),
+          addedFields,
+          removedFields,
+          modifiedFields,
+          sectionCountDelta: (b.sections?.length ?? 0) - (a.sections?.length ?? 0),
+          ruleCountDelta: (b.logicRules?.length ?? 0) - (a.logicRules?.length ?? 0),
+        };
       });
     },
   };

@@ -16,6 +16,7 @@ import {
   Eye,
   GitBranch,
   GripVertical,
+  History,
   Loader2,
   Palette,
   Plus,
@@ -41,11 +42,16 @@ import { FormFieldPreview } from '@/components/FormFieldPreview';
 import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
 import { FormThemeEditorPanel } from '@/components/FormThemeEditorPanel';
 import { FormRuleEditorPanel } from '@/components/FormRuleEditorPanel';
+import { useRouter } from 'next/navigation';
 import {
   FormSettingsPanel,
   type ExtendedFormSettings,
   type FormAccessRuleState,
 } from '@/components/FormSettingsPanel';
+import {
+  FormVersionsPanel,
+  type FormVersionSummary,
+} from '@/components/FormVersionsPanel';
 import type { FormLogicRule } from '@/lib/form-logic';
 import {
   DEFAULT_THEME_TOKENS,
@@ -87,6 +93,7 @@ type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'conflict';
 const MAX_HISTORY = 40;
 
 export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
+  const router = useRouter();
   const { activeTenant, tenantFetch } = useTenant();
 
   const [loading, setLoading] = useState(true);
@@ -103,6 +110,8 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
   const [themeMode, setThemeMode] = useState(false);
   const [logicMode, setLogicMode] = useState(false);
   const [settingsMode, setSettingsMode] = useState(false);
+  const [versionsMode, setVersionsMode] = useState(false);
+  const [activeVersionId, setActiveVersionId] = useState<string | null>(null);
   const [hasEventId, setHasEventId] = useState(false);
   const [accessRule, setAccessRule] = useState<FormAccessRuleState>({
     accessMode: 'PUBLIC',
@@ -229,6 +238,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         fields,
       };
       setDraft(initial);
+      setActiveVersionId(form.activeVersionId ?? null);
       setHasEventId(Boolean(form.eventId));
       if (json.data.accessRule) {
         setAccessRule({
@@ -872,7 +882,27 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           <button
             type="button"
             onClick={() => {
+              setVersionsMode((v) => !v);
+              setSettingsMode(false);
+              setLogicMode(false);
+              setThemeMode(false);
+              setSelectedFieldKey(null);
+              setSelectedSectionKey(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+              versionsMode
+                ? 'border-blue-600 bg-blue-50 text-blue-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <History className="w-3.5 h-3.5" /> Versions
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setSettingsMode((s) => !s);
+              setVersionsMode(false);
               setLogicMode(false);
               setThemeMode(false);
               setSelectedFieldKey(null);
@@ -1381,7 +1411,54 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
 
           {/* Right: Configuration Panel */}
           <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
-            {settingsMode && !selectedField && !selectedSection ? (
+            {versionsMode && !selectedField && !selectedSection ? (
+              <FormVersionsPanel
+                formId={formId}
+                activeVersionId={activeVersionId}
+                loadVersions={async () => {
+                  const res = await tenantFetch(`/api/v1/tenants/current/forms/${formId}/versions`);
+                  const json = await res.json();
+                  return (json.data?.versions ?? []) as FormVersionSummary[];
+                }}
+                onRestoreVersion={async (versionId) => {
+                  const res = await tenantFetch(
+                    `/api/v1/tenants/current/forms/${formId}/versions/${versionId}/restore`,
+                    { method: 'POST' }
+                  );
+                  if (!res.ok) throw new Error('Failed to restore version.');
+                  await loadForm();
+                }}
+                onCompareVersions={async (fromId, toId) => {
+                  const res = await tenantFetch(
+                    `/api/v1/tenants/current/forms/${formId}/versions/compare?from=${fromId}&to=${toId}`
+                  );
+                  const json = await res.json();
+                  return json.data.diff;
+                }}
+                onSaveAsTemplate={async (name, category) => {
+                  const res = await tenantFetch(
+                    `/api/v1/tenants/current/forms/${formId}/save-as-template`,
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ name, category }),
+                    }
+                  );
+                  if (!res.ok) throw new Error('Failed to save template.');
+                }}
+                onDuplicateForm={async () => {
+                  const res = await tenantFetch(`/api/v1/tenants/current/forms/${formId}/duplicate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({}),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error('Failed to duplicate form.');
+                  router.push(`/forms/${json.data.form.id}/builder`);
+                }}
+                onClose={() => setVersionsMode(false)}
+              />
+            ) : settingsMode && !selectedField && !selectedSection ? (
               <FormSettingsPanel
                 slug={formSlug}
                 status={statusBadge}

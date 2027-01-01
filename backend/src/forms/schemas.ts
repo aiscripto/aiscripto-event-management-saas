@@ -470,6 +470,27 @@ export const submitPublicFormBodySchema = z
   })
   .strict();
 
+export const createTemplateFromFormBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    category: z.string().trim().min(2).max(64),
+    description: z.string().trim().max(1000).nullable().optional(),
+  })
+  .strict();
+
+export const createFormFromTemplateBodySchema = z
+  .object({
+    title: z.string().trim().min(2).max(200).optional(),
+    eventId: z.string().uuid().nullable().optional(),
+  })
+  .strict();
+
+export const duplicateFormBodySchema = z
+  .object({
+    title: z.string().trim().min(2).max(200).optional(),
+  })
+  .strict();
+
 export const upsertFormCollaboratorBodySchema = z
   .object({
     userId: z.string().uuid(),

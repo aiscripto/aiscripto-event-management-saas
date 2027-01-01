@@ -9,7 +9,10 @@ import { createTenantGuards, type TenantAuthenticatedRequest } from '../tenancy/
 import type { TenantService } from '../tenancy/service.ts';
 import {
   createFormBodySchema,
+  createFormFromTemplateBodySchema,
   createFormThemeBodySchema,
+  createTemplateFromFormBodySchema,
+  duplicateFormBodySchema,
   publishFormBodySchema,
   saveFormDraftBodySchema,
   saveFormLogicRulesBodySchema,
@@ -101,6 +104,82 @@ export function registerFormRoutes(
       const bundle = await formService.createForm(req.tenantContext!, input, extractMeta(req));
       res.status(201).json({
         data: bundle,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/templates',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const templates = await formService.listTemplates(req.tenantContext!, {
+        q: typeof req.query['q'] === 'string' ? req.query['q'] : undefined,
+        category: typeof req.query['category'] === 'string' ? req.query['category'] : undefined,
+      });
+      res.status(200).json({
+        data: { templates },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/from-template/:templateId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const templateId = String(req.params['templateId'] ?? '').trim();
+      const input = parseBodyOrThrow(createFormFromTemplateBodySchema, req.body ?? {});
+      const bundle = await formService.createFormFromTemplate(
+        req.tenantContext!,
+        templateId,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: bundle,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/templates/:templateId/duplicate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const templateId = String(req.params['templateId'] ?? '').trim();
+      const template = await formService.duplicateTemplate(
+        req.tenantContext!,
+        templateId,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { template },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/templates/:templateId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'delete'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const templateId = String(req.params['templateId'] ?? '').trim();
+      const result = await formService.deleteTemplate(
+        req.tenantContext!,
+        templateId,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
@@ -318,6 +397,103 @@ export function registerFormRoutes(
             conditionalMessages: result.logic.conditionalMessages,
           },
         },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:formId/save-as-template',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      if (!fid.success) {
+        throw new ValidationError([{ field: 'formId', rule: 'INVALID_UUID', message: 'Invalid form UUID.' }]);
+      }
+      const input = parseBodyOrThrow(createTemplateFromFormBodySchema, req.body);
+      const template = await formService.createTemplateFromForm(
+        req.tenantContext!,
+        fid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: { template },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:formId/duplicate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'create'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      if (!fid.success) {
+        throw new ValidationError([{ field: 'formId', rule: 'INVALID_UUID', message: 'Invalid form UUID.' }]);
+      }
+      const input = parseBodyOrThrow(duplicateFormBodySchema, req.body ?? {});
+      const bundle = await formService.duplicateForm(
+        req.tenantContext!,
+        fid.data,
+        input,
+        extractMeta(req)
+      );
+      res.status(201).json({
+        data: bundle,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:formId/versions/compare',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      const fromId = uuidParamSchema.safeParse(req.query['from']);
+      const toId = uuidParamSchema.safeParse(req.query['to']);
+      if (!fid.success || !fromId.success || !toId.success) {
+        throw new ValidationError([{ field: 'versions', rule: 'INVALID_UUID', message: 'Invalid form or version UUID.' }]);
+      }
+      const diff = await formService.compareVersions(
+        req.tenantContext!,
+        fid.data,
+        fromId.data,
+        toId.data
+      );
+      res.status(200).json({
+        data: { diff },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:formId/versions/:versionId/restore',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      const vid = uuidParamSchema.safeParse(req.params['versionId']);
+      if (!fid.success || !vid.success) {
+        throw new ValidationError([{ field: 'versionId', rule: 'INVALID_UUID', message: 'Invalid form or version UUID.' }]);
+      }
+      const bundle = await formService.restoreVersionAsDraft(
+        req.tenantContext!,
+        fid.data,
+        vid.data,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: bundle,
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
