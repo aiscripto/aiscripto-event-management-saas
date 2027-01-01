@@ -310,7 +310,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-8 w-full">{children}</main>
 
         {/* Unified Platform Workspace Footer */}
         <footer className="border-t border-slate-200 bg-white px-4 sm:px-8 py-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -324,7 +324,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <Link href="/events" className="hover:text-slate-900">
               Events
             </Link>
-            <Link href="/organizations/settings" className="hover:text-slate-900">
+            <Link href="/organizations?tab=settings" className="hover:text-slate-900">
               Settings
             </Link>
             <Link href="/security" className="hover:text-slate-900">
