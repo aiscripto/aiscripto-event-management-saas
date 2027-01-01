@@ -108,6 +108,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: '/?section=workflows', label: 'Workflows', icon: <GitBranch className="w-4 h-4" />, exact: true },
     { href: '/?section=crm', label: 'CRM & Ledger', icon: <Users className="w-4 h-4" />, exact: true },
     { href: '/security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
+  ];
+
+  const deliverablesNav = [
     { href: '/?section=matrix', label: 'Competitor Matrix', icon: <Table2 className="w-4 h-4" />, exact: true },
     { href: '/?section=roadmap', label: 'Roadmap & Vision', icon: <Map className="w-4 h-4" />, exact: true },
   ];
@@ -188,6 +191,30 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Platform Workspace</p>
           <div className="space-y-0.5">
             {platformNav.map((item) => {
+              const active = isActive(item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Phase 01 Deliverables</p>
+          <div className="space-y-0.5">
+            {deliverablesNav.map((item) => {
               const active = isActive(item.href, item.exact);
               return (
                 <Link
