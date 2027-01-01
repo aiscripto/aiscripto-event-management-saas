@@ -1,28 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
-  Building2,
-  Calendar,
-  FileSpreadsheet,
-  GitBranch,
-  KeyRound,
-  LayoutDashboard,
   Loader2,
-  LogOut,
-  Mail,
-  Map,
-  MapPin,
-  Menu,
-  Mic,
-  Plus,
-  Settings,
-  Shield,
-  Table2,
-  UserCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
@@ -239,327 +221,57 @@ export function AuthenticatedWorkspace({
   const navigate = (section: NavSection) => {
     setActiveSection(section);
     setMobileMenuOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      const url = new URL(window.location.href);
+      if (section === 'overview') url.searchParams.delete('section');
+      else url.searchParams.set('section', section);
+      window.history.replaceState({}, '', url.toString());
+    }
   };
 
-  const platformNav: { id: NavSection; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'events', label: 'Events & Ticketing', icon: <Calendar className="w-4 h-4" /> },
-    { id: 'forms', label: 'Form Studio', icon: <FileSpreadsheet className="w-4 h-4" /> },
-    { id: 'workflows', label: 'Workflows', icon: <GitBranch className="w-4 h-4" /> },
-    { id: 'crm', label: 'CRM & Ledger', icon: <Users className="w-4 h-4" /> },
-    { id: 'security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
-  ];
+  const searchParams = useSearchParams();
 
-  const discoveryNav: { id: NavSection; label: string; icon: React.ReactNode }[] = [
-    { id: 'matrix', label: 'Competitor Matrix', icon: <Table2 className="w-4 h-4" /> },
-    { id: 'roadmap', label: 'Roadmap & Vision', icon: <Map className="w-4 h-4" /> },
-  ];
-
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200">
-      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 shrink-0">
-        <button
-          onClick={() => navigate('overview')}
-          className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          EventFlow OS
-        </button>
-        <button
-          onClick={() => setMobileMenuOpen(false)}
-          aria-label="Close navigation"
-          className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="p-4 border-b border-slate-100 space-y-3">
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="tenant-org-select" className="text-xs font-medium text-slate-500">
-              Organization
-            </label>
-            <button
-              type="button"
-              onClick={() => {
-                setNewOrgError(null);
-                setShowCreateOrgModal(true);
-              }}
-              className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
-            >
-              + New
-            </button>
-          </div>
-
-          {tenantsLoading ? (
-            <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-md">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
-              <span>Loading organizations...</span>
-            </div>
-          ) : tenants.length > 0 ? (
-            <select
-              id="tenant-org-select"
-              value={activeTenant?.tenantId ?? ''}
-              disabled={tenantSwitching}
-              onChange={(e) => void switchTenant(e.target.value)}
-              className="w-full px-2.5 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
-            >
-              {tenants.map((t) => (
-                <option key={t.tenantId} value={t.tenantId}>
-                  {t.organizationName} ({t.roleCode})
-                </option>
-              ))}
-            </select>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowCreateOrgModal(true)}
-              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 cursor-pointer"
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Create Organization</span>
-            </button>
-          )}
-        </div>
-
-        {tenantWorkspaces.length > 0 ? (
-          <div>
-            <label htmlFor="workspace-select" className="block text-xs font-medium text-slate-500 mb-1">
-              Workspace
-            </label>
-            <select
-              id="workspace-select"
-              value={activeTenantWorkspace?.id ?? ''}
-              onChange={(e) => selectWorkspace(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
-            >
-              {tenantWorkspaces.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div>
-            <label htmlFor="workspace-select" className="block text-xs font-medium text-slate-500 mb-1.5">
-              Demo Workspace
-            </label>
-            <select
-              id="workspace-select"
-              value={workspaceId}
-              onChange={(e) => setWorkspaceId(e.target.value)}
-              className="w-full px-2.5 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 cursor-pointer"
-            >
-              {WORKSPACES.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Event Management</p>
-          <div className="space-y-0.5">
-            {[
-              { href: '/events', label: 'Events', icon: <Calendar className="w-4 h-4" /> },
-              { href: '/speakers', label: 'Speakers', icon: <Mic className="w-4 h-4" /> },
-              { href: '/venues', label: 'Venues & Rooms', icon: <MapPin className="w-4 h-4" /> },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Organization & Workspace</p>
-          <div className="space-y-0.5">
-            {[
-              { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
-              { href: '/organizations', label: 'Organizations', icon: <Building2 className="w-4 h-4" /> },
-              { href: '/organizations/members', label: 'Members', icon: <Users className="w-4 h-4" /> },
-              { href: '/organizations/teams', label: 'Teams', icon: <UserCheck className="w-4 h-4" /> },
-              { href: '/organizations/invitations', label: 'Invitations', icon: <Mail className="w-4 h-4" /> },
-              { href: '/organizations/roles', label: 'Roles & Permissions', icon: <KeyRound className="w-4 h-4" /> },
-              { href: '/organizations/settings', label: 'Org Settings', icon: <Settings className="w-4 h-4" /> },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Platform Workspace</p>
-          <div className="space-y-0.5">
-            {platformNav.map((item) => {
-              const active = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => navigate(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Phase 01 Deliverables</p>
-          <div className="space-y-0.5">
-            {discoveryNav.map((item) => {
-              const active = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => navigate(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
-
-      <div className="p-4 border-t border-slate-200 flex items-center gap-3 shrink-0">
-        <div
-          aria-hidden="true"
-          className="w-8 h-8 rounded-full bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center text-xs font-semibold shrink-0"
-        >
-          {getUserInitials(user?.profile.fullName ?? '', user?.email ?? '')}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-slate-900 truncate">
-            {user?.profile.fullName || user?.email || 'Authenticated User'}
-          </p>
-          <p className="text-[11px] text-slate-500 truncate">{user?.email}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          aria-label="Sign out"
-          title="Sign out"
-          className="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    const s = searchParams.get('section') as NavSection | null;
+    if (s && s in SECTION_LABELS) {
+      setActiveSection(s);
+    } else if (!s) {
+      setActiveSection(initialSection);
+    }
+  }, [searchParams, initialSection]);
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
-
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/40" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative z-10 w-64 max-w-[80vw] h-full">{sidebarContent}</aside>
+    <div>
+      {tenantError && (
+        <div
+          role="alert"
+          className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+          <span>{tenantError}</span>
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation"
-              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-md"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-500 truncate hidden sm:inline">{activeWorkspace.name}</span>
-              <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
-                /
-              </span>
-              <span className="font-semibold text-slate-900 truncate">
-                {SECTION_LABELS[activeSection]}
-              </span>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => {
-                setActiveSection('events');
-                setShowCreateEventModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>New Event</span>
-            </button>
-          </div>
-        </header>
-
-        <main className="flex-1 p-4 sm:p-8 max-w-[1400px] w-full mx-auto">
-          {tenantError && (
-            <div
-              role="alert"
-              className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{tenantError}</span>
-            </div>
-          )}
-
-          {tenantSwitching ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-600">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-              <p className="text-sm font-medium">Switching organization workspace...</p>
-            </div>
-          ) : activeTenant &&
-          activeTenant.tenantStatus !== 'ACTIVE' &&
-          activeTenant.tenantStatus !== 'TRIAL' &&
-          activeSection !== 'security' ? (
-            <div className="bg-white border border-amber-200 rounded-xl p-8 text-center max-w-lg mx-auto mt-8">
-              <AlertCircle className="w-8 h-8 text-amber-600 mx-auto mb-3" />
-              <h2 className="text-lg font-bold text-slate-900">Organization Unavailable</h2>
-              <p className="mt-2 text-sm text-slate-600">
-                <span className="font-semibold text-slate-900">{activeTenant.organizationName}</span>{' '}
-                is currently in <span className="font-mono">{activeTenant.tenantStatus}</span> status.
-                Switch to another authorized organization or contact platform support.
-              </p>
-            </div>
-          ) : (
-            <div key={tenantScopeKey}>
+      {tenantSwitching ? (
+        <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-600">
+          <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+          <p className="text-sm font-medium">Switching organization workspace...</p>
+        </div>
+      ) : activeTenant &&
+      activeTenant.tenantStatus !== 'ACTIVE' &&
+      activeTenant.tenantStatus !== 'TRIAL' &&
+      activeSection !== 'security' ? (
+        <div className="bg-white border border-amber-200 rounded-xl p-8 text-center max-w-lg mx-auto mt-8">
+          <AlertCircle className="w-8 h-8 text-amber-600 mx-auto mb-3" />
+          <h2 className="text-lg font-bold text-slate-900">Organization Unavailable</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            <span className="font-semibold text-slate-900">{activeTenant.organizationName}</span>{' '}
+            is currently in <span className="font-mono">{activeTenant.tenantStatus}</span> status.
+            Switch to another authorized organization or contact platform support.
+          </p>
+        </div>
+      ) : (
+        <div key={tenantScopeKey}>
           {activeSection === 'overview' && (
             <OverviewView
               workspace={activeWorkspace}
@@ -614,30 +326,8 @@ export function AuthenticatedWorkspace({
           {activeSection === 'matrix' && <CompetitorMatrixView />}
 
           {activeSection === 'roadmap' && <RoadmapView />}
-            </div>
-          )}
-        </main>
-
-        <footer className="border-t border-slate-200 bg-white px-4 sm:px-8 py-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <span>
-            EventFlow OS · {activeTenant?.organizationName || activeWorkspace.name} (PostgreSQL RLS Isolated)
-          </span>
-          <div className="flex items-center gap-4">
-            <Link href="/workspace" className="hover:text-slate-900">
-              Workspace
-            </Link>
-            <Link href="/events" className="hover:text-slate-900">
-              Events
-            </Link>
-            <Link href="/organizations/settings" className="hover:text-slate-900">
-              Settings
-            </Link>
-            <Link href="/security" className="hover:text-slate-900">
-              Security
-            </Link>
-          </div>
-        </footer>
-      </div>
+        </div>
+      )}
 
       {showCreateOrgModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40">

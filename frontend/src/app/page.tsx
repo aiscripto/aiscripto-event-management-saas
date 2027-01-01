@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { AuthenticatedWorkspace } from '@/components/EventFlowApp';
@@ -21,5 +22,9 @@ export default function HomePage() {
     return <LoginView initialMode="login" />;
   }
 
-  return <AuthenticatedWorkspace />;
+  return (
+    <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500">Loading workspace...</div>}>
+      <AuthenticatedWorkspace />
+    </Suspense>
+  );
 }

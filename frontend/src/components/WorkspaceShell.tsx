@@ -6,16 +6,20 @@ import { usePathname } from 'next/navigation';
 import {
   Building2,
   Calendar,
+  FileSpreadsheet,
+  GitBranch,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Mail,
+  Map,
   MapPin,
   Menu,
   Mic,
   Plus,
   Settings,
   Shield,
+  Table2,
   UserCheck,
   Users,
   X,
@@ -34,12 +38,14 @@ const SHELL_ROUTE_PREFIXES = [
 ] as const;
 
 function shouldUseShell(pathname: string): boolean {
+  if (pathname === '/') return true;
   return SHELL_ROUTE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 }
 
 function resolvePageTitle(pathname: string): string {
+  if (pathname === '/') return 'Operations Overview';
   if (pathname === '/events') return 'Events';
   if (pathname === '/events/new') return 'Create Event';
   if (pathname.endsWith('/publishing')) return 'Event Lifecycle & Publishing';
@@ -96,9 +102,14 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   ];
 
   const platformNav = [
-    { href: '/', label: 'Operations Overview', icon: <LayoutDashboard className="w-4 h-4" />, exact: true },
+    { href: '/', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" />, exact: true },
     { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { href: '/?section=forms', label: 'Form Studio', icon: <FileSpreadsheet className="w-4 h-4" />, exact: true },
+    { href: '/?section=workflows', label: 'Workflows', icon: <GitBranch className="w-4 h-4" />, exact: true },
+    { href: '/?section=crm', label: 'CRM & Ledger', icon: <Users className="w-4 h-4" />, exact: true },
     { href: '/security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
+    { href: '/?section=matrix', label: 'Competitor Matrix', icon: <Table2 className="w-4 h-4" />, exact: true },
+    { href: '/?section=roadmap', label: 'Roadmap & Vision', icon: <Map className="w-4 h-4" />, exact: true },
   ];
 
   const isActive = (href: string, exact?: boolean) =>
