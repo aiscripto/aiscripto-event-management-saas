@@ -1,5 +1,5 @@
-import { OrganizationTeamsView } from '@/components/OrganizationTeamsView';
+import { OrganizationHubView } from '@/components/OrganizationHubView';
 
 export default function OrganizationTeamsPage() {
-  return <OrganizationTeamsView />;
+  return <OrganizationHubView initialTab="teams" />;
 }

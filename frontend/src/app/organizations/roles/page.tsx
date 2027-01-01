@@ -1,5 +1,5 @@
-import { OrganizationRolesView } from '@/components/OrganizationRolesView';
+import { OrganizationHubView } from '@/components/OrganizationHubView';
 
 export default function OrganizationRolesPage() {
-  return <OrganizationRolesView />;
+  return <OrganizationHubView initialTab="roles" />;
 }

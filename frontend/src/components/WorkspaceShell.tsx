@@ -92,17 +92,12 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   ];
 
   const orgNav = [
-    { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { href: '/organizations', label: 'Organizations', icon: <Building2 className="w-4 h-4" />, exact: true },
-    { href: '/organizations/members', label: 'Members', icon: <Users className="w-4 h-4" /> },
-    { href: '/organizations/teams', label: 'Teams', icon: <UserCheck className="w-4 h-4" /> },
-    { href: '/organizations/invitations', label: 'Invitations', icon: <Mail className="w-4 h-4" /> },
-    { href: '/organizations/roles', label: 'Roles & Permissions', icon: <KeyRound className="w-4 h-4" /> },
-    { href: '/organizations/settings', label: 'Org Settings', icon: <Settings className="w-4 h-4" /> },
+    { href: '/organizations', label: 'Organizations', icon: <Building2 className="w-4 h-4" /> },
   ];
 
   const platformNav = [
     { href: '/', label: 'Operations Overview', icon: <LayoutDashboard className="w-4 h-4" />, exact: true },
+    { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
     { href: '/security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
   ];
 
@@ -155,10 +150,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div>
-          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Organization & Workspace</p>
+          <p className="px-2.5 text-xs font-medium text-slate-400 mb-2">Organization</p>
           <div className="space-y-0.5">
             {orgNav.map((item) => {
-              const active = isActive(item.href, item.exact);
+              const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}

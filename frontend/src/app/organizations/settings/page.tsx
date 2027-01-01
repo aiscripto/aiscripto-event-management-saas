@@ -1,5 +1,5 @@
-import { OrganizationSettingsView } from '@/components/OrganizationSettingsView';
+import { OrganizationHubView } from '@/components/OrganizationHubView';
 
 export default function OrganizationSettingsPage() {
-  return <OrganizationSettingsView />;
+  return <OrganizationHubView initialTab="settings" />;
 }
