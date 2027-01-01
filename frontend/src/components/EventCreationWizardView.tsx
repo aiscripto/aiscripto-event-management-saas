@@ -301,7 +301,7 @@ export function EventCreationWizardView() {
         <div
           role="tablist"
           aria-label="Event creation steps"
-          className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-0 w-full"
+          className="flex flex-nowrap items-center gap-1 overflow-x-auto border-b border-slate-200 pb-0 w-full"
         >
           {STEPS.map((label, idx) => {
             const isActive = idx === step;
@@ -313,7 +313,7 @@ export function EventCreationWizardView() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setStep(idx)}
-                className={`group inline-flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium whitespace-nowrap rounded-t-xl border transition-colors cursor-pointer -mb-px ${
+                className={`group inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium whitespace-nowrap rounded-t-xl border transition-colors cursor-pointer -mb-px shrink-0 ${
                   isActive
                     ? 'bg-white text-slate-900 border-slate-200 border-b-white shadow-sm'
                     : 'bg-transparent text-slate-600 border-transparent hover:text-slate-900 hover:bg-white/60'
