@@ -190,9 +190,11 @@ export const validateSubmissionPreviewBodySchema = z
 const safeHttpsUrl = z
   .string()
   .trim()
-  .url()
   .max(512)
-  .refine((u) => /^https?:\/\//i.test(u), 'URL must start with http:// or https://');
+  .refine(
+    (u) => /^https?:\/\/\S+$/i.test(u) || /^\/(?!\/)\S*$/.test(u),
+    'Redirect URL must be an https:// URL or a safe relative path starting with /.'
+  );
 
 export const formSettingsSchema = z
   .object({
@@ -213,6 +215,38 @@ export const formSettingsSchema = z
     submitButtonLabel: z.string().trim().min(1).max(60).optional(),
     // Prompt 056: Inline theme customization snapshot
     inlineTheme: formThemeTokensSchema.optional(),
+    // Prompt 058: General, submission controls, confirmation, notifications & event settings
+    internalDescription: z.string().trim().max(1000).nullable().optional(),
+    publicTitle: z.string().trim().max(200).nullable().optional(),
+    publicDescription: z.string().trim().max(2000).nullable().optional(),
+    language: z.string().trim().min(2).max(16).optional(),
+    timezone: z.string().trim().min(2).max(64).optional(),
+    category: z.string().trim().max(64).nullable().optional(),
+    acceptSubmissions: z.boolean().optional(),
+    opensAt: z.string().datetime({ offset: true }).nullable().optional(),
+    maxSubmissionsPerUser: z.number().int().min(1).max(1000).nullable().optional(),
+    duplicatePolicy: z.enum(['ALLOW', 'BLOCK_BY_EMAIL', 'BLOCK_BY_USER']).optional(),
+    oneTimeSubmission: z.boolean().optional(),
+    allowSubmissionEdit: z.boolean().optional(),
+    confirmationMode: z.enum(['MESSAGE', 'REDIRECT', 'CONFIRMATION_PAGE']).optional(),
+    nextStepsText: z.string().trim().max(1000).nullable().optional(),
+    notifications: z
+      .object({
+        notifyOwnerOnSubmit: z.boolean().optional(),
+        sendConfirmationToRespondent: z.boolean().optional(),
+        ownerEmails: z.array(z.string().trim().email().max(255)).max(10).optional(),
+        replyToEmail: z.string().trim().email().max(255).nullable().optional(),
+      })
+      .strict()
+      .optional(),
+    eventIntegration: z
+      .object({
+        respectEventRegistrationWindow: z.boolean().optional(),
+        registrationCategoryId: z.string().uuid().nullable().optional(),
+        checkEventCapacity: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -414,9 +448,25 @@ export const upsertFormAccessRuleBodySchema = z
   .object({
     accessMode: z.enum(FORM_ACCESS_MODES),
     password: z.string().min(6).max(128).optional(),
+    clearPassword: z.boolean().optional(),
     allowedDomains: z.array(z.string().trim().min(3).max(120)).max(50).optional(),
     requireEmailVerification: z.boolean().optional(),
     maxSubmissionsPerEmail: z.number().int().min(1).max(1000).nullable().optional(),
+  })
+  .strict();
+
+export const verifyFormPasswordBodySchema = z
+  .object({
+    password: z.string().min(1).max(128),
+  })
+  .strict();
+
+export const submitPublicFormBodySchema = z
+  .object({
+    answers: z.record(z.string(), z.unknown()),
+    respondentEmail: z.string().trim().email().max(255).optional(),
+    idempotencyKey: z.string().trim().min(1).max(128).optional(),
+    formAccessToken: z.string().trim().min(10).max(512).optional(),
   })
   .strict();
 

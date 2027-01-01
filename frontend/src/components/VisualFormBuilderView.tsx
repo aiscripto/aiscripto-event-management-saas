@@ -24,6 +24,7 @@ import {
   Save,
   Search,
   Send,
+  Settings2,
   Trash2,
   Undo2,
 } from 'lucide-react';
@@ -40,6 +41,11 @@ import { FormFieldPreview } from '@/components/FormFieldPreview';
 import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
 import { FormThemeEditorPanel } from '@/components/FormThemeEditorPanel';
 import { FormRuleEditorPanel } from '@/components/FormRuleEditorPanel';
+import {
+  FormSettingsPanel,
+  type ExtendedFormSettings,
+  type FormAccessRuleState,
+} from '@/components/FormSettingsPanel';
 import type { FormLogicRule } from '@/lib/form-logic';
 import {
   DEFAULT_THEME_TOKENS,
@@ -69,7 +75,9 @@ interface BuilderSnapshot {
   formKind: string;
   visibility: string;
   themeId: string | null;
-  settings: FormLayoutSettings & { inlineTheme?: FormThemeTokens };
+  submissionLimit: number | null;
+  closesAt: string | null;
+  settings: FormLayoutSettings & ExtendedFormSettings & { inlineTheme?: FormThemeTokens };
   sections: BuilderSection[];
   fields: BuilderField[];
 }
@@ -94,6 +102,14 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
   const [previewMode, setPreviewMode] = useState(false);
   const [themeMode, setThemeMode] = useState(false);
   const [logicMode, setLogicMode] = useState(false);
+  const [settingsMode, setSettingsMode] = useState(false);
+  const [hasEventId, setHasEventId] = useState(false);
+  const [accessRule, setAccessRule] = useState<FormAccessRuleState>({
+    accessMode: 'PUBLIC',
+    allowedDomains: [],
+    requireEmailVerification: false,
+    maxSubmissionsPerEmail: null,
+  });
   const [logicRules, setLogicRules] = useState<FormLogicRule[]>([]);
   const [logicSaving, setLogicSaving] = useState(false);
   const [logicError, setLogicError] = useState<string | null>(null);
@@ -106,6 +122,8 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
     formKind: 'CLASSIC',
     visibility: 'PUBLIC',
     themeId: null,
+    submissionLimit: null,
+    closesAt: null,
     settings: {},
     sections: [],
     fields: [],
@@ -203,11 +221,24 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         formKind: form.formKind,
         visibility: form.visibility,
         themeId: form.themeId ?? null,
-        settings: (form.settingsJson ?? {}) as FormLayoutSettings & { inlineTheme?: FormThemeTokens },
+        submissionLimit: form.submissionLimit ?? null,
+        closesAt: form.closesAt ?? null,
+        settings: (form.settingsJson ?? {}) as FormLayoutSettings &
+          ExtendedFormSettings & { inlineTheme?: FormThemeTokens },
         sections,
         fields,
       };
       setDraft(initial);
+      setHasEventId(Boolean(form.eventId));
+      if (json.data.accessRule) {
+        setAccessRule({
+          accessMode: json.data.accessRule.accessMode,
+          hasPassword: json.data.accessRule.hasPassword,
+          allowedDomains: json.data.accessRule.allowedDomains ?? [],
+          requireEmailVerification: Boolean(json.data.accessRule.requireEmailVerification),
+          maxSubmissionsPerEmail: json.data.accessRule.maxSubmissionsPerEmail ?? null,
+        });
+      }
       setLogicRules((json.data.logicRules ?? []) as FormLogicRule[]);
       setFormSlug(form.slug ?? '');
       setLockVersion(Number(form.lockVersion ?? 1));
@@ -302,6 +333,8 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
             formKind: snapshotToSave.formKind,
             visibility: snapshotToSave.visibility,
             themeId: snapshotToSave.themeId,
+            submissionLimit: snapshotToSave.submissionLimit,
+            closesAt: snapshotToSave.closesAt,
             settings: snapshotToSave.settings,
             lockVersion: currentLock,
           }),
@@ -839,8 +872,27 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           <button
             type="button"
             onClick={() => {
+              setSettingsMode((s) => !s);
+              setLogicMode(false);
+              setThemeMode(false);
+              setSelectedFieldKey(null);
+              setSelectedSectionKey(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+              settingsMode
+                ? 'border-blue-600 bg-blue-50 text-blue-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <Settings2 className="w-3.5 h-3.5" /> Settings
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setLogicMode((l) => !l);
               setThemeMode(false);
+              setSettingsMode(false);
               setSelectedFieldKey(null);
               setSelectedSectionKey(null);
             }}
@@ -1329,7 +1381,42 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
 
           {/* Right: Configuration Panel */}
           <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
-            {logicMode && !selectedField && !selectedSection ? (
+            {settingsMode && !selectedField && !selectedSection ? (
+              <FormSettingsPanel
+                slug={formSlug}
+                status={statusBadge}
+                submissionLimit={draft.submissionLimit}
+                closesAt={draft.closesAt}
+                settings={draft.settings}
+                accessRule={accessRule}
+                hasEventId={hasEventId}
+                onChangeMeta={(patch) => commitChange((prev) => ({ ...prev, ...patch }))}
+                onChangeSettings={(patch) =>
+                  commitChange((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
+                }
+                onSaveAccessRule={async (nextAccess) => {
+                  const res = await tenantFetch(`/api/v1/tenants/current/forms/${formId}/access-rules`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      accessMode: nextAccess.accessMode,
+                      ...(nextAccess.password ? { password: nextAccess.password } : {}),
+                      allowedDomains: nextAccess.allowedDomains,
+                      requireEmailVerification: nextAccess.requireEmailVerification,
+                      maxSubmissionsPerEmail: nextAccess.maxSubmissionsPerEmail,
+                    }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json?.detail || 'Failed to save access rule.');
+                  setAccessRule({
+                    ...nextAccess,
+                    password: '',
+                    hasPassword: Boolean(json.data.accessRule.hasPassword),
+                  });
+                }}
+                onClose={() => setSettingsMode(false)}
+              />
+            ) : logicMode && !selectedField && !selectedSection ? (
               <FormRuleEditorPanel
                 rules={logicRules}
                 fields={draft.fields}

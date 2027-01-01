@@ -53,6 +53,15 @@ interface PublicFormRendererProps {
   readonly settings?: FormLayoutSettings;
   readonly theme?: FormThemeTokens;
   readonly isPreview?: boolean;
+  readonly onSubmitLive?: (answers: Record<string, unknown>) => Promise<{
+    readonly referenceCode?: string;
+    readonly confirmation?: {
+      readonly title?: string;
+      readonly message?: string;
+      readonly redirectUrl?: string | null;
+      readonly nextStepsText?: string | null;
+    };
+  }>;
 }
 
 const LAYOUT_TYPES = new Set(['HEADING', 'DESCRIPTION', 'DIVIDER', 'SPACER', 'PAGE_BREAK']);
@@ -114,6 +123,7 @@ export function PublicFormRenderer({
   settings = {},
   theme,
   isPreview = false,
+  onSubmitLive,
 }: PublicFormRendererProps) {
   const activeTheme = theme ?? DEFAULT_THEME_TOKENS;
   const [currentPageIdx, setCurrentPageIdx] = useState(0);
@@ -127,6 +137,14 @@ export function PublicFormRenderer({
     return init;
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmationResult, setConfirmationResult] = useState<{
+    referenceCode?: string;
+    title?: string;
+    message?: string;
+    nextStepsText?: string | null;
+  } | null>(null);
 
   const pages = useMemo(() => {
     const pgs = sections
@@ -245,10 +263,33 @@ export function PublicFormRenderer({
     if (prevIdx >= 0) setCurrentPageIdx(prevIdx);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validateCurrentPage()) return;
-    setSubmitted(true);
+    if (isPreview || !onSubmitLive) {
+      setSubmitted(true);
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await onSubmitLive(values);
+      if (res.confirmation?.redirectUrl) {
+        window.location.assign(res.confirmation.redirectUrl);
+        return;
+      }
+      setConfirmationResult({
+        referenceCode: res.referenceCode,
+        title: res.confirmation?.title,
+        message: res.confirmation?.message,
+        nextStepsText: res.confirmation?.nextStepsText,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to submit form.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const maxWidthClass =
@@ -312,13 +353,25 @@ export function PublicFormRenderer({
         >
           <CheckCircle2 className="mx-auto h-12 w-12" style={{ color: activeTheme.colors.success }} />
           <h2 className="text-2xl font-bold">
-            {activeTheme.branding.successTitle || settings.confirmationTitle || 'Thank you!'}
+            {confirmationResult?.title ||
+              activeTheme.branding.successTitle ||
+              settings.confirmationTitle ||
+              'Thank you!'}
           </h2>
           <p className="text-sm" style={{ color: activeTheme.colors.mutedText }}>
-            {activeTheme.branding.successMessage ||
+            {confirmationResult?.message ||
+              activeTheme.branding.successMessage ||
               settings.confirmationMessage ||
               'Your form responses have been validated.'}
           </p>
+          {confirmationResult?.referenceCode && (
+            <div className="inline-block rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-mono text-slate-700">
+              Reference: {confirmationResult.referenceCode}
+            </div>
+          )}
+          {confirmationResult?.nextStepsText && (
+            <p className="text-xs text-slate-600">{confirmationResult.nextStepsText}</p>
+          )}
           {isPreview && (
             <button
               type="button"
@@ -549,6 +602,12 @@ export function PublicFormRenderer({
         })}
       </div>
 
+      {submitError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          {submitError}
+        </div>
+      )}
+
       <div className="flex items-center justify-between border-t border-slate-100 pt-4">
         {safeIdx > 0 ? (
           <button
@@ -577,13 +636,14 @@ export function PublicFormRenderer({
         ) : (
           <button
             type="submit"
+            disabled={submitting}
             style={{
               backgroundColor: activeTheme.colors.buttonBg,
               color: activeTheme.colors.buttonText,
             }}
-            className={`${btnShapeClass} px-5 py-2 text-sm font-semibold transition hover:opacity-90`}
+            className={`${btnShapeClass} px-5 py-2 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50`}
           >
-            {settings.submitButtonLabel || 'Submit'}
+            {submitting ? 'Submitting...' : settings.submitButtonLabel || 'Submit'}
           </button>
         )}
       </div>

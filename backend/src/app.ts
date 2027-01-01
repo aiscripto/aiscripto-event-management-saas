@@ -160,7 +160,7 @@ export function createApp(options: CreateAppOptions): Express {
     registerFormRoutes(app, formService, tenantService, authService, config);
   }
   if (formService) {
-    registerPublicFormRoutes(app, formService);
+    registerPublicFormRoutes(app, formService, authService, config);
   }
 
   if (authService && tenantService) {

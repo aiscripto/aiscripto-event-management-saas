@@ -13,6 +13,7 @@ import {
   publishFormBodySchema,
   saveFormDraftBodySchema,
   saveFormLogicRulesBodySchema,
+  submitPublicFormBodySchema,
   transitionFormStatusBodySchema,
   updateFormBodySchema,
   updateFormThemeBodySchema,
@@ -20,6 +21,7 @@ import {
   upsertFormAccessRuleBodySchema,
   upsertFormCollaboratorBodySchema,
   validateSubmissionPreviewBodySchema,
+  verifyFormPasswordBodySchema,
 } from './schemas.ts';
 import type { FormService } from './service.ts';
 
@@ -518,8 +520,18 @@ export function registerFormRoutes(
   app.use('/api/v1/tenants/current/forms', router);
 }
 
-export function registerPublicFormRoutes(app: Express, formService: FormService): void {
+export function registerPublicFormRoutes(
+  app: Express,
+  formService: FormService,
+  authService?: AuthService,
+  config?: AppConfig
+): void {
   const router = Router();
+  const optionalAuth =
+    authService && config
+      ? createAuthGuards(authService, { allowedOrigins: config.app.corsAllowedOrigins }).optionalAuth
+      : (_req: AuthenticatedRequest, _res: Response, next: () => void) => next();
+
   router.get(
     '/assets/:tenantId/:fileId',
     asyncHandler(async (req, res: Response) => {
@@ -532,16 +544,65 @@ export function registerPublicFormRoutes(app: Express, formService: FormService)
       res.status(200).send(asset.buffer);
     })
   );
-  router.get(
-    '/:orgSlug/:formSlug',
+
+  router.post(
+    '/:orgSlug/:formSlug/verify-password',
     asyncHandler(async (req, res: Response) => {
       const orgSlug = String(req.params['orgSlug'] ?? '').trim();
       const formSlug = String(req.params['formSlug'] ?? '').trim();
-      const result = await formService.getPublicFormBySlug(orgSlug, formSlug);
-      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+      const body = parseBodyOrThrow(verifyFormPasswordBodySchema, req.body);
+      const result = await formService.verifyPublicFormPassword(
+        orgSlug,
+        formSlug,
+        body.password,
+        req.ip ?? req.socket.remoteAddress ?? undefined
+      );
+      res.setHeader('Cache-Control', 'no-store');
       res.status(200).json({
         data: result,
         meta: { correlationId: (req as AuthenticatedRequest).correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:orgSlug/:formSlug/submit',
+    optionalAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '').trim();
+      const formSlug = String(req.params['formSlug'] ?? '').trim();
+      const body = parseBodyOrThrow(submitPublicFormBodySchema, req.body);
+      const result = await formService.submitPublicForm(
+        orgSlug,
+        formSlug,
+        body,
+        req.auth?.userId,
+        extractMeta(req)
+      );
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(201).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/:orgSlug/:formSlug',
+    optionalAuth,
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '').trim();
+      const formSlug = String(req.params['formSlug'] ?? '').trim();
+      const result = await formService.getPublicFormBySlug(orgSlug, formSlug, req.auth?.userId);
+      res.setHeader(
+        'Cache-Control',
+        result.requiresPassword || result.form.accessMode !== 'PUBLIC'
+          ? 'no-store'
+          : 'public, max-age=60, stale-while-revalidate=120'
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
   );

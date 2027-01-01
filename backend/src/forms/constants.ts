@@ -73,9 +73,11 @@ export type FormPiiClassification = (typeof FORM_PII_CLASSIFICATIONS)[number];
 export const FORM_ACCESS_MODES = [
   'PUBLIC',
   'UNLISTED',
+  'AUTHENTICATED_USER',
   'AUTHENTICATED_ORG',
   'PASSWORD_PROTECTED',
   'INVITE_ONLY',
+  'EVENT_REGISTRATION',
 ] as const;
 export type FormAccessMode = (typeof FORM_ACCESS_MODES)[number];
 

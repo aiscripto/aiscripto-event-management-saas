@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Logger } from 'pino';
-import { hashIdentifier, hashPassword } from '../auth/password.ts';
+import { hashIdentifier, hashPassword, verifyPassword } from '../auth/password.ts';
 import type { AuthRequestMeta } from '../auth/service.ts';
 import type { PrismaDatabaseClient } from '../database/prisma.ts';
 import { mapPrismaError } from '../database/repository.ts';
@@ -9,8 +9,11 @@ import { generateUuidV7, isValidEntityUuid } from '../database/uuid.ts';
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   ServiceUnavailableError,
+  RateLimitError,
+  UnauthorizedError,
   ValidationError,
 } from '../errors/app-error.ts';
 import type { ObjectStoragePort } from '../storage/storage.ts';
@@ -30,6 +33,7 @@ import {
   type LogicAction,
   type LogicConditionGroup,
 } from './logic-engine.ts';
+import { serializeFieldAnswer, type FieldAdapterInput } from './field-adapters.ts';
 import type {
   CreateFormInput,
   SaveFormDraftInput,
@@ -212,8 +216,10 @@ export interface FormService {
   ): Promise<FormVersionRecord>;
   getPublicFormBySlug(
     orgSlug: string,
-    formSlug: string
+    formSlug: string,
+    callerUserId?: string
   ): Promise<{
+    readonly requiresPassword: boolean;
     readonly organization: { readonly name: string; readonly slug: string };
     readonly form: {
       readonly id: string;
@@ -222,12 +228,51 @@ export interface FormService {
       readonly description: string | null;
       readonly formKind: string;
       readonly visibility: string;
+      readonly accessMode: string;
+      readonly submissionOpen: boolean;
+      readonly closedReason: string | null;
       readonly settingsJson: Record<string, unknown>;
     };
     readonly version: {
       readonly id: string;
       readonly versionNumber: number;
       readonly schemaJson: Record<string, unknown>;
+    } | null;
+  }>;
+  verifyPublicFormPassword(
+    orgSlug: string,
+    formSlug: string,
+    password: string,
+    ip?: string
+  ): Promise<{
+    readonly formAccessToken: string;
+    readonly expiresInSeconds: number;
+    readonly version: {
+      readonly id: string;
+      readonly versionNumber: number;
+      readonly schemaJson: Record<string, unknown>;
+    };
+  }>;
+  submitPublicForm(
+    orgSlug: string,
+    formSlug: string,
+    input: {
+      readonly answers: Record<string, unknown>;
+      readonly respondentEmail?: string;
+      readonly idempotencyKey?: string;
+      readonly formAccessToken?: string;
+    },
+    callerUserId: string | undefined,
+    meta: AuthRequestMeta
+  ): Promise<{
+    readonly submissionId: string;
+    readonly referenceCode: string;
+    readonly confirmation: {
+      readonly mode: string;
+      readonly title: string;
+      readonly message: string;
+      readonly redirectUrl: string | null;
+      readonly nextStepsText: string | null;
     };
   }>;
   transitionStatus(
@@ -295,6 +340,13 @@ export interface FormService {
     fileId: string
   ): Promise<{ readonly buffer: Buffer; readonly mimeType: string }>;
 }
+
+const FORM_ACCESS_HMAC_SECRET =
+  process.env['JWT_ACCESS_SECRET'] ||
+  process.env['AUTH_PEPPER'] ||
+  randomBytes(32).toString('hex');
+
+const passwordAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
 const ALLOWED_TRANSITIONS: Record<string, readonly FormStatus[]> = {
   DRAFT: ['PUBLISHED', 'ARCHIVED'],
@@ -1229,14 +1281,27 @@ export function createFormService(deps: {
       ensureConfigured();
       if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
 
-      if (input.accessMode === 'PASSWORD_PROTECTED' && !input.password) {
-        throw new BadRequestError('A password is required when accessMode is PASSWORD_PROTECTED.');
+      if (input.accessMode === 'PASSWORD_PROTECTED' && !input.password && !input.clearPassword) {
+        // Check if existing rule already has a password hash
+        const existingRule = await withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+          const rows = await tx.$queryRaw<Array<{ has_pw: boolean }>>`
+            SELECT ("password_hash" IS NOT NULL) AS "has_pw"
+            FROM "form_access_rules"
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+            LIMIT 1
+          `;
+          return rows[0];
+        });
+        if (!existingRule?.has_pw) {
+          throw new BadRequestError('A password is required when accessMode is PASSWORD_PROTECTED.');
+        }
       }
 
       const passwordHash =
         input.accessMode === 'PASSWORD_PROTECTED' && input.password
-          ? await hashPassword(input.password)
+          ? (await hashPassword(input.password)).hash
           : null;
+      const clearPw = Boolean(input.clearPassword) || input.accessMode !== 'PASSWORD_PROTECTED';
       const now = new Date();
 
       return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
@@ -1257,7 +1322,11 @@ export function createFormService(deps: {
           ON CONFLICT ("tenant_id", "form_id")
           DO UPDATE SET
             "access_mode" = EXCLUDED."access_mode",
-            "password_hash" = COALESCE(EXCLUDED."password_hash", "form_access_rules"."password_hash"),
+            "password_hash" = CASE
+              WHEN ${clearPw} THEN NULL
+              WHEN EXCLUDED."password_hash" IS NOT NULL THEN EXCLUDED."password_hash"
+              ELSE "form_access_rules"."password_hash"
+            END,
             "allowed_domains" = EXCLUDED."allowed_domains",
             "require_email_verification" = EXCLUDED."require_email_verification",
             "max_submissions_per_email" = EXCLUDED."max_submissions_per_email",
@@ -1398,7 +1467,7 @@ export function createFormService(deps: {
       });
     },
 
-    async getPublicFormBySlug(orgSlug, formSlug) {
+    async getPublicFormBySlug(orgSlug, formSlug, callerUserId) {
       ensureConfigured();
       const cleanOrg = orgSlug.trim().toLowerCase();
       const cleanForm = formSlug.trim().toLowerCase();
@@ -1406,18 +1475,28 @@ export function createFormService(deps: {
 
       const rows = await prisma.getClient().$queryRaw<
         Array<{
+          tenant_id: string;
+          workspace_id: string;
           organization_name: string;
           organization_slug: string;
           form_id: string;
+          event_id: string | null;
           title: string;
           form_slug: string;
           description: string | null;
           form_kind: string;
           visibility: string;
           settings_jsonb: Record<string, unknown>;
+          submission_limit: number | null;
+          closes_at: Date | null;
+          total_submissions_count: bigint;
           version_id: string;
           version_number: number;
           schema_jsonb: Record<string, unknown>;
+          access_mode: string;
+          has_password: boolean;
+          allowed_domains: string[];
+          max_submissions_per_email: number | null;
         }>
       >`
         SELECT * FROM public.fn_lookup_public_form(${cleanOrg}::citext, ${cleanForm}::citext)
@@ -1426,21 +1505,368 @@ export function createFormService(deps: {
       if (!row) {
         throw new NotFoundError('Form not found.');
       }
+
+      if (row.access_mode === 'AUTHENTICATED_USER' && !callerUserId) {
+        throw new UnauthorizedError('Sign in to access this form.');
+      }
+      if (row.access_mode === 'AUTHENTICATED_ORG') {
+        if (!callerUserId || !isValidEntityUuid(callerUserId)) {
+          throw new UnauthorizedError('Sign in as an organization member to access this form.');
+        }
+        const memberRows = await withTenantContext(
+          prisma.getClient(),
+          { tenantId: row.tenant_id, actorType: 'USER', userId: callerUserId },
+          async (tx) =>
+            tx.$queryRaw<Array<{ id: string }>>`
+              SELECT "id" FROM "org_memberships"
+              WHERE "tenant_id" = ${row.tenant_id}::uuid
+                AND "user_id" = ${callerUserId}::uuid
+                AND "status" = 'ACTIVE'
+              LIMIT 1
+            `
+        );
+        if (!memberRows[0]) {
+          throw new ForbiddenError('Organization membership is required to access this form.');
+        }
+      }
+
+      const settings = row.settings_jsonb ?? {};
+      const now = new Date();
+      let submissionOpen = true;
+      let closedReason: string | null = null;
+      if (settings['acceptSubmissions'] === false) {
+        submissionOpen = false;
+        closedReason = String(settings['closedMessage'] ?? 'This form is no longer accepting submissions.');
+      } else if (settings['opensAt'] && new Date(String(settings['opensAt'])).getTime() > now.getTime()) {
+        submissionOpen = false;
+        closedReason = 'This form is not open for submissions yet.';
+      } else if (row.closes_at && new Date(row.closes_at).getTime() < now.getTime()) {
+        submissionOpen = false;
+        closedReason = String(settings['closedMessage'] ?? 'The submission deadline has passed.');
+      } else if (
+        row.submission_limit !== null &&
+        Number(row.total_submissions_count) >= Number(row.submission_limit)
+      ) {
+        submissionOpen = false;
+        closedReason = String(settings['closedMessage'] ?? 'This form has reached its maximum submission limit.');
+      }
+
+      const requiresPassword = row.access_mode === 'PASSWORD_PROTECTED' && row.has_password;
+
       return {
+        requiresPassword,
         organization: { name: row.organization_name, slug: row.organization_slug },
         form: {
           id: row.form_id,
-          title: row.title,
+          title: String(settings['publicTitle'] ?? row.title),
           slug: row.form_slug,
-          description: row.description,
+          description: (settings['publicDescription'] as string | null | undefined) ?? row.description,
           formKind: row.form_kind,
           visibility: row.visibility,
-          settingsJson: row.settings_jsonb ?? {},
+          accessMode: row.access_mode,
+          submissionOpen,
+          closedReason,
+          settingsJson: settings,
         },
+        version: requiresPassword
+          ? null
+          : {
+              id: row.version_id,
+              versionNumber: Number(row.version_number ?? 1),
+              schemaJson: row.schema_jsonb,
+            },
+      };
+    },
+
+    async verifyPublicFormPassword(orgSlug, formSlug, password, ip) {
+      ensureConfigured();
+      const cleanOrg = orgSlug.trim().toLowerCase();
+      const cleanForm = formSlug.trim().toLowerCase();
+      const rows = await prisma.getClient().$queryRaw<
+        Array<{
+          tenant_id: string;
+          form_id: string;
+          version_id: string;
+          version_number: number;
+          schema_jsonb: Record<string, unknown>;
+          access_mode: string;
+          has_password: boolean;
+        }>
+      >`
+        SELECT "tenant_id", "form_id", "version_id", "version_number", "schema_jsonb", "access_mode", "has_password"
+        FROM public.fn_lookup_public_form(${cleanOrg}::citext, ${cleanForm}::citext)
+      `;
+      const row = rows[0];
+      if (!row || row.access_mode !== 'PASSWORD_PROTECTED' || !row.has_password) {
+        throw new NotFoundError('Password-protected form not found.');
+      }
+
+      const attemptKey = `${row.form_id}:${ip ?? 'unknown'}`;
+      const nowMs = Date.now();
+      const record = passwordAttempts.get(attemptKey);
+      if (record && record.lockedUntil > nowMs) {
+        throw new RateLimitError(300, 'Too many incorrect password attempts. Try again later.');
+      }
+
+      const pwRows = await withTenantContext(
+        prisma.getClient(),
+        { tenantId: row.tenant_id, actorType: 'ATTENDEE' },
+        async (tx) =>
+          tx.$queryRaw<Array<{ password_hash: string | null }>>`
+            SELECT "password_hash" FROM "form_access_rules"
+            WHERE "tenant_id" = ${row.tenant_id}::uuid AND "form_id" = ${row.form_id}::uuid
+            LIMIT 1
+          `
+      );
+      const pwHash = pwRows[0]?.password_hash;
+      const valid = pwHash ? await verifyPassword(password, pwHash) : false;
+      if (!valid) {
+        const nextCount =
+          (record && record.lockedUntil > 0 && record.lockedUntil <= nowMs ? 0 : record?.count ?? 0) + 1;
+        passwordAttempts.set(attemptKey, {
+          count: nextCount,
+          lockedUntil: nextCount >= 5 ? nowMs + 5 * 60_000 : 0,
+        });
+        throw new UnauthorizedError('Incorrect form password.');
+      }
+      passwordAttempts.delete(attemptKey);
+
+      const ttl = 900;
+      const exp = Math.floor(nowMs / 1000) + ttl;
+      const payload = Buffer.from(JSON.stringify({ formId: row.form_id, exp })).toString('base64url');
+      const sig = createHmac('sha256', FORM_ACCESS_HMAC_SECRET).update(payload).digest('base64url');
+      return {
+        formAccessToken: `${payload}.${sig}`,
+        expiresInSeconds: ttl,
         version: {
           id: row.version_id,
           versionNumber: Number(row.version_number ?? 1),
           schemaJson: row.schema_jsonb,
+        },
+      };
+    },
+
+    async submitPublicForm(orgSlug, formSlug, input, callerUserId, meta) {
+      ensureConfigured();
+      const cleanOrg = orgSlug.trim().toLowerCase();
+      const cleanForm = formSlug.trim().toLowerCase();
+      const rows = await prisma.getClient().$queryRaw<
+        Array<{
+          tenant_id: string;
+          workspace_id: string;
+          form_id: string;
+          event_id: string | null;
+          title: string;
+          settings_jsonb: Record<string, unknown>;
+          submission_limit: number | null;
+          closes_at: Date | null;
+          total_submissions_count: bigint;
+          version_id: string;
+          schema_jsonb: Record<string, unknown>;
+          access_mode: string;
+          has_password: boolean;
+          allowed_domains: string[];
+          max_submissions_per_email: number | null;
+        }>
+      >`
+        SELECT * FROM public.fn_lookup_public_form(${cleanOrg}::citext, ${cleanForm}::citext)
+      `;
+      const row = rows[0];
+      if (!row) throw new NotFoundError('Form not found.');
+
+      const settings = row.settings_jsonb ?? {};
+      const now = new Date();
+      if (settings['acceptSubmissions'] === false) {
+        throw new ForbiddenError('This form is not accepting submissions.');
+      }
+      if (settings['opensAt'] && new Date(String(settings['opensAt'])).getTime() > now.getTime()) {
+        throw new ForbiddenError('This form is not open for submissions yet.');
+      }
+      if (row.closes_at && new Date(row.closes_at).getTime() < now.getTime()) {
+        throw new ForbiddenError('The submission deadline has passed.');
+      }
+      if (
+        row.submission_limit !== null &&
+        Number(row.total_submissions_count) >= Number(row.submission_limit)
+      ) {
+        throw new ForbiddenError('This form has reached its maximum submission limit.');
+      }
+
+      if (row.access_mode === 'PASSWORD_PROTECTED' && row.has_password) {
+        const tok = input.formAccessToken ?? '';
+        const [payload, sig] = tok.split('.');
+        if (!payload || !sig) throw new UnauthorizedError('Form password verification is required.');
+        const expectedSig = createHmac('sha256', FORM_ACCESS_HMAC_SECRET).update(payload).digest('base64url');
+        if (
+          sig.length !== expectedSig.length ||
+          !timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))
+        ) {
+          throw new UnauthorizedError('Invalid form access token.');
+        }
+        const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+          formId?: string;
+          exp?: number;
+        };
+        if (parsed.formId !== row.form_id || !parsed.exp || parsed.exp < Math.floor(now.getTime() / 1000)) {
+          throw new UnauthorizedError('Form access token expired. Please re-enter the password.');
+        }
+      }
+
+      if (row.access_mode === 'AUTHENTICATED_USER' && !callerUserId) {
+        throw new UnauthorizedError('Authentication is required to submit this form.');
+      }
+
+      const respondentEmail = input.respondentEmail?.trim().toLowerCase() ?? null;
+      if (row.allowed_domains && row.allowed_domains.length > 0) {
+        if (!respondentEmail) {
+          throw new BadRequestError('A valid email address is required for domain-restricted forms.');
+        }
+        const domain = respondentEmail.split('@')[1] ?? '';
+        if (!row.allowed_domains.map((d) => d.toLowerCase()).includes(domain)) {
+          throw new ForbiddenError('Your email domain is not authorized to submit this form.');
+        }
+      }
+
+      const schema = row.schema_jsonb as {
+        sections?: Array<{ id?: string; sectionKey: string; sectionType: string }>;
+        fields?: Array<FieldAdapterInput & { isHiddenDefault?: boolean; sectionId?: string | null; sectionKey?: string | null }>;
+        logicRules?: FormLogicRuleInput[];
+      };
+      const sections = schema.sections ?? [];
+      const fields = schema.fields ?? [];
+      const logicRules = schema.logicRules ?? [];
+      const secKeyById = new Map(sections.filter((s) => s.id).map((s) => [s.id!, s.sectionKey]));
+
+      const validation = validateSubmissionWithLogic(
+        logicRules,
+        fields.map((f) => ({
+          ...f,
+          sectionKey: f.sectionKey ?? (f.sectionId ? secKeyById.get(f.sectionId) ?? null : null),
+        })),
+        sections.map((s) => ({ sectionKey: s.sectionKey, sectionType: s.sectionType })),
+        input.answers
+      );
+      if (!validation.valid) {
+        throw new ValidationError(
+          Object.entries(validation.errors).map(([field, message]) => ({
+            field,
+            rule: 'INVALID_ANSWER',
+            message,
+          })),
+          'Please fix the highlighted form errors.'
+        );
+      }
+
+      const submissionId = generateUuidV7();
+      const referenceCode = `SUB-${submissionId.slice(0, 8).toUpperCase()}`;
+
+      await withTenantContext(
+        prisma.getClient(),
+        {
+          tenantId: row.tenant_id,
+          actorType: callerUserId ? 'USER' : 'ATTENDEE',
+          ...(callerUserId && isValidEntityUuid(callerUserId) ? { userId: callerUserId } : {}),
+        },
+        async (tx) => {
+          if (row.access_mode === 'AUTHENTICATED_ORG') {
+            if (!callerUserId || !isValidEntityUuid(callerUserId)) {
+              throw new UnauthorizedError('Organization membership is required.');
+            }
+            const m = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT "id" FROM "org_memberships"
+              WHERE "tenant_id" = ${row.tenant_id}::uuid AND "user_id" = ${callerUserId}::uuid AND "status" = 'ACTIVE'
+              LIMIT 1
+            `;
+            if (!m[0]) throw new ForbiddenError('Organization membership is required.');
+          }
+
+          if (row.event_id) {
+            const evInt = settings['eventIntegration'] as { checkEventCapacity?: boolean } | undefined;
+            if (evInt?.checkEventCapacity) {
+              const evRows = await tx.$queryRaw<Array<{ status: string; capacity: number; occupied_capacity: number }>>`
+                SELECT "status", "capacity", "occupied_capacity" FROM "events"
+                WHERE "tenant_id" = ${row.tenant_id}::uuid AND "id" = ${row.event_id}::uuid AND "deleted_at" IS NULL
+                LIMIT 1
+              `;
+              const ev = evRows[0];
+              if (!ev || ev.status === 'CANCELLED' || ev.status === 'ARCHIVED') {
+                throw new ForbiddenError('The linked event is no longer active.');
+              }
+              if (ev.capacity > 0 && ev.occupied_capacity >= ev.capacity) {
+                throw new ForbiddenError('The linked event has reached full capacity.');
+              }
+            }
+          }
+
+          const dupPolicy = String(settings['duplicatePolicy'] ?? 'ALLOW');
+          const oneTime = Boolean(settings['oneTimeSubmission']);
+          const emailLimit =
+            oneTime || dupPolicy === 'BLOCK_BY_EMAIL' ? 1 : row.max_submissions_per_email;
+          if (emailLimit !== null && respondentEmail) {
+            const countRows = await tx.$queryRaw<Array<{ cnt: number }>>`
+              SELECT COUNT(*)::int AS "cnt" FROM "form_submissions"
+              WHERE "tenant_id" = ${row.tenant_id}::uuid
+                AND "form_id" = ${row.form_id}::uuid
+                AND "deleted_at" IS NULL
+                AND LOWER("answers_jsonb"->>'_respondentEmail') = ${respondentEmail}
+            `;
+            if (Number(countRows[0]?.cnt ?? 0) >= emailLimit) {
+              throw new ConflictError('Submission limit reached for this email address.');
+            }
+          }
+
+          const storedPayload = {
+            ...validation.normalizedAnswers,
+            ...(respondentEmail ? { _respondentEmail: respondentEmail } : {}),
+            ...(callerUserId ? { _submittedByUserId: callerUserId } : {}),
+          };
+
+          await tx.$executeRaw`
+            INSERT INTO "form_submissions" (
+              "id", "created_at", "tenant_id", "workspace_id", "form_id", "form_version_id",
+              "event_id", "idempotency_key", "status", "answers_jsonb", "submitter_ip_hash", "user_agent", "updated_at"
+            ) VALUES (
+              ${submissionId}::uuid, ${now}, ${row.tenant_id}::uuid, ${row.workspace_id}::uuid,
+              ${row.form_id}::uuid, ${row.version_id}::uuid, ${row.event_id}::uuid,
+              ${input.idempotencyKey ?? null}, 'SUBMITTED', ${JSON.stringify(storedPayload)}::jsonb,
+              ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${now}
+            )
+          `;
+
+          for (const f of fields) {
+            const val = validation.normalizedAnswers[f.fieldKey];
+            if (val === undefined) continue;
+            const ser = serializeFieldAnswer(f, val);
+            await tx.$executeRaw`
+              INSERT INTO "form_submission_answers" (
+                "id", "created_at", "tenant_id", "workspace_id", "submission_id", "form_id",
+                "field_key", "row_index", "value_text", "value_number", "value_bool", "value_date", "value_jsonb"
+              ) VALUES (
+                ${generateUuidV7()}::uuid, ${now}, ${row.tenant_id}::uuid, ${row.workspace_id}::uuid,
+                ${submissionId}::uuid, ${row.form_id}::uuid, ${f.fieldKey}, 0,
+                ${ser.valueText}, ${ser.valueNumber}, ${ser.valueBool}, ${ser.valueDate},
+                ${ser.valueJson !== null ? JSON.stringify(ser.valueJson) : null}::jsonb
+              )
+            `;
+          }
+
+          await tx.$executeRaw`
+            UPDATE "forms"
+            SET "total_submissions_count" = "total_submissions_count" + 1, "updated_at" = ${now}
+            WHERE "tenant_id" = ${row.tenant_id}::uuid AND "id" = ${row.form_id}::uuid
+          `;
+        }
+      );
+
+      return {
+        submissionId,
+        referenceCode,
+        confirmation: {
+          mode: String(settings['confirmationMode'] ?? 'MESSAGE'),
+          title: String(settings['confirmationTitle'] ?? 'Thank you!'),
+          message: String(settings['confirmationMessage'] ?? 'Your submission has been received.'),
+          redirectUrl: (settings['redirectUrl'] as string | null | undefined) ?? null,
+          nextStepsText: (settings['nextStepsText'] as string | null | undefined) ?? null,
         },
       };
     },
