@@ -23,6 +23,13 @@ import {
   sanitizeThemeText,
   type FormThemeTokens,
 } from './theme-presets.ts';
+import {
+  validateFormLogicRules,
+  validateSubmissionWithLogic,
+  type FormLogicRuleInput,
+  type LogicAction,
+  type LogicConditionGroup,
+} from './logic-engine.ts';
 import type {
   CreateFormInput,
   SaveFormDraftInput,
@@ -129,10 +136,21 @@ export interface FormCollaboratorRecord {
   readonly createdAt: Date;
 }
 
+export interface FormLogicRuleRecord {
+  readonly id: string;
+  readonly ruleKey: string;
+  readonly ruleType: string;
+  readonly conditionAst: LogicConditionGroup;
+  readonly action: LogicAction;
+  readonly priority: number;
+  readonly isEnabled: boolean;
+}
+
 export interface FormDetailBundle {
   readonly form: FormRecord;
   readonly sections: readonly FormSectionRecord[];
   readonly fields: readonly FormFieldRecord[];
+  readonly logicRules: readonly FormLogicRuleRecord[];
   readonly accessRule: FormAccessRuleRecord | null;
   readonly collaborators: readonly FormCollaboratorRecord[];
 }
@@ -168,6 +186,18 @@ export interface FormService {
     input: SaveFormDraftInput,
     meta: AuthRequestMeta
   ): Promise<FormDetailBundle>;
+  saveLogicRules(
+    ctx: TrustedTenantContext,
+    formId: string,
+    rules: ReadonlyArray<FormLogicRuleInput>,
+    lockVersion: number | undefined,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly bundle: FormDetailBundle; readonly warnings: readonly string[] }>;
+  validateSubmissionPreview(
+    ctx: TrustedTenantContext,
+    formId: string,
+    answers: Record<string, unknown>
+  ): Promise<ReturnType<typeof validateSubmissionWithLogic>>;
   publishForm(
     ctx: TrustedTenantContext,
     formId: string,
@@ -511,6 +541,23 @@ export function createFormService(deps: {
       ORDER BY "created_at" ASC
     `;
 
+    const logicRows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        rule_key: string;
+        rule_type: string;
+        condition_ast_jsonb: LogicConditionGroup;
+        action_jsonb: LogicAction;
+        priority: number;
+        is_enabled: boolean;
+      }>
+    >`
+      SELECT "id", "rule_key", "rule_type", "condition_ast_jsonb", "action_jsonb", "priority", "is_enabled"
+      FROM "form_logic_rules"
+      WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
+      ORDER BY "priority" ASC, "rule_key" ASC
+    `;
+
     return {
       form: mapFormRow(formRow),
       sections: sectionRows.map((s) => ({
@@ -537,6 +584,15 @@ export function createFormService(deps: {
         validation: f.validation_jsonb ?? {},
         options: f.options_jsonb ?? null,
         sortOrder: f.sort_order,
+      })),
+      logicRules: logicRows.map((r) => ({
+        id: r.id,
+        ruleKey: r.rule_key,
+        ruleType: r.rule_type,
+        conditionAst: r.condition_ast_jsonb,
+        action: r.action_jsonb,
+        priority: r.priority,
+        isEnabled: r.is_enabled,
       })),
       accessRule: accessRows[0]
         ? {
@@ -947,6 +1003,7 @@ export function createFormService(deps: {
           theme: resolvedTheme,
           sections: bundle.sections,
           fields: bundle.fields,
+          logicRules: bundle.logicRules,
         };
         const canonicalJson = JSON.stringify(snapshot);
         const schemaHash = createHash('sha256').update(canonicalJson).digest('hex');
@@ -1668,6 +1725,97 @@ export function createFormService(deps: {
       if (!record) throw new NotFoundError('Asset not found.');
       const downloaded = await storage.download(tenantId, record.object_key);
       return { buffer: downloaded.data, mimeType: record.detected_mime };
+    },
+
+    async saveLogicRules(ctx, formId, rules, lockVersion, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+      const now = new Date();
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        if (lockVersion !== undefined && bundle.form.lockVersion !== lockVersion) {
+          throw new ConflictError('Form was modified elsewhere. Reload before saving logic rules.');
+        }
+
+        const validation = validateFormLogicRules(
+          rules,
+          bundle.fields,
+          bundle.sections.map((s) => ({ sectionKey: s.sectionKey, sectionType: s.sectionType }))
+        );
+        if (!validation.valid) {
+          throw new ValidationError(validation.errors, 'Invalid conditional logic rules.');
+        }
+
+        await tx.$executeRaw`
+          DELETE FROM "form_logic_rules"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+
+        for (const r of rules) {
+          const ruleId = generateUuidV7();
+          const ruleType = r.ruleType ?? r.action.type;
+          await tx.$executeRaw`
+            INSERT INTO "form_logic_rules" (
+              "id", "tenant_id", "workspace_id", "form_id",
+              "rule_key", "rule_type", "condition_ast_jsonb", "action_jsonb",
+              "priority", "is_enabled", "created_at", "updated_at"
+            ) VALUES (
+              ${ruleId}::uuid, ${ctx.tenantId}::uuid, ${bundle.form.workspaceId}::uuid, ${formId}::uuid,
+              ${r.ruleKey}, ${ruleType}, ${JSON.stringify(r.conditionAst)}::jsonb,
+              ${JSON.stringify(r.action)}::jsonb, ${r.priority}, ${r.isEnabled}, ${now}, ${now}
+            )
+          `;
+        }
+
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "lock_version" = "lock_version" + 1, "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_LOGIC_SAVED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ ruleCount: rules.length })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        const updatedBundle = await loadBundle(tx, ctx.tenantId, formId);
+        return { bundle: updatedBundle, warnings: validation.warnings };
+      });
+    },
+
+    async validateSubmissionPreview(ctx, formId, answers) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        const secKeyById = new Map(bundle.sections.map((s) => [s.id, s.sectionKey]));
+        return validateSubmissionWithLogic(
+          bundle.logicRules,
+          bundle.fields.map((f) => ({
+            fieldKey: f.fieldKey,
+            fieldType: f.fieldType,
+            label: f.label,
+            isRequired: f.isRequired,
+            isHiddenDefault: f.isHiddenDefault,
+            sectionKey: f.sectionId ? secKeyById.get(f.sectionId) ?? null : null,
+            validation: f.validation,
+            options: Array.isArray(f.options) ? f.options : null,
+          })),
+          bundle.sections.map((s) => ({ sectionKey: s.sectionKey, sectionType: s.sectionType })),
+          answers
+        );
+      });
     },
   };
 }

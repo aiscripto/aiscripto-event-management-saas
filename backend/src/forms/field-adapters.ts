@@ -14,6 +14,13 @@ export interface FieldValidationConfig {
   readonly allowOther?: boolean;
   readonly scaleMin?: number;
   readonly scaleMax?: number;
+  readonly minDate?: string;
+  readonly maxDate?: string;
+  readonly disablePast?: boolean;
+  readonly allowedMimes?: readonly string[];
+  readonly maxFileSizeMb?: number;
+  readonly maxFiles?: number;
+  readonly customErrorMessage?: string;
 }
 
 export interface FieldAdapterInput {
@@ -51,12 +58,16 @@ export function validateFieldAnswer(
 
   if (isEmpty) {
     if (field.isRequired) {
-      return { valid: false, error: `${field.label} is required.` };
+      return { valid: false, error: field.validation?.customErrorMessage || `${field.label} is required.` };
     }
     return { valid: true, normalized: null };
   }
 
   const cfg = field.validation ?? {};
+  const fail = (fallback: string) => ({
+    valid: false as const,
+    error: cfg.customErrorMessage || fallback,
+  });
 
   switch (field.fieldType) {
     case 'NUMBER':
@@ -64,9 +75,9 @@ export function validateFieldAnswer(
     case 'RATING':
     case 'SCALE': {
       const num = typeof rawValue === 'number' ? rawValue : Number(rawValue);
-      if (!Number.isFinite(num)) return { valid: false, error: `${field.label} must be a valid number.` };
-      if (cfg.min !== undefined && num < cfg.min) return { valid: false, error: `${field.label} must be >= ${cfg.min}.` };
-      if (cfg.max !== undefined && num > cfg.max) return { valid: false, error: `${field.label} must be <= ${cfg.max}.` };
+      if (!Number.isFinite(num)) return fail(`${field.label} must be a valid number.`);
+      if (cfg.min !== undefined && num < cfg.min) return fail(`${field.label} must be >= ${cfg.min}.`);
+      if (cfg.max !== undefined && num > cfg.max) return fail(`${field.label} must be <= ${cfg.max}.`);
       return { valid: true, normalized: num };
     }
 
@@ -75,13 +86,21 @@ export function validateFieldAnswer(
       if (typeof rawValue === 'boolean') return { valid: true, normalized: rawValue };
       if (rawValue === 'true' || rawValue === 'yes') return { valid: true, normalized: true };
       if (rawValue === 'false' || rawValue === 'no') return { valid: true, normalized: false };
-      return { valid: false, error: `${field.label} must be a boolean.` };
+      return fail(`${field.label} must be a boolean.`);
     }
 
     case 'EMAIL': {
       const str = String(rawValue).trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
-        return { valid: false, error: `${field.label} must be a valid email address.` };
+        return fail(`${field.label} must be a valid email address.`);
+      }
+      return { valid: true, normalized: str };
+    }
+
+    case 'PHONE': {
+      const str = String(rawValue).trim();
+      if (!/^\+?[0-9\s\-().]{7,20}$/.test(str)) {
+        return fail(`${field.label} must be a valid phone number.`);
       }
       return { valid: true, normalized: str };
     }
@@ -89,7 +108,7 @@ export function validateFieldAnswer(
     case 'WEBSITE': {
       const str = String(rawValue).trim();
       if (!/^https?:\/\/\S+$/i.test(str)) {
-        return { valid: false, error: `${field.label} must start with http:// or https://.` };
+        return fail(`${field.label} must start with http:// or https://.`);
       }
       return { valid: true, normalized: str };
     }
@@ -98,10 +117,10 @@ export function validateFieldAnswer(
     case 'MULTI_SELECT': {
       const arr = Array.isArray(rawValue) ? rawValue.map(String) : [String(rawValue)];
       if (cfg.minSelect !== undefined && arr.length < cfg.minSelect) {
-        return { valid: false, error: `Select at least ${cfg.minSelect} option(s) for ${field.label}.` };
+        return fail(`Select at least ${cfg.minSelect} option(s) for ${field.label}.`);
       }
       if (cfg.maxSelect !== undefined && arr.length > cfg.maxSelect) {
-        return { valid: false, error: `Select at most ${cfg.maxSelect} option(s) for ${field.label}.` };
+        return fail(`Select at most ${cfg.maxSelect} option(s) for ${field.label}.`);
       }
       return { valid: true, normalized: arr };
     }
@@ -110,9 +129,48 @@ export function validateFieldAnswer(
     case 'DATETIME': {
       const d = new Date(String(rawValue));
       if (Number.isNaN(d.getTime())) {
-        return { valid: false, error: `${field.label} must be a valid date.` };
+        return fail(`${field.label} must be a valid date.`);
+      }
+      if (cfg.disablePast && d.getTime() < Date.now() - 86_400_000) {
+        return fail(`${field.label} cannot be in the past.`);
+      }
+      if (cfg.minDate && d.getTime() < new Date(cfg.minDate).getTime()) {
+        return fail(`${field.label} must be on or after ${cfg.minDate}.`);
+      }
+      if (cfg.maxDate && d.getTime() > new Date(cfg.maxDate).getTime()) {
+        return fail(`${field.label} must be on or before ${cfg.maxDate}.`);
       }
       return { valid: true, normalized: d.toISOString() };
+    }
+
+    case 'FILE_UPLOAD':
+    case 'IMAGE_UPLOAD': {
+      const items = (Array.isArray(rawValue) ? rawValue : [rawValue]) as Array<{
+        name?: string;
+        sizeBytes?: number;
+        mimeType?: string;
+      }>;
+      if (cfg.maxFiles !== undefined && items.length > cfg.maxFiles) {
+        return fail(`Upload at most ${cfg.maxFiles} file(s) for ${field.label}.`);
+      }
+      for (const item of items) {
+        if (
+          cfg.allowedMimes &&
+          cfg.allowedMimes.length > 0 &&
+          item?.mimeType &&
+          !cfg.allowedMimes.includes(item.mimeType)
+        ) {
+          return fail(`File type ${item.mimeType} is not allowed for ${field.label}.`);
+        }
+        if (
+          cfg.maxFileSizeMb !== undefined &&
+          typeof item?.sizeBytes === 'number' &&
+          item.sizeBytes > cfg.maxFileSizeMb * 1024 * 1024
+        ) {
+          return fail(`File exceeds maximum size of ${cfg.maxFileSizeMb} MB for ${field.label}.`);
+        }
+      }
+      return { valid: true, normalized: rawValue };
     }
 
     default: {
@@ -121,15 +179,15 @@ export function validateFieldAnswer(
       }
       const str = String(rawValue).trim();
       if (cfg.minLength !== undefined && str.length < cfg.minLength) {
-        return { valid: false, error: `${field.label} must be at least ${cfg.minLength} characters.` };
+        return fail(`${field.label} must be at least ${cfg.minLength} characters.`);
       }
       if (cfg.maxLength !== undefined && str.length > cfg.maxLength) {
-        return { valid: false, error: `${field.label} must be at most ${cfg.maxLength} characters.` };
+        return fail(`${field.label} must be at most ${cfg.maxLength} characters.`);
       }
       if (cfg.pattern) {
         try {
           if (!new RegExp(cfg.pattern).test(str)) {
-            return { valid: false, error: `${field.label} does not match required format.` };
+            return fail(`${field.label} does not match required format.`);
           }
         } catch {
           // Ignore invalid user regex safely

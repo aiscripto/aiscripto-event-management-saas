@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight, AlertCircle } from 'lucide-react';
 import type { BuilderField } from '@/lib/form-registry';
+import { evaluateFormLogicClient, type FormLogicRule } from '@/lib/form-logic';
 import {
   DEFAULT_THEME_TOKENS,
   fontFamilyCss,
@@ -48,6 +49,7 @@ interface PublicFormRendererProps {
   readonly organizationName?: string;
   readonly sections: readonly RenderSection[];
   readonly fields: readonly BuilderField[];
+  readonly logicRules?: readonly FormLogicRule[];
   readonly settings?: FormLayoutSettings;
   readonly theme?: FormThemeTokens;
   readonly isPreview?: boolean;
@@ -55,8 +57,8 @@ interface PublicFormRendererProps {
 
 const LAYOUT_TYPES = new Set(['HEADING', 'DESCRIPTION', 'DIVIDER', 'SPACER', 'PAGE_BREAK']);
 
-function validateFieldClient(field: BuilderField, raw: unknown): string | null {
-  if (LAYOUT_TYPES.has(field.fieldType) || field.isHiddenDefault) return null;
+function validateFieldClient(field: BuilderField, raw: unknown, effectiveRequired: boolean): string | null {
+  if (LAYOUT_TYPES.has(field.fieldType)) return null;
 
   const isEmpty =
     raw === undefined ||
@@ -65,7 +67,7 @@ function validateFieldClient(field: BuilderField, raw: unknown): string | null {
     (Array.isArray(raw) && raw.length === 0);
 
   if (isEmpty) {
-    return field.isRequired ? `${field.label} is required.` : null;
+    return effectiveRequired ? `${field.label} is required.` : null;
   }
 
   const cfg = field.validation ?? {};
@@ -108,6 +110,7 @@ export function PublicFormRenderer({
   organizationName,
   sections,
   fields,
+  logicRules = [],
   settings = {},
   theme,
   isPreview = false,
@@ -174,6 +177,11 @@ export function PublicFormRenderer({
     return map;
   }, [fields, sections, activePage.sectionKey]);
 
+  const logicState = useMemo(
+    () => evaluateFormLogicClient(logicRules, fields, sections, values),
+    [logicRules, fields, sections, values]
+  );
+
   const formSpacing = settings.sectionSpacing ?? 'NORMAL';
   const spacingClass =
     formSpacing === 'COMPACT' ? 'space-y-3' : formSpacing === 'RELAXED' ? 'space-y-8' : 'space-y-5';
@@ -192,9 +200,15 @@ export function PublicFormRenderer({
   function validateCurrentPage(): boolean {
     const nextErrors: Record<string, string> = {};
     for (const sec of pageSections) {
+      if (logicState.sectionVisibility[sec.sectionKey] === false) continue;
       const secFields = sectionFieldsMap.get(sec.sectionKey) ?? [];
       for (const fld of secFields) {
-        const err = validateFieldClient(fld, values[fld.fieldKey]);
+        if (!logicState.fieldVisibility[fld.fieldKey]) continue;
+        const err = validateFieldClient(
+          fld,
+          values[fld.fieldKey],
+          Boolean(logicState.fieldRequired[fld.fieldKey])
+        );
         if (err) nextErrors[fld.fieldKey] = err;
       }
     }
@@ -204,21 +218,31 @@ export function PublicFormRenderer({
 
   function handleNext() {
     if (!validateCurrentPage()) return;
-    const targetKey = activePage.layout?.nextPageKey;
+    const targetKey = logicState.navigateToPageKey || activePage.layout?.nextPageKey;
     if (targetKey) {
       const targetIdx = pages.findIndex((p) => p.sectionKey === targetKey);
-      if (targetIdx >= 0) {
+      if (targetIdx >= 0 && !logicState.skippedPages.has(pages[targetIdx]!.sectionKey)) {
         setCurrentPageIdx(targetIdx);
         return;
       }
     }
-    if (safeIdx < pages.length - 1) {
-      setCurrentPageIdx(safeIdx + 1);
+    let nextIdx = safeIdx + 1;
+    while (nextIdx < pages.length && logicState.skippedPages.has(pages[nextIdx]!.sectionKey)) {
+      nextIdx += 1;
+    }
+    if (nextIdx < pages.length) {
+      setCurrentPageIdx(nextIdx);
+    } else {
+      setSubmitted(true);
     }
   }
 
   function handlePrev() {
-    if (safeIdx > 0) setCurrentPageIdx(safeIdx - 1);
+    let prevIdx = safeIdx - 1;
+    while (prevIdx >= 0 && logicState.skippedPages.has(pages[prevIdx]!.sectionKey)) {
+      prevIdx -= 1;
+    }
+    if (prevIdx >= 0) setCurrentPageIdx(prevIdx);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -399,8 +423,27 @@ export function PublicFormRenderer({
         </div>
       )}
 
+      {logicState.conditionalMessages.length > 0 && (
+        <div className="space-y-2">
+          {logicState.conditionalMessages.map((m) => (
+            <div
+              key={m.ruleKey}
+              className="rounded-lg border px-4 py-2.5 text-sm"
+              style={{
+                borderColor: activeTheme.colors.primary,
+                backgroundColor: `${activeTheme.colors.primary}12`,
+                color: activeTheme.colors.text,
+              }}
+            >
+              {m.text}
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className={spacingClass}>
         {pageSections.map((sec) => {
+          if (logicState.sectionVisibility[sec.sectionKey] === false) return null;
           const secFields = sectionFieldsMap.get(sec.sectionKey) ?? [];
           if (sec.sectionType === 'PAGE' && secFields.length === 0 && pageSections.length > 1) {
             return null;
@@ -456,7 +499,8 @@ export function PublicFormRenderer({
                   }
                 >
                   {secFields.map((fld) => {
-                    if (fld.isHiddenDefault) return null;
+                    if (!logicState.fieldVisibility[fld.fieldKey]) return null;
+                    const effReq = Boolean(logicState.fieldRequired[fld.fieldKey]);
                     const width = fld.validation?.width ?? 'full';
                     const colSpanClass =
                       cols === 2 && (width === 'half' || width === 'third')
@@ -480,7 +524,7 @@ export function PublicFormRenderer({
                           <>
                             <label className="block text-sm font-medium text-slate-800">
                               {fld.label}{' '}
-                              {fld.isRequired && <span className="text-rose-600">*</span>}
+                              {effReq && <span className="text-rose-600">*</span>}
                             </label>
                             {renderInteractiveInput(fld, values[fld.fieldKey], (v) =>
                               setValue(fld.fieldKey, v)

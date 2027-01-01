@@ -10,6 +10,12 @@ import {
   FORM_VISIBILITIES,
 } from './constants.ts';
 import { APPROVED_FONT_FAMILIES } from './theme-presets.ts';
+import {
+  LOGIC_ACTION_TYPES,
+  LOGIC_OPERATORS,
+  type LogicConditionGroup,
+  type LogicLeafCondition,
+} from './logic-engine.ts';
 
 const hexColorSchema = z
   .string()
@@ -109,6 +115,75 @@ export const uploadThemeAssetBodySchema = z
     fileName: z.string().trim().min(1).max(160),
     mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
     base64Data: z.string().min(8).max(3_000_000),
+  })
+  .strict();
+
+export const logicLeafConditionSchema = z
+  .object({
+    kind: z.literal('CONDITION'),
+    fieldKey: z.string().trim().min(1).max(80),
+    operator: z.enum(LOGIC_OPERATORS),
+    value: z
+      .union([
+        z.string().max(500),
+        z.number(),
+        z.boolean(),
+        z.array(z.string().max(160)).max(100),
+        z.null(),
+      ])
+      .optional(),
+  })
+  .strict();
+
+export const logicConditionGroupSchema: z.ZodType<LogicConditionGroup> = z.lazy(() =>
+  z
+    .object({
+      kind: z.literal('GROUP'),
+      combinator: z.enum(['AND', 'OR']),
+      items: z
+        .array(z.union([logicLeafConditionSchema as z.ZodType<LogicLeafCondition>, logicConditionGroupSchema]))
+        .min(1)
+        .max(25),
+    })
+    .strict()
+);
+
+export const logicActionSchema = z
+  .object({
+    type: z.enum(LOGIC_ACTION_TYPES),
+    targetFieldKey: z.string().trim().max(80).nullable().optional(),
+    targetSectionKey: z.string().trim().max(80).nullable().optional(),
+    targetPageKey: z.string().trim().max(80).nullable().optional(),
+    contentText: z.string().trim().max(500).nullable().optional(),
+  })
+  .strict();
+
+export const formLogicRuleInputSchema = z
+  .object({
+    ruleKey: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[a-zA-Z0-9_-]+$/, 'ruleKey must be alphanumeric with underscores or hyphens.'),
+    ruleType: z.string().trim().max(24).optional(),
+    conditionAst: logicConditionGroupSchema,
+    action: logicActionSchema,
+    priority: z.number().int().min(0).max(10_000).default(0),
+    isEnabled: z.boolean().default(true),
+  })
+  .strict();
+
+export const saveFormLogicRulesBodySchema = z
+  .object({
+    rules: z.array(formLogicRuleInputSchema).max(100),
+    lockVersion: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const validateSubmissionPreviewBodySchema = z
+  .object({
+    answers: z.record(z.string(), z.unknown()),
   })
   .strict();
 
@@ -257,6 +332,8 @@ export const formFieldConfigSchema = z
     decimalPlaces: z.number().int().min(0).max(6).optional(),
     // Spacer
     spacerHeightPx: z.number().int().min(8).max(200).optional(),
+    // Custom error message (Prompt 057)
+    customErrorMessage: z.string().trim().max(240).optional(),
   })
   .strict()
   .superRefine((cfg, ctx) => {

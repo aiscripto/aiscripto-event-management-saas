@@ -14,6 +14,7 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  GitBranch,
   GripVertical,
   Loader2,
   Palette,
@@ -38,6 +39,8 @@ import {
 import { FormFieldPreview } from '@/components/FormFieldPreview';
 import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
 import { FormThemeEditorPanel } from '@/components/FormThemeEditorPanel';
+import { FormRuleEditorPanel } from '@/components/FormRuleEditorPanel';
+import type { FormLogicRule } from '@/lib/form-logic';
 import {
   DEFAULT_THEME_TOKENS,
   type FormThemeRecord,
@@ -90,6 +93,11 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [themeMode, setThemeMode] = useState(false);
+  const [logicMode, setLogicMode] = useState(false);
+  const [logicRules, setLogicRules] = useState<FormLogicRule[]>([]);
+  const [logicSaving, setLogicSaving] = useState(false);
+  const [logicError, setLogicError] = useState<string | null>(null);
+  const [logicWarnings, setLogicWarnings] = useState<string[]>([]);
   const [themes, setThemes] = useState<FormThemeRecord[]>([]);
 
   const [draft, setDraft] = useState<BuilderSnapshot>({
@@ -200,6 +208,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         fields,
       };
       setDraft(initial);
+      setLogicRules((json.data.logicRules ?? []) as FormLogicRule[]);
       setFormSlug(form.slug ?? '');
       setLockVersion(Number(form.lockVersion ?? 1));
 
@@ -830,7 +839,25 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           <button
             type="button"
             onClick={() => {
+              setLogicMode((l) => !l);
+              setThemeMode(false);
+              setSelectedFieldKey(null);
+              setSelectedSectionKey(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+              logicMode
+                ? 'border-blue-600 bg-blue-50 text-blue-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <GitBranch className="w-3.5 h-3.5" /> Logic ({logicRules.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setThemeMode((t) => !t);
+              setLogicMode(false);
               setSelectedFieldKey(null);
               setSelectedSectionKey(null);
             }}
@@ -913,6 +940,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           organizationName={activeTenant?.organizationName}
           sections={draft.sections}
           fields={draft.fields}
+          logicRules={logicRules}
           settings={draft.settings}
           theme={
             draft.settings.inlineTheme ??
@@ -1301,7 +1329,39 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
 
           {/* Right: Configuration Panel */}
           <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
-            {themeMode && !selectedField && !selectedSection ? (
+            {logicMode && !selectedField && !selectedSection ? (
+              <FormRuleEditorPanel
+                rules={logicRules}
+                fields={draft.fields}
+                sections={draft.sections}
+                onChangeRules={setLogicRules}
+                saving={logicSaving}
+                saveError={logicError}
+                warnings={logicWarnings}
+                onSaveRules={async () => {
+                  setLogicSaving(true);
+                  setLogicError(null);
+                  try {
+                    const res = await tenantFetch(`/api/v1/tenants/current/forms/${formId}/logic`, {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ rules: logicRules }),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) {
+                      throw new Error(json?.detail || json?.errors?.[0]?.message || 'Failed to save rules.');
+                    }
+                    setLogicWarnings((json.data?.warnings ?? []) as string[]);
+                    setLockVersion(Number(json.data.bundle.form.lockVersion));
+                  } catch (err) {
+                    setLogicError(err instanceof Error ? err.message : 'Failed to save rules.');
+                  } finally {
+                    setLogicSaving(false);
+                  }
+                }}
+                onClose={() => setLogicMode(false)}
+              />
+            ) : themeMode && !selectedField && !selectedSection ? (
               <FormThemeEditorPanel
                 themes={themes}
                 activeThemeId={draft.themeId}

@@ -12,12 +12,14 @@ import {
   createFormThemeBodySchema,
   publishFormBodySchema,
   saveFormDraftBodySchema,
+  saveFormLogicRulesBodySchema,
   transitionFormStatusBodySchema,
   updateFormBodySchema,
   updateFormThemeBodySchema,
   uploadThemeAssetBodySchema,
   upsertFormAccessRuleBodySchema,
   upsertFormCollaboratorBodySchema,
+  validateSubmissionPreviewBodySchema,
 } from './schemas.ts';
 import type { FormService } from './service.ts';
 
@@ -254,6 +256,66 @@ export function registerFormRoutes(
       );
       res.status(200).json({
         data: bundle,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.put(
+    '/:formId/logic',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      if (!fid.success) {
+        throw new ValidationError([{ field: 'formId', rule: 'INVALID_UUID', message: 'Invalid form UUID.' }]);
+      }
+      const input = parseBodyOrThrow(saveFormLogicRulesBodySchema, req.body);
+      const result = await formService.saveLogicRules(
+        req.tenantContext!,
+        fid.data,
+        input.rules,
+        input.lockVersion,
+        extractMeta(req)
+      );
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/:formId/validate-preview',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const fid = uuidParamSchema.safeParse(req.params['formId']);
+      if (!fid.success) {
+        throw new ValidationError([{ field: 'formId', rule: 'INVALID_UUID', message: 'Invalid form UUID.' }]);
+      }
+      const input = parseBodyOrThrow(validateSubmissionPreviewBodySchema, req.body);
+      const result = await formService.validateSubmissionPreview(
+        req.tenantContext!,
+        fid.data,
+        input.answers
+      );
+      res.status(200).json({
+        data: {
+          valid: result.valid,
+          errors: result.valid ? {} : result.errors,
+          normalizedAnswers: result.valid ? result.normalizedAnswers : {},
+          logic: {
+            fieldVisibility: result.logic.fieldVisibility,
+            fieldRequired: result.logic.fieldRequired,
+            sectionVisibility: result.logic.sectionVisibility,
+            skippedPages: Array.from(result.logic.skippedPages),
+            navigateToPageKey: result.logic.navigateToPageKey,
+            conditionalMessages: result.logic.conditionalMessages,
+          },
+        },
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
