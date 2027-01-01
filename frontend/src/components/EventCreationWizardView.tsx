@@ -3,8 +3,31 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, Loader2, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Check,
+  CheckCircle2,
+  FileText,
+  Loader2,
+  MapPin,
+  Palette,
+  Tag,
+  Upload,
+  Users,
+} from 'lucide-react';
 import { useTenant } from '@/tenancy/TenantContext';
+
+const STEP_ICONS = [
+  <FileText key="basic" className="w-4 h-4" />,
+  <Tag key="type" className="w-4 h-4" />,
+  <Calendar key="date" className="w-4 h-4" />,
+  <MapPin key="loc" className="w-4 h-4" />,
+  <Users key="reg" className="w-4 h-4" />,
+  <Palette key="brand" className="w-4 h-4" />,
+  <CheckCircle2 key="review" className="w-4 h-4" />,
+] as const;
 
 const STEPS = [
   'Basic Info',
@@ -274,26 +297,47 @@ export function EventCreationWizardView() {
           </span>
         </div>
 
-        {/* Stepper */}
-        <ol className="grid grid-cols-7 gap-1.5">
-          {STEPS.map((label, idx) => (
-            <li key={label}>
+        {/* Tabbed Stepper (matches OrganizationHubView) */}
+        <div
+          role="tablist"
+          aria-label="Event creation steps"
+          className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 pb-0"
+        >
+          {STEPS.map((label, idx) => {
+            const isActive = idx === step;
+            const isDone = idx < step;
+            return (
               <button
+                key={label}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setStep(idx)}
-                className={`w-full text-left p-2 rounded-lg border text-[11px] font-medium transition-colors ${
-                  idx === step
-                    ? 'border-blue-600 bg-blue-50 text-blue-700'
-                    : idx < step
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-slate-200 bg-white text-slate-500'
+                className={`group inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap rounded-t-xl border transition-colors cursor-pointer -mb-px ${
+                  isActive
+                    ? 'bg-white text-slate-900 border-slate-200 border-b-white shadow-sm'
+                    : 'bg-transparent text-slate-600 border-transparent hover:text-slate-900 hover:bg-white/60'
                 }`}
               >
-                <span className="block truncate">{idx + 1}. {label}</span>
+                <span
+                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold ${
+                    isActive
+                      ? 'bg-blue-600 text-white'
+                      : isDone
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-200 text-slate-600 group-hover:bg-slate-300'
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+                <span className={isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}>
+                  {STEP_ICONS[idx]}
+                </span>
+                <span>{label}</span>
               </button>
-            </li>
-          ))}
-        </ol>
+            );
+          })}
+        </div>
 
         {error && (
           <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
