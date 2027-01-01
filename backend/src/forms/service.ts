@@ -1,0 +1,1221 @@
+import { createHash } from 'node:crypto';
+import type { Logger } from 'pino';
+import { hashIdentifier, hashPassword } from '../auth/password.ts';
+import type { AuthRequestMeta } from '../auth/service.ts';
+import type { PrismaDatabaseClient } from '../database/prisma.ts';
+import { mapPrismaError } from '../database/repository.ts';
+import { withTenantContext } from '../database/tenant-context.ts';
+import { generateUuidV7, isValidEntityUuid } from '../database/uuid.ts';
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+  ServiceUnavailableError,
+  ValidationError,
+} from '../errors/app-error.ts';
+import { authorizeResourceOrThrow } from '../tenancy/authorization.ts';
+import { toDbTenantContext, type TrustedTenantContext } from '../tenancy/context.ts';
+import { normalizeFormSlug, RESERVED_FORM_SLUGS, type FormStatus } from './constants.ts';
+import type {
+  CreateFormInput,
+  SaveFormDraftInput,
+  UpdateFormInput,
+  UpsertFormAccessRuleInput,
+  UpsertFormCollaboratorInput,
+} from './schemas.ts';
+
+export interface FormRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly workspaceId: string;
+  readonly eventId: string | null;
+  readonly themeId: string | null;
+  readonly templateId: string | null;
+  readonly activeVersionId: string | null;
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string | null;
+  readonly formKind: string;
+  readonly status: string;
+  readonly visibility: string;
+  readonly draftSchemaJson: Record<string, unknown>;
+  readonly settingsJson: Record<string, unknown>;
+  readonly submissionLimit: number | null;
+  readonly closesAt: Date | null;
+  readonly requiresCaptcha: boolean;
+  readonly allowSaveContinue: boolean;
+  readonly totalSubmissionsCount: number;
+  readonly lockVersion: number;
+  readonly publishedAt: Date | null;
+  readonly archivedAt: Date | null;
+  readonly createdByUserId: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface FormSectionRecord {
+  readonly id: string;
+  readonly sectionKey: string;
+  readonly parentSectionId: string | null;
+  readonly title: string;
+  readonly sectionType: string;
+  readonly pageIndex: number;
+  readonly sortOrder: number;
+}
+
+export interface FormFieldRecord {
+  readonly id: string;
+  readonly sectionId: string | null;
+  readonly fieldKey: string;
+  readonly fieldType: string;
+  readonly label: string;
+  readonly isRequired: boolean;
+  readonly isHiddenDefault: boolean;
+  readonly piiClassification: string;
+  readonly isIndexedForBi: boolean;
+  readonly validation: Record<string, unknown>;
+  readonly options: unknown;
+  readonly sortOrder: number;
+}
+
+export interface FormVersionRecord {
+  readonly id: string;
+  readonly formId: string;
+  readonly versionNumber: number;
+  readonly schemaJson: Record<string, unknown>;
+  readonly schemaHash: string;
+  readonly isPublished: boolean;
+  readonly changeSummary: string | null;
+  readonly publishedByUserId: string | null;
+  readonly publishedAt: Date;
+}
+
+export interface FormAccessRuleRecord {
+  readonly id: string;
+  readonly formId: string;
+  readonly accessMode: string;
+  readonly hasPassword: boolean;
+  readonly allowedDomains: readonly string[];
+  readonly requireEmailVerification: boolean;
+  readonly maxSubmissionsPerEmail: number | null;
+}
+
+export interface FormCollaboratorRecord {
+  readonly id: string;
+  readonly formId: string;
+  readonly userId: string;
+  readonly collaboratorRole: string;
+  readonly addedByUserId: string | null;
+  readonly createdAt: Date;
+}
+
+export interface FormDetailBundle {
+  readonly form: FormRecord;
+  readonly sections: readonly FormSectionRecord[];
+  readonly fields: readonly FormFieldRecord[];
+  readonly accessRule: FormAccessRuleRecord | null;
+  readonly collaborators: readonly FormCollaboratorRecord[];
+}
+
+export interface FormService {
+  createForm(
+    ctx: TrustedTenantContext,
+    input: CreateFormInput,
+    meta: AuthRequestMeta
+  ): Promise<FormDetailBundle>;
+  listForms(
+    ctx: TrustedTenantContext,
+    query?: {
+      readonly q?: string;
+      readonly status?: string;
+      readonly formKind?: string;
+      readonly eventId?: string;
+      readonly includeArchived?: boolean;
+      readonly limit?: number;
+      readonly offset?: number;
+    }
+  ): Promise<{ readonly forms: readonly FormRecord[]; readonly totalCount: number }>;
+  getFormById(ctx: TrustedTenantContext, formId: string): Promise<FormDetailBundle>;
+  updateForm(
+    ctx: TrustedTenantContext,
+    formId: string,
+    patch: UpdateFormInput,
+    meta: AuthRequestMeta
+  ): Promise<FormRecord>;
+  saveDraftStructure(
+    ctx: TrustedTenantContext,
+    formId: string,
+    input: SaveFormDraftInput,
+    meta: AuthRequestMeta
+  ): Promise<FormDetailBundle>;
+  publishForm(
+    ctx: TrustedTenantContext,
+    formId: string,
+    changeSummary: string | undefined,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly form: FormRecord; readonly version: FormVersionRecord }>;
+  listVersions(ctx: TrustedTenantContext, formId: string): Promise<readonly FormVersionRecord[]>;
+  getVersionById(
+    ctx: TrustedTenantContext,
+    formId: string,
+    versionId: string
+  ): Promise<FormVersionRecord>;
+  transitionStatus(
+    ctx: TrustedTenantContext,
+    formId: string,
+    targetStatus: FormStatus,
+    reason: string | undefined,
+    meta: AuthRequestMeta
+  ): Promise<FormRecord>;
+  softDeleteForm(
+    ctx: TrustedTenantContext,
+    formId: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly deleted: true; readonly formId: string }>;
+  upsertAccessRule(
+    ctx: TrustedTenantContext,
+    formId: string,
+    input: UpsertFormAccessRuleInput,
+    meta: AuthRequestMeta
+  ): Promise<FormAccessRuleRecord>;
+  listCollaborators(
+    ctx: TrustedTenantContext,
+    formId: string
+  ): Promise<readonly FormCollaboratorRecord[]>;
+  upsertCollaborator(
+    ctx: TrustedTenantContext,
+    formId: string,
+    input: UpsertFormCollaboratorInput,
+    meta: AuthRequestMeta
+  ): Promise<FormCollaboratorRecord>;
+  removeCollaborator(
+    ctx: TrustedTenantContext,
+    formId: string,
+    userId: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly removed: true }>;
+}
+
+const ALLOWED_TRANSITIONS: Record<string, readonly FormStatus[]> = {
+  DRAFT: ['PUBLISHED', 'ARCHIVED'],
+  PUBLISHED: ['PAUSED', 'CLOSED', 'ARCHIVED'],
+  PAUSED: ['PUBLISHED', 'CLOSED', 'ARCHIVED'],
+  CLOSED: ['PUBLISHED', 'ARCHIVED'],
+  ARCHIVED: ['DRAFT'],
+};
+
+interface RawFormRow {
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  event_id: string | null;
+  theme_id: string | null;
+  template_id: string | null;
+  active_version_id: string | null;
+  slug: string;
+  title: string;
+  description: string | null;
+  form_kind: string;
+  status: string;
+  visibility: string;
+  draft_schema_jsonb: Record<string, unknown>;
+  settings_jsonb: Record<string, unknown>;
+  submission_limit: number | null;
+  closes_at: Date | null;
+  requires_captcha: boolean;
+  allow_save_continue: boolean;
+  total_submissions_count: bigint;
+  lock_version: number;
+  published_at: Date | null;
+  archived_at: Date | null;
+  created_by_user_id: string | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+function mapFormRow(r: RawFormRow): FormRecord {
+  return {
+    id: r.id,
+    tenantId: r.tenant_id,
+    workspaceId: r.workspace_id,
+    eventId: r.event_id,
+    themeId: r.theme_id,
+    templateId: r.template_id,
+    activeVersionId: r.active_version_id,
+    slug: r.slug,
+    title: r.title,
+    description: r.description,
+    formKind: r.form_kind,
+    status: r.status,
+    visibility: r.visibility,
+    draftSchemaJson: r.draft_schema_jsonb ?? {},
+    settingsJson: r.settings_jsonb ?? {},
+    submissionLimit: r.submission_limit,
+    closesAt: r.closes_at ? new Date(r.closes_at) : null,
+    requiresCaptcha: r.requires_captcha,
+    allowSaveContinue: r.allow_save_continue,
+    totalSubmissionsCount: Number(r.total_submissions_count),
+    lockVersion: Number(r.lock_version),
+    publishedAt: r.published_at ? new Date(r.published_at) : null,
+    archivedAt: r.archived_at ? new Date(r.archived_at) : null,
+    createdByUserId: r.created_by_user_id,
+    createdAt: new Date(r.created_at),
+    updatedAt: new Date(r.updated_at),
+  };
+}
+
+export function createFormService(deps: {
+  readonly prisma: PrismaDatabaseClient;
+  readonly logger: Logger;
+}): FormService {
+  const { prisma, logger } = deps;
+
+  function ensureConfigured(): void {
+    if (!prisma.configured) {
+      throw new ServiceUnavailableError('Form service is unavailable because PostgreSQL is not configured.');
+    }
+  }
+
+  async function resolveWorkspaceId(
+    tx: Parameters<Parameters<typeof withTenantContext>[2]>[0],
+    ctx: TrustedTenantContext
+  ): Promise<string> {
+    if (ctx.workspaceId && isValidEntityUuid(ctx.workspaceId)) {
+      const ws = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "workspaces"
+        WHERE "tenant_id" = ${ctx.tenantId}::uuid
+          AND "id" = ${ctx.workspaceId}::uuid
+          AND "archived_at" IS NULL
+        LIMIT 1
+      `;
+      if (ws[0]) return ws[0].id;
+    }
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "workspaces"
+      WHERE "tenant_id" = ${ctx.tenantId}::uuid
+        AND "organization_id" = ${ctx.organizationId}::uuid
+        AND "archived_at" IS NULL
+      ORDER BY "created_at" ASC
+      LIMIT 1
+    `;
+    if (!rows[0]) {
+      throw new ConflictError('Organization has no active workspace to host forms.');
+    }
+    return rows[0].id;
+  }
+
+  async function loadFormRow(
+    tx: Parameters<Parameters<typeof withTenantContext>[2]>[0],
+    tenantId: string,
+    formId: string
+  ): Promise<RawFormRow> {
+    const rows = await tx.$queryRaw<RawFormRow[]>`
+      SELECT
+        "id", "tenant_id", "workspace_id", "event_id", "theme_id", "template_id",
+        "active_version_id", "slug"::text AS "slug", "title", "description",
+        "form_kind", "status", "visibility", "draft_schema_jsonb", "settings_jsonb",
+        "submission_limit", "closes_at", "requires_captcha", "allow_save_continue",
+        "total_submissions_count", "lock_version", "published_at", "archived_at",
+        "created_by_user_id", "created_at", "updated_at"
+      FROM "forms"
+      WHERE "tenant_id" = ${tenantId}::uuid
+        AND "id" = ${formId}::uuid
+        AND "deleted_at" IS NULL
+      LIMIT 1
+    `;
+    if (!rows[0]) throw new NotFoundError('Form not found.');
+    return rows[0];
+  }
+
+  async function loadBundle(
+    tx: Parameters<Parameters<typeof withTenantContext>[2]>[0],
+    tenantId: string,
+    formId: string
+  ): Promise<FormDetailBundle> {
+    const formRow = await loadFormRow(tx, tenantId, formId);
+
+    const sectionRows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        section_key: string;
+        parent_section_id: string | null;
+        title: string;
+        section_type: string;
+        page_index: number;
+        sort_order: number;
+      }>
+    >`
+      SELECT "id", "section_key", "parent_section_id", "title", "section_type", "page_index", "sort_order"
+      FROM "form_sections"
+      WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
+      ORDER BY "page_index" ASC, "sort_order" ASC, "section_key" ASC
+    `;
+
+    const fieldRows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        section_id: string | null;
+        field_key: string;
+        field_type: string;
+        label: string;
+        is_required: boolean;
+        is_hidden_default: boolean;
+        pii_classification: string;
+        is_indexed_for_bi: boolean;
+        validation_jsonb: Record<string, unknown>;
+        options_jsonb: unknown;
+        sort_order: number;
+      }>
+    >`
+      SELECT "id", "section_id", "field_key", "field_type", "label",
+             "is_required", "is_hidden_default", "pii_classification", "is_indexed_for_bi",
+             "validation_jsonb", "options_jsonb", "sort_order"
+      FROM "form_fields"
+      WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
+      ORDER BY "sort_order" ASC, "field_key" ASC
+    `;
+
+    const accessRows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        form_id: string;
+        access_mode: string;
+        password_hash: string | null;
+        allowed_domains: string[];
+        require_email_verification: boolean;
+        max_submissions_per_email: number | null;
+      }>
+    >`
+      SELECT "id", "form_id", "access_mode", "password_hash", "allowed_domains",
+             "require_email_verification", "max_submissions_per_email"
+      FROM "form_access_rules"
+      WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
+      LIMIT 1
+    `;
+
+    const collabRows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        form_id: string;
+        user_id: string;
+        collaborator_role: string;
+        added_by_user_id: string | null;
+        created_at: Date;
+      }>
+    >`
+      SELECT "id", "form_id", "user_id", "collaborator_role", "added_by_user_id", "created_at"
+      FROM "form_collaborators"
+      WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
+      ORDER BY "created_at" ASC
+    `;
+
+    return {
+      form: mapFormRow(formRow),
+      sections: sectionRows.map((s) => ({
+        id: s.id,
+        sectionKey: s.section_key,
+        parentSectionId: s.parent_section_id,
+        title: s.title,
+        sectionType: s.section_type,
+        pageIndex: s.page_index,
+        sortOrder: s.sort_order,
+      })),
+      fields: fieldRows.map((f) => ({
+        id: f.id,
+        sectionId: f.section_id,
+        fieldKey: f.field_key,
+        fieldType: f.field_type,
+        label: f.label,
+        isRequired: f.is_required,
+        isHiddenDefault: f.is_hidden_default,
+        piiClassification: f.pii_classification,
+        isIndexedForBi: f.is_indexed_for_bi,
+        validation: f.validation_jsonb ?? {},
+        options: f.options_jsonb ?? null,
+        sortOrder: f.sort_order,
+      })),
+      accessRule: accessRows[0]
+        ? {
+            id: accessRows[0].id,
+            formId: accessRows[0].form_id,
+            accessMode: accessRows[0].access_mode,
+            hasPassword: Boolean(accessRows[0].password_hash),
+            allowedDomains: Array.isArray(accessRows[0].allowed_domains)
+              ? accessRows[0].allowed_domains
+              : [],
+            requireEmailVerification: accessRows[0].require_email_verification,
+            maxSubmissionsPerEmail: accessRows[0].max_submissions_per_email,
+          }
+        : null,
+      collaborators: collabRows.map((c) => ({
+        id: c.id,
+        formId: c.form_id,
+        userId: c.user_id,
+        collaboratorRole: c.collaborator_role,
+        addedByUserId: c.added_by_user_id,
+        createdAt: new Date(c.created_at),
+      })),
+    };
+  }
+
+  return {
+    async createForm(ctx, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'create' }, logger);
+      ensureConfigured();
+
+      const slug = normalizeFormSlug(input.slug ?? input.title);
+      if (slug.length < 2 || RESERVED_FORM_SLUGS.has(slug)) {
+        throw new ValidationError([
+          { field: 'slug', rule: 'INVALID_SLUG', message: 'Form slug is invalid or reserved.' },
+        ]);
+      }
+
+      const formId = generateUuidV7();
+      const pageId = generateUuidV7();
+      const now = new Date();
+
+      try {
+        return await withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+          const workspaceId = await resolveWorkspaceId(tx, ctx);
+
+          if (input.eventId) {
+            const evRows = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT "id" FROM "events"
+              WHERE "tenant_id" = ${ctx.tenantId}::uuid
+                AND "id" = ${input.eventId}::uuid
+                AND "deleted_at" IS NULL
+              LIMIT 1
+            `;
+            if (!evRows[0]) {
+              throw new NotFoundError('Referenced event was not found in this organization.');
+            }
+          }
+
+          if (input.themeId) {
+            const themeRows = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT "id" FROM "form_themes"
+              WHERE ("tenant_id" IS NULL OR "tenant_id" = ${ctx.tenantId}::uuid)
+                AND "id" = ${input.themeId}::uuid
+              LIMIT 1
+            `;
+            if (!themeRows[0]) throw new NotFoundError('Form theme not found.');
+          }
+
+          const initialDraftSchema = {
+            pages: [{ sectionKey: 'page-1', title: 'Page 1', pageIndex: 0 }],
+            fields: [],
+          };
+
+          await tx.$executeRaw`
+            INSERT INTO "forms" (
+              "id", "tenant_id", "workspace_id", "event_id", "theme_id", "template_id",
+              "slug", "title", "description", "form_kind", "status", "visibility",
+              "draft_schema_jsonb", "settings_jsonb", "submission_limit", "closes_at",
+              "requires_captcha", "allow_save_continue", "created_by_user_id", "created_at", "updated_at"
+            ) VALUES (
+              ${formId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid,
+              ${input.eventId ?? null}::uuid, ${input.themeId ?? null}::uuid, ${input.templateId ?? null}::uuid,
+              ${slug}::citext, ${input.title}, ${input.description ?? null},
+              ${input.formKind}, 'DRAFT', ${input.visibility},
+              ${JSON.stringify(initialDraftSchema)}::jsonb,
+              ${JSON.stringify(input.settings ?? {})}::jsonb,
+              ${input.submissionLimit ?? null}, ${input.closesAt ? new Date(input.closesAt) : null},
+              ${input.requiresCaptcha ?? true}, ${input.allowSaveContinue ?? false},
+              ${ctx.userId}::uuid, ${now}, ${now}
+            )
+          `;
+
+          await tx.$executeRaw`
+            INSERT INTO "form_sections" (
+              "id", "tenant_id", "workspace_id", "form_id", "section_key", "title", "section_type", "page_index", "sort_order"
+            ) VALUES (
+              ${pageId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid, ${formId}::uuid,
+              'page-1', 'Page 1', 'PAGE', 0, 0
+            )
+          `;
+
+          await tx.$executeRaw`
+            INSERT INTO "org_audit_logs" (
+              "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+              "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+              'FORM_CREATED', 'FORM', ${formId}::uuid,
+              ${JSON.stringify({ slug, title: input.title, formKind: input.formKind, eventId: input.eventId ?? null })}::jsonb,
+              ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+            )
+          `;
+
+          return loadBundle(tx, ctx.tenantId, formId);
+        });
+      } catch (err) {
+        throw mapPrismaError(err);
+      }
+    },
+
+    async listForms(ctx, query = {}) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+
+      const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+      const offset = Math.max(0, Number(query.offset ?? 0));
+      const includeArchived = Boolean(query.includeArchived);
+      const qLike = query.q?.trim() ? `%${query.q.trim()}%` : null;
+      const statusFilter = query.status?.trim().toUpperCase() || null;
+      const kindFilter = query.formKind?.trim().toUpperCase() || null;
+      const eventFilter = query.eventId && isValidEntityUuid(query.eventId) ? query.eventId : null;
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const countRows = await tx.$queryRaw<Array<{ total: number }>>`
+          SELECT COUNT(*)::int AS "total"
+          FROM "forms"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "deleted_at" IS NULL
+            AND (${includeArchived}::boolean = true OR "status" <> 'ARCHIVED')
+            AND (${statusFilter}::text IS NULL OR "status" = ${statusFilter})
+            AND (${kindFilter}::text IS NULL OR "form_kind" = ${kindFilter})
+            AND (${eventFilter}::uuid IS NULL OR "event_id" = ${eventFilter}::uuid)
+            AND (
+              ${qLike}::text IS NULL
+              OR "title" ILIKE ${qLike}
+              OR "slug"::text ILIKE ${qLike}
+            )
+        `;
+
+        const rows = await tx.$queryRaw<RawFormRow[]>`
+          SELECT
+            "id", "tenant_id", "workspace_id", "event_id", "theme_id", "template_id",
+            "active_version_id", "slug"::text AS "slug", "title", "description",
+            "form_kind", "status", "visibility", "draft_schema_jsonb", "settings_jsonb",
+            "submission_limit", "closes_at", "requires_captcha", "allow_save_continue",
+            "total_submissions_count", "lock_version", "published_at", "archived_at",
+            "created_by_user_id", "created_at", "updated_at"
+          FROM "forms"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "deleted_at" IS NULL
+            AND (${includeArchived}::boolean = true OR "status" <> 'ARCHIVED')
+            AND (${statusFilter}::text IS NULL OR "status" = ${statusFilter})
+            AND (${kindFilter}::text IS NULL OR "form_kind" = ${kindFilter})
+            AND (${eventFilter}::uuid IS NULL OR "event_id" = ${eventFilter}::uuid)
+            AND (
+              ${qLike}::text IS NULL
+              OR "title" ILIKE ${qLike}
+              OR "slug"::text ILIKE ${qLike}
+            )
+          ORDER BY "updated_at" DESC
+          LIMIT ${limit}::integer
+          OFFSET ${offset}::integer
+        `;
+
+        return {
+          forms: rows.map(mapFormRow),
+          totalCount: Number(countRows[0]?.total ?? 0),
+        };
+      });
+    },
+
+    async getFormById(ctx, formId) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), (tx) =>
+        loadBundle(tx, ctx.tenantId, formId)
+      );
+    },
+
+    async updateForm(ctx, formId, patch, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      try {
+        return await withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+          const existing = await loadFormRow(tx, ctx.tenantId, formId);
+          if (patch.lockVersion !== undefined && patch.lockVersion !== Number(existing.lock_version)) {
+            throw new ConflictError('Form has been modified concurrently. Refresh and retry.');
+          }
+
+          let nextSlug = existing.slug;
+          if (patch.slug !== undefined) {
+            nextSlug = normalizeFormSlug(patch.slug);
+            if (nextSlug.length < 2 || RESERVED_FORM_SLUGS.has(nextSlug)) {
+              throw new ValidationError([
+                { field: 'slug', rule: 'INVALID_SLUG', message: 'Form slug is invalid or reserved.' },
+              ]);
+            }
+          }
+
+          if (patch.eventId) {
+            const evRows = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT "id" FROM "events"
+              WHERE "tenant_id" = ${ctx.tenantId}::uuid
+                AND "id" = ${patch.eventId}::uuid
+                AND "deleted_at" IS NULL
+              LIMIT 1
+            `;
+            if (!evRows[0]) throw new NotFoundError('Referenced event not found in this organization.');
+          }
+
+          const mergedSettings = patch.settings
+            ? { ...(existing.settings_jsonb ?? {}), ...patch.settings }
+            : existing.settings_jsonb ?? {};
+
+          await tx.$executeRaw`
+            UPDATE "forms"
+            SET
+              "title" = ${patch.title ?? existing.title},
+              "slug" = ${nextSlug}::citext,
+              "description" = ${patch.description !== undefined ? patch.description : existing.description},
+              "form_kind" = ${patch.formKind ?? existing.form_kind},
+              "visibility" = ${patch.visibility ?? existing.visibility},
+              "event_id" = ${patch.eventId !== undefined ? patch.eventId : existing.event_id}::uuid,
+              "theme_id" = ${patch.themeId !== undefined ? patch.themeId : existing.theme_id}::uuid,
+              "submission_limit" = ${patch.submissionLimit !== undefined ? patch.submissionLimit : existing.submission_limit},
+              "closes_at" = ${patch.closesAt !== undefined ? (patch.closesAt ? new Date(patch.closesAt) : null) : existing.closes_at},
+              "requires_captcha" = ${patch.requiresCaptcha ?? existing.requires_captcha},
+              "allow_save_continue" = ${patch.allowSaveContinue ?? existing.allow_save_continue},
+              "settings_jsonb" = ${JSON.stringify(mergedSettings)}::jsonb,
+              "lock_version" = "lock_version" + 1,
+              "updated_at" = ${now}
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+          `;
+
+          await tx.$executeRaw`
+            INSERT INTO "org_audit_logs" (
+              "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+              "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+            ) VALUES (
+              ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+              'FORM_UPDATED', 'FORM', ${formId}::uuid,
+              ${JSON.stringify({ title: patch.title ?? existing.title, slug: nextSlug })}::jsonb,
+              ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+            )
+          `;
+
+          const updated = await loadFormRow(tx, ctx.tenantId, formId);
+          return mapFormRow(updated);
+        });
+      } catch (err) {
+        throw mapPrismaError(err);
+      }
+    },
+
+    async saveDraftStructure(ctx, formId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const existing = await loadFormRow(tx, ctx.tenantId, formId);
+        if (input.lockVersion !== undefined && input.lockVersion !== Number(existing.lock_version)) {
+          throw new ConflictError('Form draft changed concurrently. Reload before saving.');
+        }
+
+        await tx.$executeRaw`
+          DELETE FROM "form_fields"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+        await tx.$executeRaw`
+          DELETE FROM "form_sections"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+
+        const sectionIdByKey = new Map<string, string>();
+        for (const sec of input.sections) {
+          const secId = sec.id && isValidEntityUuid(sec.id) ? sec.id : generateUuidV7();
+          sectionIdByKey.set(sec.sectionKey, secId);
+        }
+
+        // Insert pages first, then child sections so parentSectionId resolves cleanly
+        const orderedSections = [...input.sections].sort((a, b) =>
+          a.sectionType === 'PAGE' && b.sectionType !== 'PAGE' ? -1 : 1
+        );
+        for (const sec of orderedSections) {
+          const secId = sectionIdByKey.get(sec.sectionKey)!;
+          const parentId = sec.parentSectionKey ? sectionIdByKey.get(sec.parentSectionKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_sections" (
+              "id", "tenant_id", "workspace_id", "form_id", "parent_section_id",
+              "section_key", "title", "section_type", "page_index", "sort_order"
+            ) VALUES (
+              ${secId}::uuid, ${ctx.tenantId}::uuid, ${existing.workspace_id}::uuid, ${formId}::uuid,
+              ${parentId}::uuid, ${sec.sectionKey}, ${sec.title}, ${sec.sectionType},
+              ${sec.pageIndex}, ${sec.sortOrder}
+            )
+          `;
+        }
+
+        for (const fld of input.fields) {
+          const fldId = fld.id && isValidEntityUuid(fld.id) ? fld.id : generateUuidV7();
+          const secId = fld.sectionKey ? sectionIdByKey.get(fld.sectionKey) ?? null : null;
+          await tx.$executeRaw`
+            INSERT INTO "form_fields" (
+              "id", "tenant_id", "workspace_id", "form_id", "section_id",
+              "field_key", "field_type", "label", "is_required", "is_hidden_default",
+              "pii_classification", "is_indexed_for_bi", "validation_jsonb", "options_jsonb", "sort_order"
+            ) VALUES (
+              ${fldId}::uuid, ${ctx.tenantId}::uuid, ${existing.workspace_id}::uuid, ${formId}::uuid,
+              ${secId}::uuid, ${fld.fieldKey}, ${fld.fieldType}, ${fld.label},
+              ${fld.isRequired}, ${fld.isHiddenDefault}, ${fld.piiClassification},
+              ${fld.isIndexedForBi}, ${JSON.stringify(fld.validation ?? {})}::jsonb,
+              ${fld.options ? JSON.stringify(fld.options) : null}::jsonb, ${fld.sortOrder}
+            )
+          `;
+        }
+
+        const draftSchema = {
+          sections: input.sections,
+          fields: input.fields,
+        };
+
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "draft_schema_jsonb" = ${JSON.stringify(draftSchema)}::jsonb,
+              "lock_version" = "lock_version" + 1,
+              "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_DRAFT_SAVED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ sectionCount: input.sections.length, fieldCount: input.fields.length })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return loadBundle(tx, ctx.tenantId, formId);
+      });
+    },
+
+    async publishForm(ctx, formId, changeSummary, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'publish' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        if (bundle.fields.length === 0) {
+          throw new ValidationError([
+            { field: 'fields', rule: 'EMPTY_FORM', message: 'Add at least one field before publishing.' },
+          ]);
+        }
+
+        const maxRows = await tx.$queryRaw<Array<{ max_ver: number }>>`
+          SELECT COALESCE(MAX("version_number"), 0)::int AS "max_ver"
+          FROM "form_versions"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+        `;
+        const nextVersionNumber = Number(maxRows[0]?.max_ver ?? 0) + 1;
+
+        const snapshot = {
+          formId,
+          title: bundle.form.title,
+          description: bundle.form.description,
+          formKind: bundle.form.formKind,
+          settings: bundle.form.settingsJson,
+          sections: bundle.sections,
+          fields: bundle.fields,
+        };
+        const canonicalJson = JSON.stringify(snapshot);
+        const schemaHash = createHash('sha256').update(canonicalJson).digest('hex');
+        const versionId = generateUuidV7();
+
+        await tx.$executeRaw`
+          INSERT INTO "form_versions" (
+            "id", "tenant_id", "workspace_id", "form_id", "version_number",
+            "schema_jsonb", "schema_hash", "is_published", "change_summary",
+            "published_by_user_id", "published_at"
+          ) VALUES (
+            ${versionId}::uuid, ${ctx.tenantId}::uuid, ${bundle.form.workspaceId}::uuid, ${formId}::uuid,
+            ${nextVersionNumber}, ${canonicalJson}::jsonb, ${schemaHash}, true,
+            ${changeSummary ?? null}, ${ctx.userId}::uuid, ${now}
+          )
+        `;
+
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "active_version_id" = ${versionId}::uuid,
+              "status" = 'PUBLISHED',
+              "published_at" = COALESCE("published_at", ${now}),
+              "lock_version" = "lock_version" + 1,
+              "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_PUBLISHED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ versionId, versionNumber: nextVersionNumber, schemaHash })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        const updatedForm = await loadFormRow(tx, ctx.tenantId, formId);
+        return {
+          form: mapFormRow(updatedForm),
+          version: {
+            id: versionId,
+            formId,
+            versionNumber: nextVersionNumber,
+            schemaJson: snapshot,
+            schemaHash,
+            isPublished: true,
+            changeSummary: changeSummary ?? null,
+            publishedByUserId: ctx.userId,
+            publishedAt: now,
+          },
+        };
+      });
+    },
+
+    async listVersions(ctx, formId) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        await loadFormRow(tx, ctx.tenantId, formId);
+        const rows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            form_id: string;
+            version_number: number;
+            schema_jsonb: Record<string, unknown>;
+            schema_hash: string;
+            is_published: boolean;
+            change_summary: string | null;
+            published_by_user_id: string | null;
+            published_at: Date;
+          }>
+        >`
+          SELECT "id", "form_id", "version_number", "schema_jsonb", "schema_hash",
+                 "is_published", "change_summary", "published_by_user_id", "published_at"
+          FROM "form_versions"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "form_id" = ${formId}::uuid
+          ORDER BY "version_number" DESC
+        `;
+        return rows.map((v) => ({
+          id: v.id,
+          formId: v.form_id,
+          versionNumber: Number(v.version_number),
+          schemaJson: v.schema_jsonb ?? {},
+          schemaHash: v.schema_hash,
+          isPublished: v.is_published,
+          changeSummary: v.change_summary,
+          publishedByUserId: v.published_by_user_id,
+          publishedAt: new Date(v.published_at),
+        }));
+      });
+    },
+
+    async getVersionById(ctx, formId, versionId) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId) || !isValidEntityUuid(versionId)) {
+        throw new NotFoundError('Form version not found.');
+      }
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const rows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            form_id: string;
+            version_number: number;
+            schema_jsonb: Record<string, unknown>;
+            schema_hash: string;
+            is_published: boolean;
+            change_summary: string | null;
+            published_by_user_id: string | null;
+            published_at: Date;
+          }>
+        >`
+          SELECT "id", "form_id", "version_number", "schema_jsonb", "schema_hash",
+                 "is_published", "change_summary", "published_by_user_id", "published_at"
+          FROM "form_versions"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "form_id" = ${formId}::uuid
+            AND "id" = ${versionId}::uuid
+          LIMIT 1
+        `;
+        const v = rows[0];
+        if (!v) throw new NotFoundError('Form version not found.');
+        return {
+          id: v.id,
+          formId: v.form_id,
+          versionNumber: Number(v.version_number),
+          schemaJson: v.schema_jsonb ?? {},
+          schemaHash: v.schema_hash,
+          isPublished: v.is_published,
+          changeSummary: v.change_summary,
+          publishedByUserId: v.published_by_user_id,
+          publishedAt: new Date(v.published_at),
+        };
+      });
+    },
+
+    async transitionStatus(ctx, formId, targetStatus, reason, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const existing = await loadFormRow(tx, ctx.tenantId, formId);
+        const allowed = ALLOWED_TRANSITIONS[existing.status] ?? [];
+        if (!allowed.includes(targetStatus)) {
+          throw new ConflictError(
+            `Cannot transition form from ${existing.status} to ${targetStatus}.`
+          );
+        }
+        if (targetStatus === 'PUBLISHED' && !existing.active_version_id) {
+          throw new ConflictError('Publish the form first before reopening or publishing.');
+        }
+
+        const archivedAt = targetStatus === 'ARCHIVED' ? now : targetStatus === 'DRAFT' ? null : existing.archived_at;
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "status" = ${targetStatus},
+              "archived_at" = ${archivedAt},
+              "lock_version" = "lock_version" + 1,
+              "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_STATUS_CHANGED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ fromStatus: existing.status, toStatus: targetStatus, reason: reason ?? null })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return mapFormRow(await loadFormRow(tx, ctx.tenantId, formId));
+      });
+    },
+
+    async softDeleteForm(ctx, formId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'delete' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const existing = await loadFormRow(tx, ctx.tenantId, formId);
+        if (existing.status !== 'DRAFT' && existing.status !== 'ARCHIVED') {
+          throw new ConflictError('Only DRAFT or ARCHIVED forms can be deleted.');
+        }
+
+        await tx.$executeRaw`
+          UPDATE "forms"
+          SET "deleted_at" = ${now}, "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${formId}::uuid
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_DELETED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ slug: existing.slug })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        return { deleted: true as const, formId };
+      });
+    },
+
+    async upsertAccessRule(ctx, formId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'share' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      if (input.accessMode === 'PASSWORD_PROTECTED' && !input.password) {
+        throw new BadRequestError('A password is required when accessMode is PASSWORD_PROTECTED.');
+      }
+
+      const passwordHash =
+        input.accessMode === 'PASSWORD_PROTECTED' && input.password
+          ? await hashPassword(input.password)
+          : null;
+      const now = new Date();
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const existing = await loadFormRow(tx, ctx.tenantId, formId);
+        const ruleId = generateUuidV7();
+
+        await tx.$executeRaw`
+          INSERT INTO "form_access_rules" (
+            "id", "tenant_id", "workspace_id", "form_id", "access_mode",
+            "password_hash", "allowed_domains", "require_email_verification",
+            "max_submissions_per_email", "created_at", "updated_at"
+          ) VALUES (
+            ${ruleId}::uuid, ${ctx.tenantId}::uuid, ${existing.workspace_id}::uuid, ${formId}::uuid,
+            ${input.accessMode}, ${passwordHash}, ${(input.allowedDomains ?? [])}::text[],
+            ${input.requireEmailVerification ?? false}, ${input.maxSubmissionsPerEmail ?? null},
+            ${now}, ${now}
+          )
+          ON CONFLICT ("tenant_id", "form_id")
+          DO UPDATE SET
+            "access_mode" = EXCLUDED."access_mode",
+            "password_hash" = COALESCE(EXCLUDED."password_hash", "form_access_rules"."password_hash"),
+            "allowed_domains" = EXCLUDED."allowed_domains",
+            "require_email_verification" = EXCLUDED."require_email_verification",
+            "max_submissions_per_email" = EXCLUDED."max_submissions_per_email",
+            "updated_at" = EXCLUDED."updated_at"
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_ACCESS_RULE_UPDATED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ accessMode: input.accessMode })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        return bundle.accessRule!;
+      });
+    },
+
+    async listCollaborators(ctx, formId) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const bundle = await loadBundle(tx, ctx.tenantId, formId);
+        return bundle.collaborators;
+      });
+    },
+
+    async upsertCollaborator(ctx, formId, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'share' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId)) throw new NotFoundError('Form not found.');
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const existing = await loadFormRow(tx, ctx.tenantId, formId);
+        const memberRows = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT "id" FROM "org_memberships"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "user_id" = ${input.userId}::uuid
+            AND "status" = 'ACTIVE'
+          LIMIT 1
+        `;
+        if (!memberRows[0]) {
+          throw new NotFoundError('Target user is not an active member of this organization.');
+        }
+
+        const collabId = generateUuidV7();
+        await tx.$executeRaw`
+          INSERT INTO "form_collaborators" (
+            "id", "tenant_id", "workspace_id", "form_id", "user_id",
+            "collaborator_role", "added_by_user_id", "created_at", "updated_at"
+          ) VALUES (
+            ${collabId}::uuid, ${ctx.tenantId}::uuid, ${existing.workspace_id}::uuid, ${formId}::uuid,
+            ${input.userId}::uuid, ${input.collaboratorRole}, ${ctx.userId}::uuid, ${now}, ${now}
+          )
+          ON CONFLICT ("tenant_id", "form_id", "user_id")
+          DO UPDATE SET
+            "collaborator_role" = EXCLUDED."collaborator_role",
+            "updated_at" = EXCLUDED."updated_at"
+        `;
+
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_COLLABORATOR_UPSERTED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ userId: input.userId, collaboratorRole: input.collaboratorRole })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+
+        const rows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            form_id: string;
+            user_id: string;
+            collaborator_role: string;
+            added_by_user_id: string | null;
+            created_at: Date;
+          }>
+        >`
+          SELECT "id", "form_id", "user_id", "collaborator_role", "added_by_user_id", "created_at"
+          FROM "form_collaborators"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "form_id" = ${formId}::uuid
+            AND "user_id" = ${input.userId}::uuid
+          LIMIT 1
+        `;
+        const c = rows[0]!;
+        return {
+          id: c.id,
+          formId: c.form_id,
+          userId: c.user_id,
+          collaboratorRole: c.collaborator_role,
+          addedByUserId: c.added_by_user_id,
+          createdAt: new Date(c.created_at),
+        };
+      });
+    },
+
+    async removeCollaborator(ctx, formId, userId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'share' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(formId) || !isValidEntityUuid(userId)) {
+        throw new NotFoundError('Form collaborator not found.');
+      }
+
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        await loadFormRow(tx, ctx.tenantId, formId);
+        await tx.$executeRaw`
+          DELETE FROM "form_collaborators"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+            AND "form_id" = ${formId}::uuid
+            AND "user_id" = ${userId}::uuid
+        `;
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_COLLABORATOR_REMOVED', 'FORM', ${formId}::uuid,
+            ${JSON.stringify({ userId })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return { removed: true as const };
+      });
+    },
+  };
+}

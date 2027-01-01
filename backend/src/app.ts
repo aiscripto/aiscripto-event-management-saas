@@ -13,6 +13,8 @@ import { asyncHandler, createErrorHandler, notFoundHandler } from './middleware/
 import { createRequestContextMiddleware } from './middleware/request-context.ts';
 import { registerEventRoutes } from './events/routes.ts';
 import type { EventService } from './events/service.ts';
+import { registerFormRoutes } from './forms/routes.ts';
+import type { FormService } from './forms/service.ts';
 import { registerTenantRoutes } from './tenancy/routes.ts';
 import type { TenantService } from './tenancy/service.ts';
 
@@ -33,6 +35,10 @@ export interface CreateAppOptions {
    * Optional event management service mounted at /api/v1/tenants/current/events/*.
    */
   eventService?: EventService;
+  /**
+   * Optional form builder & management service mounted at /api/v1/tenants/current/forms/*.
+   */
+  formService?: FormService;
   /**
    * Optional hook to register additional test/extension routes before the 404/error handlers.
    */
@@ -56,6 +62,7 @@ export function createApp(options: CreateAppOptions): Express {
     authService,
     tenantService,
     eventService,
+    formService,
     registerRoutes,
     finalizeApiErrors = true,
   } = options;
@@ -147,6 +154,10 @@ export function createApp(options: CreateAppOptions): Express {
 
   if (authService && tenantService && eventService) {
     registerEventRoutes(app, eventService, tenantService, authService, config);
+  }
+
+  if (authService && tenantService && formService) {
+    registerFormRoutes(app, formService, tenantService, authService, config);
   }
 
   if (authService && tenantService) {

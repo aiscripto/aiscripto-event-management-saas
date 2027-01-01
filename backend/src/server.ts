@@ -9,6 +9,7 @@ import { createDatabaseManager } from './database/connection.ts';
 import { createPrismaClientManager } from './database/prisma.ts';
 import { createDefaultEmailService } from './email/index.ts';
 import { createEventService } from './events/index.ts';
+import { createFormService } from './forms/index.ts';
 import { createLoggerFromConfig, setRootLogger } from './logging/logger.ts';
 import { createQueueManager } from './queue/queue.ts';
 import { createObjectStorage } from './storage/storage.ts';
@@ -37,6 +38,7 @@ async function bootstrap(): Promise<void> {
     appUrl: env.APP_URL,
   });
   const eventService = createEventService({ prisma, storage, queue, logger });
+  const formService = createFormService({ prisma, logger });
 
   const app = createApp({
     env,
@@ -46,6 +48,7 @@ async function bootstrap(): Promise<void> {
     authService,
     tenantService,
     eventService,
+    formService,
     finalizeApiErrors: true,
   });
 

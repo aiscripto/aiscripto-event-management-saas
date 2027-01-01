@@ -31,9 +31,13 @@ model Form {
   description           String?               @db.Text
   formKind              String                @default("CLASSIC") @map("form_kind") @db.VarChar(24)
   status                String                @default("DRAFT") @db.VarChar(16)
+  visibility            String                @default("PUBLIC") @db.VarChar(16)
   draftSchemaJson       Json                  @default("{}") @map("draft_schema_jsonb") @db.JsonB
+  settingsJson          Json                  @default("{}") @map("settings_jsonb") @db.JsonB
   submissionLimit       Int?                  @map("submission_limit")
   closesAt              DateTime?             @map("closes_at") @db.Timestamptz(3)
+  publishedAt           DateTime?             @map("published_at") @db.Timestamptz(3)
+  archivedAt            DateTime?             @map("archived_at") @db.Timestamptz(3)
   requiresCaptcha       Boolean               @default(true) @map("requires_captcha")
   allowSaveContinue     Boolean               @default(false) @map("allow_save_continue")
   totalSubmissionsCount BigInt                @default(0) @map("total_submissions_count")
@@ -55,6 +59,8 @@ model Form {
   logicRules          FormLogicRule[]
   crmMappings         FormFieldCrmMapping[]
   drafts              FormDraft[]
+  accessRule          FormAccessRule?
+  collaborators       FormCollaborator[]
   survey              Survey?
   optimizationReports AiFormOptimizationReport[]
 
@@ -306,4 +312,41 @@ model FileObject {
   @@unique([bucket, objectKey])
   @@index([tenantId, ownerEntityType, ownerEntityId])
   @@map("file_objects")
+}
+
+model FormAccessRule {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId            String   @map("workspace_id") @db.Uuid
+  formId                 String   @map("form_id") @db.Uuid
+  accessMode             String   @default("PUBLIC") @map("access_mode") @db.VarChar(24)
+  passwordHash           String?  @map("password_hash") @db.Text
+  allowedDomains         String[] @default([]) @map("allowed_domains")
+  requireEmailVerify     Boolean  @default(false) @map("require_email_verification")
+  maxSubmissionsPerEmail Int?     @map("max_submissions_per_email")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  form Form @relation(fields: [tenantId, formId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, formId])
+  @@map("form_access_rules")
+}
+
+model FormCollaborator {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid // [SQL-RLS]
+  workspaceId      String   @map("workspace_id") @db.Uuid
+  formId           String   @map("form_id") @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  collaboratorRole String   @default("EDITOR") @map("collaborator_role") @db.VarChar(24)
+  addedByUserId    String?  @map("added_by_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  form Form @relation(fields: [tenantId, formId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, formId, userId])
+  @@index([tenantId, userId])
+  @@map("form_collaborators")
 }
