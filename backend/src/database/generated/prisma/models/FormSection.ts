@@ -44,6 +44,7 @@ export type FormSectionMinAggregateOutputType = {
   parentSectionId: string | null
   sectionKey: string | null
   title: string | null
+  description: string | null
   sectionType: string | null
   pageIndex: number | null
   sortOrder: number | null
@@ -57,6 +58,7 @@ export type FormSectionMaxAggregateOutputType = {
   parentSectionId: string | null
   sectionKey: string | null
   title: string | null
+  description: string | null
   sectionType: string | null
   pageIndex: number | null
   sortOrder: number | null
@@ -70,9 +72,11 @@ export type FormSectionCountAggregateOutputType = {
   parentSectionId: number
   sectionKey: number
   title: number
+  description: number
   sectionType: number
   pageIndex: number
   sortOrder: number
+  layoutJson: number
   _all: number
 }
 
@@ -95,6 +99,7 @@ export type FormSectionMinAggregateInputType = {
   parentSectionId?: true
   sectionKey?: true
   title?: true
+  description?: true
   sectionType?: true
   pageIndex?: true
   sortOrder?: true
@@ -108,6 +113,7 @@ export type FormSectionMaxAggregateInputType = {
   parentSectionId?: true
   sectionKey?: true
   title?: true
+  description?: true
   sectionType?: true
   pageIndex?: true
   sortOrder?: true
@@ -121,9 +127,11 @@ export type FormSectionCountAggregateInputType = {
   parentSectionId?: true
   sectionKey?: true
   title?: true
+  description?: true
   sectionType?: true
   pageIndex?: true
   sortOrder?: true
+  layoutJson?: true
   _all?: true
 }
 
@@ -221,9 +229,11 @@ export type FormSectionGroupByOutputType = {
   parentSectionId: string | null
   sectionKey: string
   title: string
+  description: string | null
   sectionType: string
   pageIndex: number
   sortOrder: number
+  layoutJson: runtime.JsonValue
   _count: FormSectionCountAggregateOutputType | null
   _avg: FormSectionAvgAggregateOutputType | null
   _sum: FormSectionSumAggregateOutputType | null
@@ -257,9 +267,11 @@ export type FormSectionWhereInput = {
   parentSectionId?: Prisma.UuidNullableFilter<"FormSection"> | string | null
   sectionKey?: Prisma.StringFilter<"FormSection"> | string
   title?: Prisma.StringFilter<"FormSection"> | string
+  description?: Prisma.StringNullableFilter<"FormSection"> | string | null
   sectionType?: Prisma.StringFilter<"FormSection"> | string
   pageIndex?: Prisma.IntFilter<"FormSection"> | number
   sortOrder?: Prisma.IntFilter<"FormSection"> | number
+  layoutJson?: Prisma.JsonFilter<"FormSection">
   form?: Prisma.XOR<Prisma.FormScalarRelationFilter, Prisma.FormWhereInput>
   parent?: Prisma.XOR<Prisma.FormSectionNullableScalarRelationFilter, Prisma.FormSectionWhereInput> | null
   children?: Prisma.FormSectionListRelationFilter
@@ -274,9 +286,11 @@ export type FormSectionOrderByWithRelationInput = {
   parentSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   sectionType?: Prisma.SortOrder
   pageIndex?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  layoutJson?: Prisma.SortOrder
   form?: Prisma.FormOrderByWithRelationInput
   parent?: Prisma.FormSectionOrderByWithRelationInput
   children?: Prisma.FormSectionOrderByRelationAggregateInput
@@ -296,9 +310,11 @@ export type FormSectionWhereUniqueInput = Prisma.AtLeast<{
   parentSectionId?: Prisma.UuidNullableFilter<"FormSection"> | string | null
   sectionKey?: Prisma.StringFilter<"FormSection"> | string
   title?: Prisma.StringFilter<"FormSection"> | string
+  description?: Prisma.StringNullableFilter<"FormSection"> | string | null
   sectionType?: Prisma.StringFilter<"FormSection"> | string
   pageIndex?: Prisma.IntFilter<"FormSection"> | number
   sortOrder?: Prisma.IntFilter<"FormSection"> | number
+  layoutJson?: Prisma.JsonFilter<"FormSection">
   form?: Prisma.XOR<Prisma.FormScalarRelationFilter, Prisma.FormWhereInput>
   parent?: Prisma.XOR<Prisma.FormSectionNullableScalarRelationFilter, Prisma.FormSectionWhereInput> | null
   children?: Prisma.FormSectionListRelationFilter
@@ -313,9 +329,11 @@ export type FormSectionOrderByWithAggregationInput = {
   parentSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   sectionType?: Prisma.SortOrder
   pageIndex?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  layoutJson?: Prisma.SortOrder
   _count?: Prisma.FormSectionCountOrderByAggregateInput
   _avg?: Prisma.FormSectionAvgOrderByAggregateInput
   _max?: Prisma.FormSectionMaxOrderByAggregateInput
@@ -334,9 +352,11 @@ export type FormSectionScalarWhereWithAggregatesInput = {
   parentSectionId?: Prisma.UuidNullableWithAggregatesFilter<"FormSection"> | string | null
   sectionKey?: Prisma.StringWithAggregatesFilter<"FormSection"> | string
   title?: Prisma.StringWithAggregatesFilter<"FormSection"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"FormSection"> | string | null
   sectionType?: Prisma.StringWithAggregatesFilter<"FormSection"> | string
   pageIndex?: Prisma.IntWithAggregatesFilter<"FormSection"> | number
   sortOrder?: Prisma.IntWithAggregatesFilter<"FormSection"> | number
+  layoutJson?: Prisma.JsonWithAggregatesFilter<"FormSection">
 }
 
 export type FormSectionCreateInput = {
@@ -344,9 +364,11 @@ export type FormSectionCreateInput = {
   workspaceId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form: Prisma.FormCreateNestedOneWithoutSectionsInput
   parent?: Prisma.FormSectionCreateNestedOneWithoutChildrenInput
   children?: Prisma.FormSectionCreateNestedManyWithoutParentInput
@@ -361,9 +383,11 @@ export type FormSectionUncheckedCreateInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedCreateNestedManyWithoutParentInput
   fields?: Prisma.FormFieldUncheckedCreateNestedManyWithoutSectionInput
 }
@@ -373,9 +397,11 @@ export type FormSectionUpdateInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form?: Prisma.FormUpdateOneRequiredWithoutSectionsNestedInput
   parent?: Prisma.FormSectionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.FormSectionUpdateManyWithoutParentNestedInput
@@ -390,9 +416,11 @@ export type FormSectionUncheckedUpdateInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedUpdateManyWithoutParentNestedInput
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutSectionNestedInput
 }
@@ -405,9 +433,11 @@ export type FormSectionCreateManyInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionUpdateManyMutationInput = {
@@ -415,9 +445,11 @@ export type FormSectionUpdateManyMutationInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionUncheckedUpdateManyInput = {
@@ -428,9 +460,11 @@ export type FormSectionUncheckedUpdateManyInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionListRelationFilter = {
@@ -466,9 +500,11 @@ export type FormSectionCountOrderByAggregateInput = {
   parentSectionId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   sectionType?: Prisma.SortOrder
   pageIndex?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  layoutJson?: Prisma.SortOrder
 }
 
 export type FormSectionAvgOrderByAggregateInput = {
@@ -484,6 +520,7 @@ export type FormSectionMaxOrderByAggregateInput = {
   parentSectionId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   sectionType?: Prisma.SortOrder
   pageIndex?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -497,6 +534,7 @@ export type FormSectionMinOrderByAggregateInput = {
   parentSectionId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   sectionType?: Prisma.SortOrder
   pageIndex?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -614,9 +652,11 @@ export type FormSectionCreateWithoutFormInput = {
   workspaceId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   parent?: Prisma.FormSectionCreateNestedOneWithoutChildrenInput
   children?: Prisma.FormSectionCreateNestedManyWithoutParentInput
   fields?: Prisma.FormFieldCreateNestedManyWithoutSectionInput
@@ -628,9 +668,11 @@ export type FormSectionUncheckedCreateWithoutFormInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedCreateNestedManyWithoutParentInput
   fields?: Prisma.FormFieldUncheckedCreateNestedManyWithoutSectionInput
 }
@@ -672,9 +714,11 @@ export type FormSectionScalarWhereInput = {
   parentSectionId?: Prisma.UuidNullableFilter<"FormSection"> | string | null
   sectionKey?: Prisma.StringFilter<"FormSection"> | string
   title?: Prisma.StringFilter<"FormSection"> | string
+  description?: Prisma.StringNullableFilter<"FormSection"> | string | null
   sectionType?: Prisma.StringFilter<"FormSection"> | string
   pageIndex?: Prisma.IntFilter<"FormSection"> | number
   sortOrder?: Prisma.IntFilter<"FormSection"> | number
+  layoutJson?: Prisma.JsonFilter<"FormSection">
 }
 
 export type FormSectionCreateWithoutChildrenInput = {
@@ -682,9 +726,11 @@ export type FormSectionCreateWithoutChildrenInput = {
   workspaceId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form: Prisma.FormCreateNestedOneWithoutSectionsInput
   parent?: Prisma.FormSectionCreateNestedOneWithoutChildrenInput
   fields?: Prisma.FormFieldCreateNestedManyWithoutSectionInput
@@ -698,9 +744,11 @@ export type FormSectionUncheckedCreateWithoutChildrenInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   fields?: Prisma.FormFieldUncheckedCreateNestedManyWithoutSectionInput
 }
 
@@ -714,9 +762,11 @@ export type FormSectionCreateWithoutParentInput = {
   workspaceId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form: Prisma.FormCreateNestedOneWithoutSectionsInput
   children?: Prisma.FormSectionCreateNestedManyWithoutParentInput
   fields?: Prisma.FormFieldCreateNestedManyWithoutSectionInput
@@ -728,9 +778,11 @@ export type FormSectionUncheckedCreateWithoutParentInput = {
   formId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedCreateNestedManyWithoutParentInput
   fields?: Prisma.FormFieldUncheckedCreateNestedManyWithoutSectionInput
 }
@@ -761,9 +813,11 @@ export type FormSectionUpdateWithoutChildrenInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form?: Prisma.FormUpdateOneRequiredWithoutSectionsNestedInput
   parent?: Prisma.FormSectionUpdateOneWithoutChildrenNestedInput
   fields?: Prisma.FormFieldUpdateManyWithoutSectionNestedInput
@@ -777,9 +831,11 @@ export type FormSectionUncheckedUpdateWithoutChildrenInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutSectionNestedInput
 }
 
@@ -804,9 +860,11 @@ export type FormSectionCreateWithoutFieldsInput = {
   workspaceId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form: Prisma.FormCreateNestedOneWithoutSectionsInput
   parent?: Prisma.FormSectionCreateNestedOneWithoutChildrenInput
   children?: Prisma.FormSectionCreateNestedManyWithoutParentInput
@@ -820,9 +878,11 @@ export type FormSectionUncheckedCreateWithoutFieldsInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedCreateNestedManyWithoutParentInput
 }
 
@@ -847,9 +907,11 @@ export type FormSectionUpdateWithoutFieldsInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form?: Prisma.FormUpdateOneRequiredWithoutSectionsNestedInput
   parent?: Prisma.FormSectionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.FormSectionUpdateManyWithoutParentNestedInput
@@ -863,9 +925,11 @@ export type FormSectionUncheckedUpdateWithoutFieldsInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedUpdateManyWithoutParentNestedInput
 }
 
@@ -874,9 +938,11 @@ export type FormSectionUpdateWithoutFormInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   parent?: Prisma.FormSectionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.FormSectionUpdateManyWithoutParentNestedInput
   fields?: Prisma.FormFieldUpdateManyWithoutSectionNestedInput
@@ -888,9 +954,11 @@ export type FormSectionUncheckedUpdateWithoutFormInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedUpdateManyWithoutParentNestedInput
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutSectionNestedInput
 }
@@ -901,9 +969,11 @@ export type FormSectionCreateManyFormInput = {
   parentSectionId?: string | null
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionUncheckedUpdateManyWithoutFormInput = {
@@ -912,9 +982,11 @@ export type FormSectionUncheckedUpdateManyWithoutFormInput = {
   parentSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionCreateManyParentInput = {
@@ -923,9 +995,11 @@ export type FormSectionCreateManyParentInput = {
   formId: string
   sectionKey: string
   title?: string
+  description?: string | null
   sectionType?: string
   pageIndex?: number
   sortOrder?: number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 export type FormSectionUpdateWithoutParentInput = {
@@ -933,9 +1007,11 @@ export type FormSectionUpdateWithoutParentInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   form?: Prisma.FormUpdateOneRequiredWithoutSectionsNestedInput
   children?: Prisma.FormSectionUpdateManyWithoutParentNestedInput
   fields?: Prisma.FormFieldUpdateManyWithoutSectionNestedInput
@@ -947,9 +1023,11 @@ export type FormSectionUncheckedUpdateWithoutParentInput = {
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   children?: Prisma.FormSectionUncheckedUpdateManyWithoutParentNestedInput
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutSectionNestedInput
 }
@@ -960,9 +1038,11 @@ export type FormSectionUncheckedUpdateManyWithoutParentInput = {
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sectionType?: Prisma.StringFieldUpdateOperationsInput | string
   pageIndex?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  layoutJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1013,9 +1093,11 @@ export type FormSectionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   parentSectionId?: boolean
   sectionKey?: boolean
   title?: boolean
+  description?: boolean
   sectionType?: boolean
   pageIndex?: boolean
   sortOrder?: boolean
+  layoutJson?: boolean
   form?: boolean | Prisma.FormDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.FormSection$parentArgs<ExtArgs>
   children?: boolean | Prisma.FormSection$childrenArgs<ExtArgs>
@@ -1031,9 +1113,11 @@ export type FormSectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   parentSectionId?: boolean
   sectionKey?: boolean
   title?: boolean
+  description?: boolean
   sectionType?: boolean
   pageIndex?: boolean
   sortOrder?: boolean
+  layoutJson?: boolean
   form?: boolean | Prisma.FormDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.FormSection$parentArgs<ExtArgs>
 }, ExtArgs["result"]["formSection"]>
@@ -1046,9 +1130,11 @@ export type FormSectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   parentSectionId?: boolean
   sectionKey?: boolean
   title?: boolean
+  description?: boolean
   sectionType?: boolean
   pageIndex?: boolean
   sortOrder?: boolean
+  layoutJson?: boolean
   form?: boolean | Prisma.FormDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.FormSection$parentArgs<ExtArgs>
 }, ExtArgs["result"]["formSection"]>
@@ -1061,12 +1147,14 @@ export type FormSectionSelectScalar = {
   parentSectionId?: boolean
   sectionKey?: boolean
   title?: boolean
+  description?: boolean
   sectionType?: boolean
   pageIndex?: boolean
   sortOrder?: boolean
+  layoutJson?: boolean
 }
 
-export type FormSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "formId" | "parentSectionId" | "sectionKey" | "title" | "sectionType" | "pageIndex" | "sortOrder", ExtArgs["result"]["formSection"]>
+export type FormSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "formId" | "parentSectionId" | "sectionKey" | "title" | "description" | "sectionType" | "pageIndex" | "sortOrder" | "layoutJson", ExtArgs["result"]["formSection"]>
 export type FormSectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   form?: boolean | Prisma.FormDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.FormSection$parentArgs<ExtArgs>
@@ -1099,9 +1187,11 @@ export type $FormSectionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     parentSectionId: string | null
     sectionKey: string
     title: string
+    description: string | null
     sectionType: string
     pageIndex: number
     sortOrder: number
+    layoutJson: runtime.JsonValue
   }, ExtArgs["result"]["formSection"]>
   composites: {}
 }
@@ -1536,9 +1626,11 @@ export interface FormSectionFieldRefs {
   readonly parentSectionId: Prisma.FieldRef<"FormSection", 'String'>
   readonly sectionKey: Prisma.FieldRef<"FormSection", 'String'>
   readonly title: Prisma.FieldRef<"FormSection", 'String'>
+  readonly description: Prisma.FieldRef<"FormSection", 'String'>
   readonly sectionType: Prisma.FieldRef<"FormSection", 'String'>
   readonly pageIndex: Prisma.FieldRef<"FormSection", 'Int'>
   readonly sortOrder: Prisma.FieldRef<"FormSection", 'Int'>
+  readonly layoutJson: Prisma.FieldRef<"FormSection", 'Json'>
 }
     
 

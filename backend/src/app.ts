@@ -13,7 +13,7 @@ import { asyncHandler, createErrorHandler, notFoundHandler } from './middleware/
 import { createRequestContextMiddleware } from './middleware/request-context.ts';
 import { registerEventRoutes } from './events/routes.ts';
 import type { EventService } from './events/service.ts';
-import { registerFormRoutes } from './forms/routes.ts';
+import { registerFormRoutes, registerPublicFormRoutes } from './forms/routes.ts';
 import type { FormService } from './forms/service.ts';
 import { registerTenantRoutes } from './tenancy/routes.ts';
 import type { TenantService } from './tenancy/service.ts';
@@ -158,6 +158,9 @@ export function createApp(options: CreateAppOptions): Express {
 
   if (authService && tenantService && formService) {
     registerFormRoutes(app, formService, tenantService, authService, config);
+  }
+  if (formService) {
+    registerPublicFormRoutes(app, formService);
   }
 
   if (authService && tenantService) {

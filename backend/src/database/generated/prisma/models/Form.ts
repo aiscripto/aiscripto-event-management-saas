@@ -50,8 +50,11 @@ export type FormMinAggregateOutputType = {
   description: string | null
   formKind: string | null
   status: string | null
+  visibility: string | null
   submissionLimit: number | null
   closesAt: Date | null
+  publishedAt: Date | null
+  archivedAt: Date | null
   requiresCaptcha: boolean | null
   allowSaveContinue: boolean | null
   totalSubmissionsCount: bigint | null
@@ -74,8 +77,11 @@ export type FormMaxAggregateOutputType = {
   description: string | null
   formKind: string | null
   status: string | null
+  visibility: string | null
   submissionLimit: number | null
   closesAt: Date | null
+  publishedAt: Date | null
+  archivedAt: Date | null
   requiresCaptcha: boolean | null
   allowSaveContinue: boolean | null
   totalSubmissionsCount: bigint | null
@@ -98,9 +104,13 @@ export type FormCountAggregateOutputType = {
   description: number
   formKind: number
   status: number
+  visibility: number
   draftSchemaJson: number
+  settingsJson: number
   submissionLimit: number
   closesAt: number
+  publishedAt: number
+  archivedAt: number
   requiresCaptcha: number
   allowSaveContinue: number
   totalSubmissionsCount: number
@@ -137,8 +147,11 @@ export type FormMinAggregateInputType = {
   description?: true
   formKind?: true
   status?: true
+  visibility?: true
   submissionLimit?: true
   closesAt?: true
+  publishedAt?: true
+  archivedAt?: true
   requiresCaptcha?: true
   allowSaveContinue?: true
   totalSubmissionsCount?: true
@@ -161,8 +174,11 @@ export type FormMaxAggregateInputType = {
   description?: true
   formKind?: true
   status?: true
+  visibility?: true
   submissionLimit?: true
   closesAt?: true
+  publishedAt?: true
+  archivedAt?: true
   requiresCaptcha?: true
   allowSaveContinue?: true
   totalSubmissionsCount?: true
@@ -185,9 +201,13 @@ export type FormCountAggregateInputType = {
   description?: true
   formKind?: true
   status?: true
+  visibility?: true
   draftSchemaJson?: true
+  settingsJson?: true
   submissionLimit?: true
   closesAt?: true
+  publishedAt?: true
+  archivedAt?: true
   requiresCaptcha?: true
   allowSaveContinue?: true
   totalSubmissionsCount?: true
@@ -297,9 +317,13 @@ export type FormGroupByOutputType = {
   description: string | null
   formKind: string
   status: string
+  visibility: string
   draftSchemaJson: runtime.JsonValue
+  settingsJson: runtime.JsonValue
   submissionLimit: number | null
   closesAt: Date | null
+  publishedAt: Date | null
+  archivedAt: Date | null
   requiresCaptcha: boolean
   allowSaveContinue: boolean
   totalSubmissionsCount: bigint
@@ -345,9 +369,13 @@ export type FormWhereInput = {
   description?: Prisma.StringNullableFilter<"Form"> | string | null
   formKind?: Prisma.StringFilter<"Form"> | string
   status?: Prisma.StringFilter<"Form"> | string
+  visibility?: Prisma.StringFilter<"Form"> | string
   draftSchemaJson?: Prisma.JsonFilter<"Form">
+  settingsJson?: Prisma.JsonFilter<"Form">
   submissionLimit?: Prisma.IntNullableFilter<"Form"> | number | null
   closesAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
   requiresCaptcha?: Prisma.BoolFilter<"Form"> | boolean
   allowSaveContinue?: Prisma.BoolFilter<"Form"> | boolean
   totalSubmissionsCount?: Prisma.BigIntFilter<"Form"> | bigint | number
@@ -368,6 +396,8 @@ export type FormWhereInput = {
   logicRules?: Prisma.FormLogicRuleListRelationFilter
   crmMappings?: Prisma.FormFieldCrmMappingListRelationFilter
   drafts?: Prisma.FormDraftListRelationFilter
+  accessRule?: Prisma.XOR<Prisma.FormAccessRuleNullableScalarRelationFilter, Prisma.FormAccessRuleWhereInput> | null
+  collaborators?: Prisma.FormCollaboratorListRelationFilter
   survey?: Prisma.XOR<Prisma.SurveyNullableScalarRelationFilter, Prisma.SurveyWhereInput> | null
   optimizationReports?: Prisma.AiFormOptimizationReportListRelationFilter
 }
@@ -384,9 +414,13 @@ export type FormOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   formKind?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   draftSchemaJson?: Prisma.SortOrder
+  settingsJson?: Prisma.SortOrder
   submissionLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   closesAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresCaptcha?: Prisma.SortOrder
   allowSaveContinue?: Prisma.SortOrder
   totalSubmissionsCount?: Prisma.SortOrder
@@ -407,6 +441,8 @@ export type FormOrderByWithRelationInput = {
   logicRules?: Prisma.FormLogicRuleOrderByRelationAggregateInput
   crmMappings?: Prisma.FormFieldCrmMappingOrderByRelationAggregateInput
   drafts?: Prisma.FormDraftOrderByRelationAggregateInput
+  accessRule?: Prisma.FormAccessRuleOrderByWithRelationInput
+  collaborators?: Prisma.FormCollaboratorOrderByRelationAggregateInput
   survey?: Prisma.SurveyOrderByWithRelationInput
   optimizationReports?: Prisma.AiFormOptimizationReportOrderByRelationAggregateInput
 }
@@ -427,9 +463,13 @@ export type FormWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Form"> | string | null
   formKind?: Prisma.StringFilter<"Form"> | string
   status?: Prisma.StringFilter<"Form"> | string
+  visibility?: Prisma.StringFilter<"Form"> | string
   draftSchemaJson?: Prisma.JsonFilter<"Form">
+  settingsJson?: Prisma.JsonFilter<"Form">
   submissionLimit?: Prisma.IntNullableFilter<"Form"> | number | null
   closesAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
   requiresCaptcha?: Prisma.BoolFilter<"Form"> | boolean
   allowSaveContinue?: Prisma.BoolFilter<"Form"> | boolean
   totalSubmissionsCount?: Prisma.BigIntFilter<"Form"> | bigint | number
@@ -450,6 +490,8 @@ export type FormWhereUniqueInput = Prisma.AtLeast<{
   logicRules?: Prisma.FormLogicRuleListRelationFilter
   crmMappings?: Prisma.FormFieldCrmMappingListRelationFilter
   drafts?: Prisma.FormDraftListRelationFilter
+  accessRule?: Prisma.XOR<Prisma.FormAccessRuleNullableScalarRelationFilter, Prisma.FormAccessRuleWhereInput> | null
+  collaborators?: Prisma.FormCollaboratorListRelationFilter
   survey?: Prisma.XOR<Prisma.SurveyNullableScalarRelationFilter, Prisma.SurveyWhereInput> | null
   optimizationReports?: Prisma.AiFormOptimizationReportListRelationFilter
 }, "id" | "tenantId_id">
@@ -466,9 +508,13 @@ export type FormOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   formKind?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   draftSchemaJson?: Prisma.SortOrder
+  settingsJson?: Prisma.SortOrder
   submissionLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   closesAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   requiresCaptcha?: Prisma.SortOrder
   allowSaveContinue?: Prisma.SortOrder
   totalSubmissionsCount?: Prisma.SortOrder
@@ -499,9 +545,13 @@ export type FormScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Form"> | string | null
   formKind?: Prisma.StringWithAggregatesFilter<"Form"> | string
   status?: Prisma.StringWithAggregatesFilter<"Form"> | string
+  visibility?: Prisma.StringWithAggregatesFilter<"Form"> | string
   draftSchemaJson?: Prisma.JsonWithAggregatesFilter<"Form">
+  settingsJson?: Prisma.JsonWithAggregatesFilter<"Form">
   submissionLimit?: Prisma.IntNullableWithAggregatesFilter<"Form"> | number | null
   closesAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Form"> | Date | string | null
+  publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Form"> | Date | string | null
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Form"> | Date | string | null
   requiresCaptcha?: Prisma.BoolWithAggregatesFilter<"Form"> | boolean
   allowSaveContinue?: Prisma.BoolWithAggregatesFilter<"Form"> | boolean
   totalSubmissionsCount?: Prisma.BigIntWithAggregatesFilter<"Form"> | bigint | number
@@ -518,9 +568,13 @@ export type FormUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -541,6 +595,8 @@ export type FormUpdateInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -557,9 +613,13 @@ export type FormUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -575,6 +635,8 @@ export type FormUncheckedUpdateInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -585,9 +647,13 @@ export type FormUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -610,9 +676,13 @@ export type FormUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -655,9 +725,13 @@ export type FormCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   formKind?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   draftSchemaJson?: Prisma.SortOrder
+  settingsJson?: Prisma.SortOrder
   submissionLimit?: Prisma.SortOrder
   closesAt?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   requiresCaptcha?: Prisma.SortOrder
   allowSaveContinue?: Prisma.SortOrder
   totalSubmissionsCount?: Prisma.SortOrder
@@ -686,8 +760,11 @@ export type FormMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   formKind?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   submissionLimit?: Prisma.SortOrder
   closesAt?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   requiresCaptcha?: Prisma.SortOrder
   allowSaveContinue?: Prisma.SortOrder
   totalSubmissionsCount?: Prisma.SortOrder
@@ -710,8 +787,11 @@ export type FormMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   formKind?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   submissionLimit?: Prisma.SortOrder
   closesAt?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   requiresCaptcha?: Prisma.SortOrder
   allowSaveContinue?: Prisma.SortOrder
   totalSubmissionsCount?: Prisma.SortOrder
@@ -902,6 +982,24 @@ export type FormUpdateOneRequiredWithoutDraftsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FormUpdateToOneWithWhereWithoutDraftsInput, Prisma.FormUpdateWithoutDraftsInput>, Prisma.FormUncheckedUpdateWithoutDraftsInput>
 }
 
+export type FormCreateNestedOneWithoutAccessRuleInput = {
+  connect?: Prisma.FormWhereUniqueInput
+}
+
+export type FormUpdateOneRequiredWithoutAccessRuleNestedInput = {
+  connect?: Prisma.FormWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FormUpdateToOneWithWhereWithoutAccessRuleInput, Prisma.FormUpdateWithoutAccessRuleInput>, Prisma.FormUncheckedUpdateWithoutAccessRuleInput>
+}
+
+export type FormCreateNestedOneWithoutCollaboratorsInput = {
+  connect?: Prisma.FormWhereUniqueInput
+}
+
+export type FormUpdateOneRequiredWithoutCollaboratorsNestedInput = {
+  connect?: Prisma.FormWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FormUpdateToOneWithWhereWithoutCollaboratorsInput, Prisma.FormUpdateWithoutCollaboratorsInput>, Prisma.FormUncheckedUpdateWithoutCollaboratorsInput>
+}
+
 export type FormCreateNestedOneWithoutSurveyInput = {
   connect?: Prisma.FormWhereUniqueInput
 }
@@ -945,9 +1043,13 @@ export type FormScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Form"> | string | null
   formKind?: Prisma.StringFilter<"Form"> | string
   status?: Prisma.StringFilter<"Form"> | string
+  visibility?: Prisma.StringFilter<"Form"> | string
   draftSchemaJson?: Prisma.JsonFilter<"Form">
+  settingsJson?: Prisma.JsonFilter<"Form">
   submissionLimit?: Prisma.IntNullableFilter<"Form"> | number | null
   closesAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Form"> | Date | string | null
   requiresCaptcha?: Prisma.BoolFilter<"Form"> | boolean
   allowSaveContinue?: Prisma.BoolFilter<"Form"> | boolean
   totalSubmissionsCount?: Prisma.BigIntFilter<"Form"> | bigint | number
@@ -969,9 +1071,13 @@ export type FormUpdateWithoutRegistrationEventsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -991,6 +1097,8 @@ export type FormUpdateWithoutRegistrationEventsInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1007,9 +1115,13 @@ export type FormUncheckedUpdateWithoutRegistrationEventsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1024,6 +1136,8 @@ export type FormUncheckedUpdateWithoutRegistrationEventsInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1059,9 +1173,13 @@ export type FormUpdateWithoutVersionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1081,6 +1199,8 @@ export type FormUpdateWithoutVersionsInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1097,9 +1217,13 @@ export type FormUncheckedUpdateWithoutVersionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1114,6 +1238,8 @@ export type FormUncheckedUpdateWithoutVersionsInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1139,9 +1265,13 @@ export type FormUpdateWithoutSectionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1161,6 +1291,8 @@ export type FormUpdateWithoutSectionsInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1177,9 +1309,13 @@ export type FormUncheckedUpdateWithoutSectionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1194,6 +1330,8 @@ export type FormUncheckedUpdateWithoutSectionsInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1209,9 +1347,13 @@ export type FormUpdateWithoutFieldsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1231,6 +1373,8 @@ export type FormUpdateWithoutFieldsInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1247,9 +1391,13 @@ export type FormUncheckedUpdateWithoutFieldsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1264,6 +1412,8 @@ export type FormUncheckedUpdateWithoutFieldsInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1279,9 +1429,13 @@ export type FormUpdateWithoutLogicRulesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1301,6 +1455,8 @@ export type FormUpdateWithoutLogicRulesInput = {
   fields?: Prisma.FormFieldUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1317,9 +1473,13 @@ export type FormUncheckedUpdateWithoutLogicRulesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1334,6 +1494,8 @@ export type FormUncheckedUpdateWithoutLogicRulesInput = {
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1349,9 +1511,13 @@ export type FormUpdateWithoutCrmMappingsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1371,6 +1537,8 @@ export type FormUpdateWithoutCrmMappingsInput = {
   fields?: Prisma.FormFieldUpdateManyWithoutFormNestedInput
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1387,9 +1555,13 @@ export type FormUncheckedUpdateWithoutCrmMappingsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1404,6 +1576,8 @@ export type FormUncheckedUpdateWithoutCrmMappingsInput = {
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutFormNestedInput
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1429,9 +1603,13 @@ export type FormUpdateWithoutDraftsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1451,6 +1629,8 @@ export type FormUpdateWithoutDraftsInput = {
   fields?: Prisma.FormFieldUpdateManyWithoutFormNestedInput
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1467,9 +1647,13 @@ export type FormUncheckedUpdateWithoutDraftsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1484,6 +1668,172 @@ export type FormUncheckedUpdateWithoutDraftsInput = {
   fields?: Prisma.FormFieldUncheckedUpdateManyWithoutFormNestedInput
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
+  survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
+  optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
+}
+
+export type FormUpdateToOneWithWhereWithoutAccessRuleInput = {
+  where?: Prisma.FormWhereInput
+  data: Prisma.XOR<Prisma.FormUpdateWithoutAccessRuleInput, Prisma.FormUncheckedUpdateWithoutAccessRuleInput>
+}
+
+export type FormUpdateWithoutAccessRuleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formKind?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFormsNestedInput
+  event?: Prisma.EventUpdateOneWithoutLinkedFormsNestedInput
+  registrationEvents?: Prisma.EventUpdateManyWithoutRegistrationFormNestedInput
+  theme?: Prisma.FormThemeUpdateOneWithoutFormsNestedInput
+  template?: Prisma.FormTemplateUpdateOneWithoutFormsNestedInput
+  activeVersion?: Prisma.FormVersionUpdateOneWithoutActiveForFormsNestedInput
+  versions?: Prisma.FormVersionUpdateManyWithoutFormNestedInput
+  sections?: Prisma.FormSectionUpdateManyWithoutFormNestedInput
+  fields?: Prisma.FormFieldUpdateManyWithoutFormNestedInput
+  logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
+  crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
+  drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
+  survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
+  optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
+}
+
+export type FormUncheckedUpdateWithoutAccessRuleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  themeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formKind?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationEvents?: Prisma.EventUncheckedUpdateManyWithoutRegistrationFormNestedInput
+  versions?: Prisma.FormVersionUncheckedUpdateManyWithoutFormNestedInput
+  sections?: Prisma.FormSectionUncheckedUpdateManyWithoutFormNestedInput
+  fields?: Prisma.FormFieldUncheckedUpdateManyWithoutFormNestedInput
+  logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
+  crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
+  drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
+  survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
+  optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
+}
+
+export type FormUpdateToOneWithWhereWithoutCollaboratorsInput = {
+  where?: Prisma.FormWhereInput
+  data: Prisma.XOR<Prisma.FormUpdateWithoutCollaboratorsInput, Prisma.FormUncheckedUpdateWithoutCollaboratorsInput>
+}
+
+export type FormUpdateWithoutCollaboratorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formKind?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutFormsNestedInput
+  event?: Prisma.EventUpdateOneWithoutLinkedFormsNestedInput
+  registrationEvents?: Prisma.EventUpdateManyWithoutRegistrationFormNestedInput
+  theme?: Prisma.FormThemeUpdateOneWithoutFormsNestedInput
+  template?: Prisma.FormTemplateUpdateOneWithoutFormsNestedInput
+  activeVersion?: Prisma.FormVersionUpdateOneWithoutActiveForFormsNestedInput
+  versions?: Prisma.FormVersionUpdateManyWithoutFormNestedInput
+  sections?: Prisma.FormSectionUpdateManyWithoutFormNestedInput
+  fields?: Prisma.FormFieldUpdateManyWithoutFormNestedInput
+  logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
+  crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
+  drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
+  optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
+}
+
+export type FormUncheckedUpdateWithoutCollaboratorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  themeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  formKind?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationEvents?: Prisma.EventUncheckedUpdateManyWithoutRegistrationFormNestedInput
+  versions?: Prisma.FormVersionUncheckedUpdateManyWithoutFormNestedInput
+  sections?: Prisma.FormSectionUncheckedUpdateManyWithoutFormNestedInput
+  fields?: Prisma.FormFieldUncheckedUpdateManyWithoutFormNestedInput
+  logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
+  crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
+  drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1499,9 +1849,13 @@ export type FormUpdateWithoutSurveyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1522,6 +1876,8 @@ export type FormUpdateWithoutSurveyInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
 
@@ -1537,9 +1893,13 @@ export type FormUncheckedUpdateWithoutSurveyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1555,6 +1915,8 @@ export type FormUncheckedUpdateWithoutSurveyInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
 
@@ -1569,9 +1931,13 @@ export type FormUpdateWithoutOptimizationReportsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1592,6 +1958,8 @@ export type FormUpdateWithoutOptimizationReportsInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
 }
 
@@ -1607,9 +1975,13 @@ export type FormUncheckedUpdateWithoutOptimizationReportsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1625,6 +1997,8 @@ export type FormUncheckedUpdateWithoutOptimizationReportsInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
 }
 
@@ -1634,9 +2008,13 @@ export type FormUpdateWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1656,6 +2034,8 @@ export type FormUpdateWithoutWorkspaceInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1670,9 +2050,13 @@ export type FormUncheckedUpdateWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1688,6 +2072,8 @@ export type FormUncheckedUpdateWithoutWorkspaceInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1702,9 +2088,13 @@ export type FormUncheckedUpdateManyWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1721,9 +2111,13 @@ export type FormUpdateWithoutEventInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1743,6 +2137,8 @@ export type FormUpdateWithoutEventInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1757,9 +2153,13 @@ export type FormUncheckedUpdateWithoutEventInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1775,6 +2175,8 @@ export type FormUncheckedUpdateWithoutEventInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1789,9 +2191,13 @@ export type FormUncheckedUpdateManyWithoutEventInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1808,9 +2214,13 @@ export type FormUpdateWithoutThemeInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1830,6 +2240,8 @@ export type FormUpdateWithoutThemeInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1845,9 +2257,13 @@ export type FormUncheckedUpdateWithoutThemeInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1863,6 +2279,8 @@ export type FormUncheckedUpdateWithoutThemeInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1878,9 +2296,13 @@ export type FormUncheckedUpdateManyWithoutThemeInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1897,9 +2319,13 @@ export type FormUpdateWithoutActiveVersionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1919,6 +2345,8 @@ export type FormUpdateWithoutActiveVersionInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -1933,9 +2361,13 @@ export type FormUncheckedUpdateWithoutActiveVersionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1951,6 +2383,8 @@ export type FormUncheckedUpdateWithoutActiveVersionInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -1965,9 +2399,13 @@ export type FormUncheckedUpdateManyWithoutActiveVersionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1984,9 +2422,13 @@ export type FormUpdateWithoutTemplateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -2006,6 +2448,8 @@ export type FormUpdateWithoutTemplateInput = {
   logicRules?: Prisma.FormLogicRuleUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUpdateManyWithoutFormNestedInput
 }
@@ -2021,9 +2465,13 @@ export type FormUncheckedUpdateWithoutTemplateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -2039,6 +2487,8 @@ export type FormUncheckedUpdateWithoutTemplateInput = {
   logicRules?: Prisma.FormLogicRuleUncheckedUpdateManyWithoutFormNestedInput
   crmMappings?: Prisma.FormFieldCrmMappingUncheckedUpdateManyWithoutFormNestedInput
   drafts?: Prisma.FormDraftUncheckedUpdateManyWithoutFormNestedInput
+  accessRule?: Prisma.FormAccessRuleUncheckedUpdateOneWithoutFormNestedInput
+  collaborators?: Prisma.FormCollaboratorUncheckedUpdateManyWithoutFormNestedInput
   survey?: Prisma.SurveyUncheckedUpdateOneWithoutFormNestedInput
   optimizationReports?: Prisma.AiFormOptimizationReportUncheckedUpdateManyWithoutFormNestedInput
 }
@@ -2054,9 +2504,13 @@ export type FormUncheckedUpdateManyWithoutTemplateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   formKind?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
   draftSchemaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  settingsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submissionLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closesAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requiresCaptcha?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowSaveContinue?: Prisma.BoolFieldUpdateOperationsInput | boolean
   totalSubmissionsCount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -2080,6 +2534,7 @@ export type FormCountOutputType = {
   logicRules: number
   crmMappings: number
   drafts: number
+  collaborators: number
   optimizationReports: number
 }
 
@@ -2091,6 +2546,7 @@ export type FormCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   logicRules?: boolean | FormCountOutputTypeCountLogicRulesArgs
   crmMappings?: boolean | FormCountOutputTypeCountCrmMappingsArgs
   drafts?: boolean | FormCountOutputTypeCountDraftsArgs
+  collaborators?: boolean | FormCountOutputTypeCountCollaboratorsArgs
   optimizationReports?: boolean | FormCountOutputTypeCountOptimizationReportsArgs
 }
 
@@ -2156,6 +2612,13 @@ export type FormCountOutputTypeCountDraftsArgs<ExtArgs extends runtime.Types.Ext
 /**
  * FormCountOutputType without action
  */
+export type FormCountOutputTypeCountCollaboratorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FormCollaboratorWhereInput
+}
+
+/**
+ * FormCountOutputType without action
+ */
 export type FormCountOutputTypeCountOptimizationReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AiFormOptimizationReportWhereInput
 }
@@ -2173,9 +2636,13 @@ export type FormSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   formKind?: boolean
   status?: boolean
+  visibility?: boolean
   draftSchemaJson?: boolean
+  settingsJson?: boolean
   submissionLimit?: boolean
   closesAt?: boolean
+  publishedAt?: boolean
+  archivedAt?: boolean
   requiresCaptcha?: boolean
   allowSaveContinue?: boolean
   totalSubmissionsCount?: boolean
@@ -2196,6 +2663,8 @@ export type FormSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   logicRules?: boolean | Prisma.Form$logicRulesArgs<ExtArgs>
   crmMappings?: boolean | Prisma.Form$crmMappingsArgs<ExtArgs>
   drafts?: boolean | Prisma.Form$draftsArgs<ExtArgs>
+  accessRule?: boolean | Prisma.Form$accessRuleArgs<ExtArgs>
+  collaborators?: boolean | Prisma.Form$collaboratorsArgs<ExtArgs>
   survey?: boolean | Prisma.Form$surveyArgs<ExtArgs>
   optimizationReports?: boolean | Prisma.Form$optimizationReportsArgs<ExtArgs>
   _count?: boolean | Prisma.FormCountOutputTypeDefaultArgs<ExtArgs>
@@ -2214,9 +2683,13 @@ export type FormSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   formKind?: boolean
   status?: boolean
+  visibility?: boolean
   draftSchemaJson?: boolean
+  settingsJson?: boolean
   submissionLimit?: boolean
   closesAt?: boolean
+  publishedAt?: boolean
+  archivedAt?: boolean
   requiresCaptcha?: boolean
   allowSaveContinue?: boolean
   totalSubmissionsCount?: boolean
@@ -2244,9 +2717,13 @@ export type FormSelectScalar = {
   description?: boolean
   formKind?: boolean
   status?: boolean
+  visibility?: boolean
   draftSchemaJson?: boolean
+  settingsJson?: boolean
   submissionLimit?: boolean
   closesAt?: boolean
+  publishedAt?: boolean
+  archivedAt?: boolean
   requiresCaptcha?: boolean
   allowSaveContinue?: boolean
   totalSubmissionsCount?: boolean
@@ -2257,7 +2734,7 @@ export type FormSelectScalar = {
   deletedAt?: boolean
 }
 
-export type FormOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "themeId" | "templateId" | "activeVersionId" | "title" | "description" | "formKind" | "status" | "draftSchemaJson" | "submissionLimit" | "closesAt" | "requiresCaptcha" | "allowSaveContinue" | "totalSubmissionsCount" | "lockVersion" | "createdByUserId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["form"]>
+export type FormOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "themeId" | "templateId" | "activeVersionId" | "title" | "description" | "formKind" | "status" | "visibility" | "draftSchemaJson" | "settingsJson" | "submissionLimit" | "closesAt" | "publishedAt" | "archivedAt" | "requiresCaptcha" | "allowSaveContinue" | "totalSubmissionsCount" | "lockVersion" | "createdByUserId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["form"]>
 export type FormInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   event?: boolean | Prisma.Form$eventArgs<ExtArgs>
@@ -2271,6 +2748,8 @@ export type FormInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   logicRules?: boolean | Prisma.Form$logicRulesArgs<ExtArgs>
   crmMappings?: boolean | Prisma.Form$crmMappingsArgs<ExtArgs>
   drafts?: boolean | Prisma.Form$draftsArgs<ExtArgs>
+  accessRule?: boolean | Prisma.Form$accessRuleArgs<ExtArgs>
+  collaborators?: boolean | Prisma.Form$collaboratorsArgs<ExtArgs>
   survey?: boolean | Prisma.Form$surveyArgs<ExtArgs>
   optimizationReports?: boolean | Prisma.Form$optimizationReportsArgs<ExtArgs>
   _count?: boolean | Prisma.FormCountOutputTypeDefaultArgs<ExtArgs>
@@ -2298,6 +2777,8 @@ export type $FormPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     logicRules: Prisma.$FormLogicRulePayload<ExtArgs>[]
     crmMappings: Prisma.$FormFieldCrmMappingPayload<ExtArgs>[]
     drafts: Prisma.$FormDraftPayload<ExtArgs>[]
+    accessRule: Prisma.$FormAccessRulePayload<ExtArgs> | null
+    collaborators: Prisma.$FormCollaboratorPayload<ExtArgs>[]
     survey: Prisma.$SurveyPayload<ExtArgs> | null
     optimizationReports: Prisma.$AiFormOptimizationReportPayload<ExtArgs>[]
   }
@@ -2313,9 +2794,13 @@ export type $FormPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     formKind: string
     status: string
+    visibility: string
     draftSchemaJson: runtime.JsonValue
+    settingsJson: runtime.JsonValue
     submissionLimit: number | null
     closesAt: Date | null
+    publishedAt: Date | null
+    archivedAt: Date | null
     requiresCaptcha: boolean
     allowSaveContinue: boolean
     totalSubmissionsCount: bigint
@@ -2659,6 +3144,8 @@ export interface Prisma__FormClient<T, Null = never, ExtArgs extends runtime.Typ
   logicRules<T extends Prisma.Form$logicRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$logicRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormLogicRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   crmMappings<T extends Prisma.Form$crmMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$crmMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormFieldCrmMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   drafts<T extends Prisma.Form$draftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accessRule<T extends Prisma.Form$accessRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$accessRuleArgs<ExtArgs>>): Prisma.Prisma__FormAccessRuleClient<runtime.Types.Result.GetResult<Prisma.$FormAccessRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  collaborators<T extends Prisma.Form$collaboratorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$collaboratorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormCollaboratorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   survey<T extends Prisma.Form$surveyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$surveyArgs<ExtArgs>>): Prisma.Prisma__SurveyClient<runtime.Types.Result.GetResult<Prisma.$SurveyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   optimizationReports<T extends Prisma.Form$optimizationReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Form$optimizationReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiFormOptimizationReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2701,9 +3188,13 @@ export interface FormFieldRefs {
   readonly description: Prisma.FieldRef<"Form", 'String'>
   readonly formKind: Prisma.FieldRef<"Form", 'String'>
   readonly status: Prisma.FieldRef<"Form", 'String'>
+  readonly visibility: Prisma.FieldRef<"Form", 'String'>
   readonly draftSchemaJson: Prisma.FieldRef<"Form", 'Json'>
+  readonly settingsJson: Prisma.FieldRef<"Form", 'Json'>
   readonly submissionLimit: Prisma.FieldRef<"Form", 'Int'>
   readonly closesAt: Prisma.FieldRef<"Form", 'DateTime'>
+  readonly publishedAt: Prisma.FieldRef<"Form", 'DateTime'>
+  readonly archivedAt: Prisma.FieldRef<"Form", 'DateTime'>
   readonly requiresCaptcha: Prisma.FieldRef<"Form", 'Boolean'>
   readonly allowSaveContinue: Prisma.FieldRef<"Form", 'Boolean'>
   readonly totalSubmissionsCount: Prisma.FieldRef<"Form", 'BigInt'>
@@ -3268,6 +3759,49 @@ export type Form$draftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.FormDraftScalarFieldEnum | Prisma.FormDraftScalarFieldEnum[]
+}
+
+/**
+ * Form.accessRule
+ */
+export type Form$accessRuleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FormAccessRule
+   */
+  select?: Prisma.FormAccessRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FormAccessRule
+   */
+  omit?: Prisma.FormAccessRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormAccessRuleInclude<ExtArgs> | null
+  where?: Prisma.FormAccessRuleWhereInput
+}
+
+/**
+ * Form.collaborators
+ */
+export type Form$collaboratorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FormCollaborator
+   */
+  select?: Prisma.FormCollaboratorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FormCollaborator
+   */
+  omit?: Prisma.FormCollaboratorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormCollaboratorInclude<ExtArgs> | null
+  where?: Prisma.FormCollaboratorWhereInput
+  orderBy?: Prisma.FormCollaboratorOrderByWithRelationInput | Prisma.FormCollaboratorOrderByWithRelationInput[]
+  cursor?: Prisma.FormCollaboratorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FormCollaboratorScalarFieldEnum | Prisma.FormCollaboratorScalarFieldEnum[]
 }
 
 /**

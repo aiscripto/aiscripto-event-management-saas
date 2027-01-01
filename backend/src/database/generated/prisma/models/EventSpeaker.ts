@@ -39,12 +39,15 @@ export type EventSpeakerMinAggregateOutputType = {
   tenantId: string | null
   workspaceId: string | null
   eventId: string | null
+  speakerProfileId: string | null
   contactId: string | null
   photoFileId: string | null
   fullName: string | null
   title: string | null
   organization: string | null
   bio: string | null
+  websiteUrl: string | null
+  privateNotes: string | null
   isFeatured: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -56,12 +59,15 @@ export type EventSpeakerMaxAggregateOutputType = {
   tenantId: string | null
   workspaceId: string | null
   eventId: string | null
+  speakerProfileId: string | null
   contactId: string | null
   photoFileId: string | null
   fullName: string | null
   title: string | null
   organization: string | null
   bio: string | null
+  websiteUrl: string | null
+  privateNotes: string | null
   isFeatured: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -73,13 +79,17 @@ export type EventSpeakerCountAggregateOutputType = {
   tenantId: number
   workspaceId: number
   eventId: number
+  speakerProfileId: number
   contactId: number
   photoFileId: number
   fullName: number
   title: number
   organization: number
   bio: number
+  websiteUrl: number
   socialLinksJson: number
+  expertiseTags: number
+  privateNotes: number
   isFeatured: number
   sortOrder: number
   createdAt: number
@@ -101,12 +111,15 @@ export type EventSpeakerMinAggregateInputType = {
   tenantId?: true
   workspaceId?: true
   eventId?: true
+  speakerProfileId?: true
   contactId?: true
   photoFileId?: true
   fullName?: true
   title?: true
   organization?: true
   bio?: true
+  websiteUrl?: true
+  privateNotes?: true
   isFeatured?: true
   sortOrder?: true
   createdAt?: true
@@ -118,12 +131,15 @@ export type EventSpeakerMaxAggregateInputType = {
   tenantId?: true
   workspaceId?: true
   eventId?: true
+  speakerProfileId?: true
   contactId?: true
   photoFileId?: true
   fullName?: true
   title?: true
   organization?: true
   bio?: true
+  websiteUrl?: true
+  privateNotes?: true
   isFeatured?: true
   sortOrder?: true
   createdAt?: true
@@ -135,13 +151,17 @@ export type EventSpeakerCountAggregateInputType = {
   tenantId?: true
   workspaceId?: true
   eventId?: true
+  speakerProfileId?: true
   contactId?: true
   photoFileId?: true
   fullName?: true
   title?: true
   organization?: true
   bio?: true
+  websiteUrl?: true
   socialLinksJson?: true
+  expertiseTags?: true
+  privateNotes?: true
   isFeatured?: true
   sortOrder?: true
   createdAt?: true
@@ -240,13 +260,17 @@ export type EventSpeakerGroupByOutputType = {
   tenantId: string
   workspaceId: string
   eventId: string
+  speakerProfileId: string | null
   contactId: string | null
   photoFileId: string | null
   fullName: string
   title: string | null
   organization: string | null
   bio: string | null
+  websiteUrl: string | null
   socialLinksJson: runtime.JsonValue
+  expertiseTags: string[]
+  privateNotes: string | null
   isFeatured: boolean
   sortOrder: number
   createdAt: Date
@@ -281,18 +305,23 @@ export type EventSpeakerWhereInput = {
   tenantId?: Prisma.UuidFilter<"EventSpeaker"> | string
   workspaceId?: Prisma.UuidFilter<"EventSpeaker"> | string
   eventId?: Prisma.UuidFilter<"EventSpeaker"> | string
+  speakerProfileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   contactId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   photoFileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   fullName?: Prisma.StringFilter<"EventSpeaker"> | string
   title?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   organization?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   bio?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   socialLinksJson?: Prisma.JsonFilter<"EventSpeaker">
+  expertiseTags?: Prisma.StringNullableListFilter<"EventSpeaker">
+  privateNotes?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   isFeatured?: Prisma.BoolFilter<"EventSpeaker"> | boolean
   sortOrder?: Prisma.IntFilter<"EventSpeaker"> | number
   createdAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
+  speakerProfile?: Prisma.XOR<Prisma.SpeakerProfileNullableScalarRelationFilter, Prisma.SpeakerProfileWhereInput> | null
   contact?: Prisma.XOR<Prisma.CrmContactNullableScalarRelationFilter, Prisma.CrmContactWhereInput> | null
   sessionSpeakers?: Prisma.EventSessionSpeakerListRelationFilter
 }
@@ -302,18 +331,23 @@ export type EventSpeakerOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  speakerProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   photoFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   socialLinksJson?: Prisma.SortOrder
+  expertiseTags?: Prisma.SortOrder
+  privateNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
+  speakerProfile?: Prisma.SpeakerProfileOrderByWithRelationInput
   contact?: Prisma.CrmContactOrderByWithRelationInput
   sessionSpeakers?: Prisma.EventSessionSpeakerOrderByRelationAggregateInput
 }
@@ -327,18 +361,23 @@ export type EventSpeakerWhereUniqueInput = Prisma.AtLeast<{
   tenantId?: Prisma.UuidFilter<"EventSpeaker"> | string
   workspaceId?: Prisma.UuidFilter<"EventSpeaker"> | string
   eventId?: Prisma.UuidFilter<"EventSpeaker"> | string
+  speakerProfileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   contactId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   photoFileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   fullName?: Prisma.StringFilter<"EventSpeaker"> | string
   title?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   organization?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   bio?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   socialLinksJson?: Prisma.JsonFilter<"EventSpeaker">
+  expertiseTags?: Prisma.StringNullableListFilter<"EventSpeaker">
+  privateNotes?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   isFeatured?: Prisma.BoolFilter<"EventSpeaker"> | boolean
   sortOrder?: Prisma.IntFilter<"EventSpeaker"> | number
   createdAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
+  speakerProfile?: Prisma.XOR<Prisma.SpeakerProfileNullableScalarRelationFilter, Prisma.SpeakerProfileWhereInput> | null
   contact?: Prisma.XOR<Prisma.CrmContactNullableScalarRelationFilter, Prisma.CrmContactWhereInput> | null
   sessionSpeakers?: Prisma.EventSessionSpeakerListRelationFilter
 }, "id" | "tenantId_id">
@@ -348,13 +387,17 @@ export type EventSpeakerOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  speakerProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   photoFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   socialLinksJson?: Prisma.SortOrder
+  expertiseTags?: Prisma.SortOrder
+  privateNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -374,13 +417,17 @@ export type EventSpeakerScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.UuidWithAggregatesFilter<"EventSpeaker"> | string
   workspaceId?: Prisma.UuidWithAggregatesFilter<"EventSpeaker"> | string
   eventId?: Prisma.UuidWithAggregatesFilter<"EventSpeaker"> | string
+  speakerProfileId?: Prisma.UuidNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   contactId?: Prisma.UuidNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   photoFileId?: Prisma.UuidNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   fullName?: Prisma.StringWithAggregatesFilter<"EventSpeaker"> | string
   title?: Prisma.StringNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   organization?: Prisma.StringNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"EventSpeaker"> | string | null
+  websiteUrl?: Prisma.StringNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   socialLinksJson?: Prisma.JsonWithAggregatesFilter<"EventSpeaker">
+  expertiseTags?: Prisma.StringNullableListFilter<"EventSpeaker">
+  privateNotes?: Prisma.StringNullableWithAggregatesFilter<"EventSpeaker"> | string | null
   isFeatured?: Prisma.BoolWithAggregatesFilter<"EventSpeaker"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"EventSpeaker"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EventSpeaker"> | Date | string
@@ -395,12 +442,16 @@ export type EventSpeakerCreateInput = {
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSpeakersInput
+  speakerProfile?: Prisma.SpeakerProfileCreateNestedOneWithoutEventSpeakersInput
   contact?: Prisma.CrmContactCreateNestedOneWithoutSpeakersInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSpeakerInput
 }
@@ -410,13 +461,17 @@ export type EventSpeakerUncheckedCreateInput = {
   tenantId: string
   workspaceId: string
   eventId: string
+  speakerProfileId?: string | null
   contactId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -432,12 +487,16 @@ export type EventSpeakerUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSpeakersNestedInput
+  speakerProfile?: Prisma.SpeakerProfileUpdateOneWithoutEventSpeakersNestedInput
   contact?: Prisma.CrmContactUpdateOneWithoutSpeakersNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSpeakerNestedInput
 }
@@ -447,13 +506,17 @@ export type EventSpeakerUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -466,13 +529,17 @@ export type EventSpeakerCreateManyInput = {
   tenantId: string
   workspaceId: string
   eventId: string
+  speakerProfileId?: string | null
   contactId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -487,7 +554,10 @@ export type EventSpeakerUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -499,13 +569,17 @@ export type EventSpeakerUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -532,13 +606,17 @@ export type EventSpeakerCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  speakerProfileId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   photoFileId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   title?: Prisma.SortOrder
   organization?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
   socialLinksJson?: Prisma.SortOrder
+  expertiseTags?: Prisma.SortOrder
+  privateNotes?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -554,12 +632,15 @@ export type EventSpeakerMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  speakerProfileId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   photoFileId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   title?: Prisma.SortOrder
   organization?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
+  privateNotes?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -571,12 +652,15 @@ export type EventSpeakerMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  speakerProfileId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
   photoFileId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   title?: Prisma.SortOrder
   organization?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  websiteUrl?: Prisma.SortOrder
+  privateNotes?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -618,6 +702,57 @@ export type EventSpeakerUncheckedUpdateManyWithoutEventNestedInput = {
   update?: Prisma.EventSpeakerUpdateWithWhereUniqueWithoutEventInput | Prisma.EventSpeakerUpdateWithWhereUniqueWithoutEventInput[]
   updateMany?: Prisma.EventSpeakerUpdateManyWithWhereWithoutEventInput | Prisma.EventSpeakerUpdateManyWithWhereWithoutEventInput[]
   deleteMany?: Prisma.EventSpeakerScalarWhereInput | Prisma.EventSpeakerScalarWhereInput[]
+}
+
+export type EventSpeakerCreateNestedManyWithoutSpeakerProfileInput = {
+  create?: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput> | Prisma.EventSpeakerCreateWithoutSpeakerProfileInput[] | Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput[]
+  connectOrCreate?: Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput | Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput[]
+  createMany?: Prisma.EventSpeakerCreateManySpeakerProfileInputEnvelope
+  connect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+}
+
+export type EventSpeakerUncheckedCreateNestedManyWithoutSpeakerProfileInput = {
+  create?: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput> | Prisma.EventSpeakerCreateWithoutSpeakerProfileInput[] | Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput[]
+  connectOrCreate?: Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput | Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput[]
+  createMany?: Prisma.EventSpeakerCreateManySpeakerProfileInputEnvelope
+  connect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+}
+
+export type EventSpeakerUpdateManyWithoutSpeakerProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput> | Prisma.EventSpeakerCreateWithoutSpeakerProfileInput[] | Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput[]
+  connectOrCreate?: Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput | Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput[]
+  upsert?: Prisma.EventSpeakerUpsertWithWhereUniqueWithoutSpeakerProfileInput | Prisma.EventSpeakerUpsertWithWhereUniqueWithoutSpeakerProfileInput[]
+  createMany?: Prisma.EventSpeakerCreateManySpeakerProfileInputEnvelope
+  set?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  disconnect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  delete?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  connect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  update?: Prisma.EventSpeakerUpdateWithWhereUniqueWithoutSpeakerProfileInput | Prisma.EventSpeakerUpdateWithWhereUniqueWithoutSpeakerProfileInput[]
+  updateMany?: Prisma.EventSpeakerUpdateManyWithWhereWithoutSpeakerProfileInput | Prisma.EventSpeakerUpdateManyWithWhereWithoutSpeakerProfileInput[]
+  deleteMany?: Prisma.EventSpeakerScalarWhereInput | Prisma.EventSpeakerScalarWhereInput[]
+}
+
+export type EventSpeakerUncheckedUpdateManyWithoutSpeakerProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput> | Prisma.EventSpeakerCreateWithoutSpeakerProfileInput[] | Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput[]
+  connectOrCreate?: Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput | Prisma.EventSpeakerCreateOrConnectWithoutSpeakerProfileInput[]
+  upsert?: Prisma.EventSpeakerUpsertWithWhereUniqueWithoutSpeakerProfileInput | Prisma.EventSpeakerUpsertWithWhereUniqueWithoutSpeakerProfileInput[]
+  createMany?: Prisma.EventSpeakerCreateManySpeakerProfileInputEnvelope
+  set?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  disconnect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  delete?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  connect?: Prisma.EventSpeakerWhereUniqueInput | Prisma.EventSpeakerWhereUniqueInput[]
+  update?: Prisma.EventSpeakerUpdateWithWhereUniqueWithoutSpeakerProfileInput | Prisma.EventSpeakerUpdateWithWhereUniqueWithoutSpeakerProfileInput[]
+  updateMany?: Prisma.EventSpeakerUpdateManyWithWhereWithoutSpeakerProfileInput | Prisma.EventSpeakerUpdateManyWithWhereWithoutSpeakerProfileInput[]
+  deleteMany?: Prisma.EventSpeakerScalarWhereInput | Prisma.EventSpeakerScalarWhereInput[]
+}
+
+export type EventSpeakerCreateexpertiseTagsInput = {
+  set: string[]
+}
+
+export type EventSpeakerUpdateexpertiseTagsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type EventSpeakerCreateNestedOneWithoutSessionSpeakersInput = {
@@ -670,11 +805,15 @@ export type EventSpeakerCreateWithoutEventInput = {
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  speakerProfile?: Prisma.SpeakerProfileCreateNestedOneWithoutEventSpeakersInput
   contact?: Prisma.CrmContactCreateNestedOneWithoutSpeakersInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSpeakerInput
 }
@@ -682,13 +821,17 @@ export type EventSpeakerCreateWithoutEventInput = {
 export type EventSpeakerUncheckedCreateWithoutEventInput = {
   id?: string
   workspaceId: string
+  speakerProfileId?: string | null
   contactId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -730,17 +873,89 @@ export type EventSpeakerScalarWhereInput = {
   tenantId?: Prisma.UuidFilter<"EventSpeaker"> | string
   workspaceId?: Prisma.UuidFilter<"EventSpeaker"> | string
   eventId?: Prisma.UuidFilter<"EventSpeaker"> | string
+  speakerProfileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   contactId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   photoFileId?: Prisma.UuidNullableFilter<"EventSpeaker"> | string | null
   fullName?: Prisma.StringFilter<"EventSpeaker"> | string
   title?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   organization?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   bio?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
+  websiteUrl?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   socialLinksJson?: Prisma.JsonFilter<"EventSpeaker">
+  expertiseTags?: Prisma.StringNullableListFilter<"EventSpeaker">
+  privateNotes?: Prisma.StringNullableFilter<"EventSpeaker"> | string | null
   isFeatured?: Prisma.BoolFilter<"EventSpeaker"> | boolean
   sortOrder?: Prisma.IntFilter<"EventSpeaker"> | number
   createdAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSpeaker"> | Date | string
+}
+
+export type EventSpeakerCreateWithoutSpeakerProfileInput = {
+  id?: string
+  workspaceId: string
+  photoFileId?: string | null
+  fullName: string
+  title?: string | null
+  organization?: string | null
+  bio?: string | null
+  websiteUrl?: string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
+  isFeatured?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event: Prisma.EventCreateNestedOneWithoutSpeakersInput
+  contact?: Prisma.CrmContactCreateNestedOneWithoutSpeakersInput
+  sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSpeakerInput
+}
+
+export type EventSpeakerUncheckedCreateWithoutSpeakerProfileInput = {
+  id?: string
+  workspaceId: string
+  eventId: string
+  contactId?: string | null
+  photoFileId?: string | null
+  fullName: string
+  title?: string | null
+  organization?: string | null
+  bio?: string | null
+  websiteUrl?: string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
+  isFeatured?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessionSpeakers?: Prisma.EventSessionSpeakerUncheckedCreateNestedManyWithoutSpeakerInput
+}
+
+export type EventSpeakerCreateOrConnectWithoutSpeakerProfileInput = {
+  where: Prisma.EventSpeakerWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput>
+}
+
+export type EventSpeakerCreateManySpeakerProfileInputEnvelope = {
+  data: Prisma.EventSpeakerCreateManySpeakerProfileInput | Prisma.EventSpeakerCreateManySpeakerProfileInput[]
+  skipDuplicates?: boolean
+}
+
+export type EventSpeakerUpsertWithWhereUniqueWithoutSpeakerProfileInput = {
+  where: Prisma.EventSpeakerWhereUniqueInput
+  update: Prisma.XOR<Prisma.EventSpeakerUpdateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedUpdateWithoutSpeakerProfileInput>
+  create: Prisma.XOR<Prisma.EventSpeakerCreateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedCreateWithoutSpeakerProfileInput>
+}
+
+export type EventSpeakerUpdateWithWhereUniqueWithoutSpeakerProfileInput = {
+  where: Prisma.EventSpeakerWhereUniqueInput
+  data: Prisma.XOR<Prisma.EventSpeakerUpdateWithoutSpeakerProfileInput, Prisma.EventSpeakerUncheckedUpdateWithoutSpeakerProfileInput>
+}
+
+export type EventSpeakerUpdateManyWithWhereWithoutSpeakerProfileInput = {
+  where: Prisma.EventSpeakerScalarWhereInput
+  data: Prisma.XOR<Prisma.EventSpeakerUpdateManyMutationInput, Prisma.EventSpeakerUncheckedUpdateManyWithoutSpeakerProfileInput>
 }
 
 export type EventSpeakerCreateWithoutSessionSpeakersInput = {
@@ -751,12 +966,16 @@ export type EventSpeakerCreateWithoutSessionSpeakersInput = {
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSpeakersInput
+  speakerProfile?: Prisma.SpeakerProfileCreateNestedOneWithoutEventSpeakersInput
   contact?: Prisma.CrmContactCreateNestedOneWithoutSpeakersInput
 }
 
@@ -765,13 +984,17 @@ export type EventSpeakerUncheckedCreateWithoutSessionSpeakersInput = {
   tenantId: string
   workspaceId: string
   eventId: string
+  speakerProfileId?: string | null
   contactId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -802,12 +1025,16 @@ export type EventSpeakerUpdateWithoutSessionSpeakersInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSpeakersNestedInput
+  speakerProfile?: Prisma.SpeakerProfileUpdateOneWithoutEventSpeakersNestedInput
   contact?: Prisma.CrmContactUpdateOneWithoutSpeakersNestedInput
 }
 
@@ -816,13 +1043,17 @@ export type EventSpeakerUncheckedUpdateWithoutSessionSpeakersInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -837,12 +1068,16 @@ export type EventSpeakerCreateWithoutContactInput = {
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSpeakersInput
+  speakerProfile?: Prisma.SpeakerProfileCreateNestedOneWithoutEventSpeakersInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSpeakerInput
 }
 
@@ -850,12 +1085,16 @@ export type EventSpeakerUncheckedCreateWithoutContactInput = {
   id?: string
   workspaceId: string
   eventId: string
+  speakerProfileId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -897,11 +1136,15 @@ export type EventSpeakerUpdateWithoutEventInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  speakerProfile?: Prisma.SpeakerProfileUpdateOneWithoutEventSpeakersNestedInput
   contact?: Prisma.CrmContactUpdateOneWithoutSpeakersNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSpeakerNestedInput
 }
@@ -909,13 +1152,17 @@ export type EventSpeakerUpdateWithoutEventInput = {
 export type EventSpeakerUncheckedUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -926,13 +1173,17 @@ export type EventSpeakerUncheckedUpdateWithoutEventInput = {
 export type EventSpeakerCreateManyEventInput = {
   id?: string
   workspaceId: string
+  speakerProfileId?: string | null
   contactId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -942,13 +1193,99 @@ export type EventSpeakerCreateManyEventInput = {
 export type EventSpeakerUncheckedUpdateManyWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EventSpeakerCreateManySpeakerProfileInput = {
+  id?: string
+  workspaceId: string
+  eventId: string
+  contactId?: string | null
+  photoFileId?: string | null
+  fullName: string
+  title?: string | null
+  organization?: string | null
+  bio?: string | null
+  websiteUrl?: string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
+  isFeatured?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EventSpeakerUpdateWithoutSpeakerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event?: Prisma.EventUpdateOneRequiredWithoutSpeakersNestedInput
+  contact?: Prisma.CrmContactUpdateOneWithoutSpeakersNestedInput
+  sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSpeakerNestedInput
+}
+
+export type EventSpeakerUncheckedUpdateWithoutSpeakerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessionSpeakers?: Prisma.EventSessionSpeakerUncheckedUpdateManyWithoutSpeakerNestedInput
+}
+
+export type EventSpeakerUncheckedUpdateManyWithoutSpeakerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -963,12 +1300,16 @@ export type EventSpeakerUpdateWithoutContactInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSpeakersNestedInput
+  speakerProfile?: Prisma.SpeakerProfileUpdateOneWithoutEventSpeakersNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSpeakerNestedInput
 }
 
@@ -976,12 +1317,16 @@ export type EventSpeakerUncheckedUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -993,12 +1338,16 @@ export type EventSpeakerCreateManyContactInput = {
   id?: string
   workspaceId: string
   eventId: string
+  speakerProfileId?: string | null
   photoFileId?: string | null
   fullName: string
   title?: string | null
   organization?: string | null
   bio?: string | null
+  websiteUrl?: string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerCreateexpertiseTagsInput | string[]
+  privateNotes?: string | null
   isFeatured?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1009,12 +1358,16 @@ export type EventSpeakerUncheckedUpdateManyWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  speakerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socialLinksJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  expertiseTags?: Prisma.EventSpeakerUpdateexpertiseTagsInput | string[]
+  privateNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1057,18 +1410,23 @@ export type EventSpeakerSelect<ExtArgs extends runtime.Types.Extensions.Internal
   tenantId?: boolean
   workspaceId?: boolean
   eventId?: boolean
+  speakerProfileId?: boolean
   contactId?: boolean
   photoFileId?: boolean
   fullName?: boolean
   title?: boolean
   organization?: boolean
   bio?: boolean
+  websiteUrl?: boolean
   socialLinksJson?: boolean
+  expertiseTags?: boolean
+  privateNotes?: boolean
   isFeatured?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
   sessionSpeakers?: boolean | Prisma.EventSpeaker$sessionSpeakersArgs<ExtArgs>
   _count?: boolean | Prisma.EventSpeakerCountOutputTypeDefaultArgs<ExtArgs>
@@ -1079,18 +1437,23 @@ export type EventSpeakerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   workspaceId?: boolean
   eventId?: boolean
+  speakerProfileId?: boolean
   contactId?: boolean
   photoFileId?: boolean
   fullName?: boolean
   title?: boolean
   organization?: boolean
   bio?: boolean
+  websiteUrl?: boolean
   socialLinksJson?: boolean
+  expertiseTags?: boolean
+  privateNotes?: boolean
   isFeatured?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
 }, ExtArgs["result"]["eventSpeaker"]>
 
@@ -1099,18 +1462,23 @@ export type EventSpeakerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   workspaceId?: boolean
   eventId?: boolean
+  speakerProfileId?: boolean
   contactId?: boolean
   photoFileId?: boolean
   fullName?: boolean
   title?: boolean
   organization?: boolean
   bio?: boolean
+  websiteUrl?: boolean
   socialLinksJson?: boolean
+  expertiseTags?: boolean
+  privateNotes?: boolean
   isFeatured?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
 }, ExtArgs["result"]["eventSpeaker"]>
 
@@ -1119,32 +1487,39 @@ export type EventSpeakerSelectScalar = {
   tenantId?: boolean
   workspaceId?: boolean
   eventId?: boolean
+  speakerProfileId?: boolean
   contactId?: boolean
   photoFileId?: boolean
   fullName?: boolean
   title?: boolean
   organization?: boolean
   bio?: boolean
+  websiteUrl?: boolean
   socialLinksJson?: boolean
+  expertiseTags?: boolean
+  privateNotes?: boolean
   isFeatured?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventSpeakerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "contactId" | "photoFileId" | "fullName" | "title" | "organization" | "bio" | "socialLinksJson" | "isFeatured" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSpeaker"]>
+export type EventSpeakerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "speakerProfileId" | "contactId" | "photoFileId" | "fullName" | "title" | "organization" | "bio" | "websiteUrl" | "socialLinksJson" | "expertiseTags" | "privateNotes" | "isFeatured" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSpeaker"]>
 export type EventSpeakerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
   sessionSpeakers?: boolean | Prisma.EventSpeaker$sessionSpeakersArgs<ExtArgs>
   _count?: boolean | Prisma.EventSpeakerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventSpeakerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
 }
 export type EventSpeakerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
+  speakerProfile?: boolean | Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>
   contact?: boolean | Prisma.EventSpeaker$contactArgs<ExtArgs>
 }
 
@@ -1152,6 +1527,7 @@ export type $EventSpeakerPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "EventSpeaker"
   objects: {
     event: Prisma.$EventPayload<ExtArgs>
+    speakerProfile: Prisma.$SpeakerProfilePayload<ExtArgs> | null
     contact: Prisma.$CrmContactPayload<ExtArgs> | null
     sessionSpeakers: Prisma.$EventSessionSpeakerPayload<ExtArgs>[]
   }
@@ -1160,13 +1536,17 @@ export type $EventSpeakerPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tenantId: string
     workspaceId: string
     eventId: string
+    speakerProfileId: string | null
     contactId: string | null
     photoFileId: string | null
     fullName: string
     title: string | null
     organization: string | null
     bio: string | null
+    websiteUrl: string | null
     socialLinksJson: runtime.JsonValue
+    expertiseTags: string[]
+    privateNotes: string | null
     isFeatured: boolean
     sortOrder: number
     createdAt: Date
@@ -1566,6 +1946,7 @@ readonly fields: EventSpeakerFieldRefs;
 export interface Prisma__EventSpeakerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   event<T extends Prisma.EventDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventDefaultArgs<ExtArgs>>): Prisma.Prisma__EventClient<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  speakerProfile<T extends Prisma.EventSpeaker$speakerProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSpeaker$speakerProfileArgs<ExtArgs>>): Prisma.Prisma__SpeakerProfileClient<runtime.Types.Result.GetResult<Prisma.$SpeakerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contact<T extends Prisma.EventSpeaker$contactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSpeaker$contactArgs<ExtArgs>>): Prisma.Prisma__CrmContactClient<runtime.Types.Result.GetResult<Prisma.$CrmContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessionSpeakers<T extends Prisma.EventSpeaker$sessionSpeakersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSpeaker$sessionSpeakersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSessionSpeakerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1601,13 +1982,17 @@ export interface EventSpeakerFieldRefs {
   readonly tenantId: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly workspaceId: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly eventId: Prisma.FieldRef<"EventSpeaker", 'String'>
+  readonly speakerProfileId: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly contactId: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly photoFileId: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly fullName: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly title: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly organization: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly bio: Prisma.FieldRef<"EventSpeaker", 'String'>
+  readonly websiteUrl: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly socialLinksJson: Prisma.FieldRef<"EventSpeaker", 'Json'>
+  readonly expertiseTags: Prisma.FieldRef<"EventSpeaker", 'String[]'>
+  readonly privateNotes: Prisma.FieldRef<"EventSpeaker", 'String'>
   readonly isFeatured: Prisma.FieldRef<"EventSpeaker", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"EventSpeaker", 'Int'>
   readonly createdAt: Prisma.FieldRef<"EventSpeaker", 'DateTime'>
@@ -2010,6 +2395,25 @@ export type EventSpeakerDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many EventSpeakers to delete.
    */
   limit?: number
+}
+
+/**
+ * EventSpeaker.speakerProfile
+ */
+export type EventSpeaker$speakerProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpeakerProfile
+   */
+  select?: Prisma.SpeakerProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpeakerProfile
+   */
+  omit?: Prisma.SpeakerProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpeakerProfileInclude<ExtArgs> | null
+  where?: Prisma.SpeakerProfileWhereInput
 }
 
 /**

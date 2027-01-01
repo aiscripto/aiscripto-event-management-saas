@@ -416,6 +416,7 @@ export const ModelName = {
   TenantQuotaCounter: 'TenantQuotaCounter',
   TenantLifecycleEvent: 'TenantLifecycleEvent',
   Organization: 'Organization',
+  OrganizationSettings: 'OrganizationSettings',
   Department: 'Department',
   Workspace: 'Workspace',
   Team: 'Team',
@@ -430,11 +431,14 @@ export const ModelName = {
   OrgAuditLog: 'OrgAuditLog',
   EventCategory: 'EventCategory',
   Venue: 'Venue',
+  VenueRoom: 'VenueRoom',
   Event: 'Event',
   EventCategoryLink: 'EventCategoryLink',
   EventSetting: 'EventSetting',
+  EventRegistrationCategory: 'EventRegistrationCategory',
   EventTrack: 'EventTrack',
   EventSession: 'EventSession',
+  SpeakerProfile: 'SpeakerProfile',
   EventSpeaker: 'EventSpeaker',
   EventSessionSpeaker: 'EventSessionSpeaker',
   EventSponsor: 'EventSponsor',
@@ -454,6 +458,8 @@ export const ModelName = {
   FormSubmissionAnswer: 'FormSubmissionAnswer',
   FormSubmissionRevision: 'FormSubmissionRevision',
   FileObject: 'FileObject',
+  FormAccessRule: 'FormAccessRule',
+  FormCollaborator: 'FormCollaborator',
   Survey: 'Survey',
   SurveyQuestion: 'SurveyQuestion',
   SurveyResponse: 'SurveyResponse',
@@ -598,7 +604,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userCredential" | "userProfile" | "userPreference" | "userSecuritySetting" | "userIdentity" | "userMfaFactor" | "userRecoveryCode" | "authSession" | "accountVerificationToken" | "passwordResetToken" | "ssoProvider" | "authAuditLog" | "tenant" | "tenantDomain" | "tenantEntitlement" | "tenantQuotaCounter" | "tenantLifecycleEvent" | "organization" | "department" | "workspace" | "team" | "teamMembership" | "orgMembership" | "workspaceMembership" | "invitation" | "permission" | "role" | "rolePermission" | "resourceAcl" | "orgAuditLog" | "eventCategory" | "venue" | "event" | "eventCategoryLink" | "eventSetting" | "eventTrack" | "eventSession" | "eventSpeaker" | "eventSessionSpeaker" | "eventSponsor" | "eventCollaborator" | "eventTemplate" | "eventStatusHistory" | "formTheme" | "form" | "formVersion" | "formSection" | "formField" | "formLogicRule" | "formFieldCrmMapping" | "formTemplate" | "formDraft" | "formSubmission" | "formSubmissionAnswer" | "formSubmissionRevision" | "fileObject" | "survey" | "surveyQuestion" | "surveyResponse" | "poll" | "pollVote" | "quizConfig" | "quizKey" | "quizAttempt" | "ticketType" | "promoCode" | "registrationSession" | "inventoryHold" | "order" | "orderItem" | "waitlistEntry" | "issuedTicket" | "ticketTransfer" | "ticketCancellation" | "eventAttendee" | "attendeeGroup" | "attendeeGroupMember" | "badgeTemplate" | "checkinLog" | "sessionAttendanceLog" | "checkinDeviceSession" | "checkinSyncBatch" | "checkinConflict" | "pushSubscription" | "attendeeBookmark" | "siteTheme" | "eventSite" | "sitePage" | "sitePreviewToken" | "workflow" | "workflowVersion" | "workflowTrigger" | "workflowAction" | "workflowCondition" | "workflowRun" | "workflowExecutionStep" | "workflowJob" | "workflowDlqEntry" | "approvalTask" | "approvalDecision" | "approvalDelegation" | "aiProviderConfig" | "aiModelConfig" | "aiAssistantDefinition" | "aiPromptVersion" | "aiTenantConfig" | "aiKnowledgeBase" | "aiKbDocument" | "aiKbChunk" | "aiConversation" | "aiMessage" | "aiExecutionLog" | "aiUsageLedger" | "aiEvalRun" | "aiFormOptimizationReport" | "aiSupportEscalation" | "aiBusinessInsight" | "aiContentDraft" | "paymentAccount" | "paymentIntent" | "paymentAttempt" | "paymentTransaction" | "paymentWebhookEvent" | "refund" | "ledgerAccount" | "ledgerJournal" | "ledgerPosting" | "tenantSequence" | "invoice" | "creditNote" | "taxRecord" | "reconciliationRun" | "plan" | "featureDefinition" | "subscription" | "subscriptionItem" | "usageMeterEvent" | "billingInvoice" | "billingTransaction" | "dunningAttempt" | "docTemplate" | "docTemplateVersion" | "generatedDoc" | "esignEnvelope" | "esignSigner" | "esignAuditEvent" | "crmCompany" | "crmContact" | "crmSegment" | "consentRecord" | "communicationPreference" | "messageTemplate" | "senderDomain" | "campaign" | "messageLog" | "suppressionListEntry" | "inAppNotification" | "preferenceToken" | "integrationDefinition" | "integrationConnection" | "integrationCredential" | "integrationSyncRecord" | "webhookEndpoint" | "webhookDelivery" | "inboundWebhook" | "apiKey" | "developerApp" | "analyticsEvent" | "analyticsRollup" | "customReport" | "scheduledReport" | "asyncExport" | "dataRetentionPolicy" | "legalHold" | "dsrRequest" | "securityAuditLog" | "complianceEvidenceSnapshot" | "featureFlag" | "systemSetting" | "impersonationSession" | "incidentRecord" | "abuseTakedown" | "outboxEvent" | "idempotencyKey" | "drDrillReport"
+    modelProps: "user" | "userCredential" | "userProfile" | "userPreference" | "userSecuritySetting" | "userIdentity" | "userMfaFactor" | "userRecoveryCode" | "authSession" | "accountVerificationToken" | "passwordResetToken" | "ssoProvider" | "authAuditLog" | "tenant" | "tenantDomain" | "tenantEntitlement" | "tenantQuotaCounter" | "tenantLifecycleEvent" | "organization" | "organizationSettings" | "department" | "workspace" | "team" | "teamMembership" | "orgMembership" | "workspaceMembership" | "invitation" | "permission" | "role" | "rolePermission" | "resourceAcl" | "orgAuditLog" | "eventCategory" | "venue" | "venueRoom" | "event" | "eventCategoryLink" | "eventSetting" | "eventRegistrationCategory" | "eventTrack" | "eventSession" | "speakerProfile" | "eventSpeaker" | "eventSessionSpeaker" | "eventSponsor" | "eventCollaborator" | "eventTemplate" | "eventStatusHistory" | "formTheme" | "form" | "formVersion" | "formSection" | "formField" | "formLogicRule" | "formFieldCrmMapping" | "formTemplate" | "formDraft" | "formSubmission" | "formSubmissionAnswer" | "formSubmissionRevision" | "fileObject" | "formAccessRule" | "formCollaborator" | "survey" | "surveyQuestion" | "surveyResponse" | "poll" | "pollVote" | "quizConfig" | "quizKey" | "quizAttempt" | "ticketType" | "promoCode" | "registrationSession" | "inventoryHold" | "order" | "orderItem" | "waitlistEntry" | "issuedTicket" | "ticketTransfer" | "ticketCancellation" | "eventAttendee" | "attendeeGroup" | "attendeeGroupMember" | "badgeTemplate" | "checkinLog" | "sessionAttendanceLog" | "checkinDeviceSession" | "checkinSyncBatch" | "checkinConflict" | "pushSubscription" | "attendeeBookmark" | "siteTheme" | "eventSite" | "sitePage" | "sitePreviewToken" | "workflow" | "workflowVersion" | "workflowTrigger" | "workflowAction" | "workflowCondition" | "workflowRun" | "workflowExecutionStep" | "workflowJob" | "workflowDlqEntry" | "approvalTask" | "approvalDecision" | "approvalDelegation" | "aiProviderConfig" | "aiModelConfig" | "aiAssistantDefinition" | "aiPromptVersion" | "aiTenantConfig" | "aiKnowledgeBase" | "aiKbDocument" | "aiKbChunk" | "aiConversation" | "aiMessage" | "aiExecutionLog" | "aiUsageLedger" | "aiEvalRun" | "aiFormOptimizationReport" | "aiSupportEscalation" | "aiBusinessInsight" | "aiContentDraft" | "paymentAccount" | "paymentIntent" | "paymentAttempt" | "paymentTransaction" | "paymentWebhookEvent" | "refund" | "ledgerAccount" | "ledgerJournal" | "ledgerPosting" | "tenantSequence" | "invoice" | "creditNote" | "taxRecord" | "reconciliationRun" | "plan" | "featureDefinition" | "subscription" | "subscriptionItem" | "usageMeterEvent" | "billingInvoice" | "billingTransaction" | "dunningAttempt" | "docTemplate" | "docTemplateVersion" | "generatedDoc" | "esignEnvelope" | "esignSigner" | "esignAuditEvent" | "crmCompany" | "crmContact" | "crmSegment" | "consentRecord" | "communicationPreference" | "messageTemplate" | "senderDomain" | "campaign" | "messageLog" | "suppressionListEntry" | "inAppNotification" | "preferenceToken" | "integrationDefinition" | "integrationConnection" | "integrationCredential" | "integrationSyncRecord" | "webhookEndpoint" | "webhookDelivery" | "inboundWebhook" | "apiKey" | "developerApp" | "analyticsEvent" | "analyticsRollup" | "customReport" | "scheduledReport" | "asyncExport" | "dataRetentionPolicy" | "legalHold" | "dsrRequest" | "securityAuditLog" | "complianceEvidenceSnapshot" | "featureFlag" | "systemSetting" | "impersonationSession" | "incidentRecord" | "abuseTakedown" | "outboxEvent" | "idempotencyKey" | "drDrillReport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1912,6 +1918,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrganizationSettings: {
+      payload: Prisma.$OrganizationSettingsPayload<ExtArgs>
+      fields: Prisma.OrganizationSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        update: {
+          args: Prisma.OrganizationSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationSettings>
+        }
+        groupBy: {
+          args: Prisma.OrganizationSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
     Department: {
       payload: Prisma.$DepartmentPayload<ExtArgs>
       fields: Prisma.DepartmentFieldRefs
@@ -2852,6 +2932,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    VenueRoom: {
+      payload: Prisma.$VenueRoomPayload<ExtArgs>
+      fields: Prisma.VenueRoomFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenueRoomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenueRoomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        findFirst: {
+          args: Prisma.VenueRoomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenueRoomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        findMany: {
+          args: Prisma.VenueRoomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>[]
+        }
+        create: {
+          args: Prisma.VenueRoomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        createMany: {
+          args: Prisma.VenueRoomCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenueRoomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>[]
+        }
+        delete: {
+          args: Prisma.VenueRoomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        update: {
+          args: Prisma.VenueRoomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        deleteMany: {
+          args: Prisma.VenueRoomDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenueRoomUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenueRoomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>[]
+        }
+        upsert: {
+          args: Prisma.VenueRoomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueRoomPayload>
+        }
+        aggregate: {
+          args: Prisma.VenueRoomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenueRoom>
+        }
+        groupBy: {
+          args: Prisma.VenueRoomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueRoomGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenueRoomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueRoomCountAggregateOutputType> | number
+        }
+      }
+    }
     Event: {
       payload: Prisma.$EventPayload<ExtArgs>
       fields: Prisma.EventFieldRefs
@@ -3058,6 +3212,64 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EventRegistrationCategory: {
+      payload: Prisma.$EventRegistrationCategoryPayload<ExtArgs>
+      fields: Prisma.EventRegistrationCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventRegistrationCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventRegistrationCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.EventRegistrationCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventRegistrationCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.EventRegistrationCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.EventRegistrationCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>
+        }
+        update: {
+          args: Prisma.EventRegistrationCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventRegistrationCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventRegistrationCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventRegistrationCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventRegistrationCategoryPayload>[]
+        }
+        aggregate: {
+          args: Prisma.EventRegistrationCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventRegistrationCategory>
+        }
+        groupBy: {
+          args: Prisma.EventRegistrationCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventRegistrationCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventRegistrationCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventRegistrationCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
     EventTrack: {
       payload: Prisma.$EventTrackPayload<ExtArgs>
       fields: Prisma.EventTrackFieldRefs
@@ -3187,6 +3399,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EventSessionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EventSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    SpeakerProfile: {
+      payload: Prisma.$SpeakerProfilePayload<ExtArgs>
+      fields: Prisma.SpeakerProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpeakerProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpeakerProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.SpeakerProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpeakerProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        findMany: {
+          args: Prisma.SpeakerProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>[]
+        }
+        create: {
+          args: Prisma.SpeakerProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        createMany: {
+          args: Prisma.SpeakerProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpeakerProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.SpeakerProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        update: {
+          args: Prisma.SpeakerProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.SpeakerProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpeakerProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpeakerProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.SpeakerProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpeakerProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.SpeakerProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpeakerProfile>
+        }
+        groupBy: {
+          args: Prisma.SpeakerProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpeakerProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpeakerProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpeakerProfileCountAggregateOutputType> | number
         }
       }
     }
@@ -4529,6 +4815,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FileObjectCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FileObjectCountAggregateOutputType> | number
+        }
+      }
+    }
+    FormAccessRule: {
+      payload: Prisma.$FormAccessRulePayload<ExtArgs>
+      fields: Prisma.FormAccessRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FormAccessRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FormAccessRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        findFirst: {
+          args: Prisma.FormAccessRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FormAccessRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        findMany: {
+          args: Prisma.FormAccessRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>[]
+        }
+        create: {
+          args: Prisma.FormAccessRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        createMany: {
+          args: Prisma.FormAccessRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FormAccessRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>[]
+        }
+        delete: {
+          args: Prisma.FormAccessRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        update: {
+          args: Prisma.FormAccessRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.FormAccessRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FormAccessRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FormAccessRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.FormAccessRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormAccessRulePayload>
+        }
+        aggregate: {
+          args: Prisma.FormAccessRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFormAccessRule>
+        }
+        groupBy: {
+          args: Prisma.FormAccessRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FormAccessRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FormAccessRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FormAccessRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    FormCollaborator: {
+      payload: Prisma.$FormCollaboratorPayload<ExtArgs>
+      fields: Prisma.FormCollaboratorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FormCollaboratorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FormCollaboratorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        findFirst: {
+          args: Prisma.FormCollaboratorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FormCollaboratorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        findMany: {
+          args: Prisma.FormCollaboratorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>[]
+        }
+        create: {
+          args: Prisma.FormCollaboratorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        createMany: {
+          args: Prisma.FormCollaboratorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FormCollaboratorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>[]
+        }
+        delete: {
+          args: Prisma.FormCollaboratorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        update: {
+          args: Prisma.FormCollaboratorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        deleteMany: {
+          args: Prisma.FormCollaboratorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FormCollaboratorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FormCollaboratorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>[]
+        }
+        upsert: {
+          args: Prisma.FormCollaboratorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormCollaboratorPayload>
+        }
+        aggregate: {
+          args: Prisma.FormCollaboratorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFormCollaborator>
+        }
+        groupBy: {
+          args: Prisma.FormCollaboratorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FormCollaboratorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FormCollaboratorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FormCollaboratorCountAggregateOutputType> | number
         }
       }
     }
@@ -14147,8 +14581,15 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   legalName: 'legalName',
   taxId: 'taxId',
+  organizationType: 'organizationType',
+  industry: 'industry',
+  organizationSize: 'organizationSize',
+  description: 'description',
   websiteUrl: 'websiteUrl',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
   logoFileId: 'logoFileId',
+  logoUrl: 'logoUrl',
   billingAddressJson: 'billingAddressJson',
   brandDefaultsJson: 'brandDefaultsJson',
   lockVersion: 'lockVersion',
@@ -14157,6 +14598,28 @@ export const OrganizationScalarFieldEnum = {
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const OrganizationSettingsScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  organizationId: 'organizationId',
+  generalJson: 'generalJson',
+  brandingJson: 'brandingJson',
+  localizationJson: 'localizationJson',
+  notificationsJson: 'notificationsJson',
+  securityJson: 'securityJson',
+  workspaceJson: 'workspaceJson',
+  featuresJson: 'featuresJson',
+  integrationsJson: 'integrationsJson',
+  enterpriseJson: 'enterpriseJson',
+  lockVersion: 'lockVersion',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationSettingsScalarFieldEnum = (typeof OrganizationSettingsScalarFieldEnum)[keyof typeof OrganizationSettingsScalarFieldEnum]
 
 
 export const DepartmentScalarFieldEnum = {
@@ -14202,6 +14665,9 @@ export const TeamScalarFieldEnum = {
   name: 'name',
   description: 'description',
   teamType: 'teamType',
+  status: 'status',
+  archivedAt: 'archivedAt',
+  createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -14229,7 +14695,12 @@ export const OrgMembershipScalarFieldEnum = {
   roleId: 'roleId',
   status: 'status',
   invitedByUserId: 'invitedByUserId',
+  invitedAt: 'invitedAt',
   joinedAt: 'joinedAt',
+  suspendedAt: 'suspendedAt',
+  removedAt: 'removedAt',
+  lastActiveAt: 'lastActiveAt',
+  statusReason: 'statusReason',
   updatedAt: 'updatedAt'
 } as const
 
@@ -14262,6 +14733,8 @@ export const InvitationScalarFieldEnum = {
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
+  declinedAt: 'declinedAt',
+  resentAt: 'resentAt',
   createdAt: 'createdAt'
 } as const
 
@@ -14288,6 +14761,7 @@ export const RoleScalarFieldEnum = {
   isSystem: 'isSystem',
   maskPiiDefault: 'maskPiiDefault',
   description: 'description',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -14360,18 +14834,46 @@ export const VenueScalarFieldEnum = {
   workspaceId: 'workspaceId',
   venueType: 'venueType',
   name: 'name',
+  description: 'description',
   addressJson: 'addressJson',
+  contactJson: 'contactJson',
   geoLat: 'geoLat',
   geoLng: 'geoLng',
   timezone: 'timezone',
   maxCapacity: 'maxCapacity',
+  imageFileId: 'imageFileId',
   accessibilityNotes: 'accessibilityNotes',
   virtualPlatformMetaJson: 'virtualPlatformMetaJson',
+  virtualAccessSecretEncrypted: 'virtualAccessSecretEncrypted',
+  status: 'status',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type VenueScalarFieldEnum = (typeof VenueScalarFieldEnum)[keyof typeof VenueScalarFieldEnum]
+
+
+export const VenueRoomScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  venueId: 'venueId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  floor: 'floor',
+  capacity: 'capacity',
+  roomType: 'roomType',
+  status: 'status',
+  accessibilityNotes: 'accessibilityNotes',
+  amenitiesJson: 'amenitiesJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  archivedAt: 'archivedAt'
+} as const
+
+export type VenueRoomScalarFieldEnum = (typeof VenueRoomScalarFieldEnum)[keyof typeof VenueRoomScalarFieldEnum]
 
 
 export const EventScalarFieldEnum = {
@@ -14383,19 +14885,36 @@ export const EventScalarFieldEnum = {
   templateId: 'templateId',
   title: 'title',
   subtitle: 'subtitle',
+  eventType: 'eventType',
+  summary: 'summary',
   descriptionHtml: 'descriptionHtml',
+  tags: 'tags',
   eventFormat: 'eventFormat',
   status: 'status',
+  registrationStatus: 'registrationStatus',
   visibility: 'visibility',
   startAt: 'startAt',
   endAt: 'endAt',
+  setupStartAt: 'setupStartAt',
+  breakdownEndAt: 'breakdownEndAt',
   timezone: 'timezone',
   capacity: 'capacity',
+  reservedCapacity: 'reservedCapacity',
+  occupiedCapacity: 'occupiedCapacity',
   regOpenAt: 'regOpenAt',
   regCloseAt: 'regCloseAt',
   virtualJoinUrl: 'virtualJoinUrl',
   bannerFileId: 'bannerFileId',
+  brandingJson: 'brandingJson',
+  organizerMetaJson: 'organizerMetaJson',
+  locationDetailsJson: 'locationDetailsJson',
   publishedAt: 'publishedAt',
+  scheduledPublishAt: 'scheduledPublishAt',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  unpublishedAt: 'unpublishedAt',
+  lastLifecycleJobKey: 'lastLifecycleJobKey',
+  archivedAt: 'archivedAt',
   lockVersion: 'lockVersion',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
@@ -14430,11 +14949,37 @@ export const EventSettingScalarFieldEnum = {
   requireApprovalToPublish: 'requireApprovalToPublish',
   enableAiSupport: 'enableAiSupport',
   localeCodes: 'localeCodes',
+  registrationConfigJson: 'registrationConfigJson',
+  publicPageConfigJson: 'publicPageConfigJson',
   customMetaJson: 'customMetaJson',
   updatedAt: 'updatedAt'
 } as const
 
 export type EventSettingScalarFieldEnum = (typeof EventSettingScalarFieldEnum)[keyof typeof EventSettingScalarFieldEnum]
+
+
+export const EventRegistrationCategoryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  eventId: 'eventId',
+  categoryType: 'categoryType',
+  label: 'label',
+  description: 'description',
+  visibility: 'visibility',
+  isActive: 'isActive',
+  requiresApproval: 'requiresApproval',
+  inviteOnly: 'inviteOnly',
+  maxQuantity: 'maxQuantity',
+  reservedQuantity: 'reservedQuantity',
+  occupiedQuantity: 'occupiedQuantity',
+  sortOrder: 'sortOrder',
+  restrictionsJson: 'restrictionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventRegistrationCategoryScalarFieldEnum = (typeof EventRegistrationCategoryScalarFieldEnum)[keyof typeof EventRegistrationCategoryScalarFieldEnum]
 
 
 export const EventTrackScalarFieldEnum = {
@@ -14443,9 +14988,12 @@ export const EventTrackScalarFieldEnum = {
   workspaceId: 'workspaceId',
   eventId: 'eventId',
   name: 'name',
+  description: 'description',
   colorHex: 'colorHex',
+  status: 'status',
   sortOrder: 'sortOrder',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type EventTrackScalarFieldEnum = (typeof EventTrackScalarFieldEnum)[keyof typeof EventTrackScalarFieldEnum]
@@ -14458,14 +15006,21 @@ export const EventSessionScalarFieldEnum = {
   eventId: 'eventId',
   trackId: 'trackId',
   venueId: 'venueId',
+  roomId: 'roomId',
   title: 'title',
   description: 'description',
   sessionType: 'sessionType',
+  status: 'status',
+  sortOrder: 'sortOrder',
   roomName: 'roomName',
   virtualUrl: 'virtualUrl',
+  virtualAccessSecretEncrypted: 'virtualAccessSecretEncrypted',
   startAt: 'startAt',
   endAt: 'endAt',
   capacity: 'capacity',
+  reservedCapacity: 'reservedCapacity',
+  occupiedCapacity: 'occupiedCapacity',
+  registrationRequired: 'registrationRequired',
   allowWaitlist: 'allowWaitlist',
   requiresTicketTypes: 'requiresTicketTypes',
   ceCredits: 'ceCredits',
@@ -14476,18 +15031,45 @@ export const EventSessionScalarFieldEnum = {
 export type EventSessionScalarFieldEnum = (typeof EventSessionScalarFieldEnum)[keyof typeof EventSessionScalarFieldEnum]
 
 
-export const EventSpeakerScalarFieldEnum = {
+export const SpeakerProfileScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   workspaceId: 'workspaceId',
-  eventId: 'eventId',
   contactId: 'contactId',
   photoFileId: 'photoFileId',
   fullName: 'fullName',
   title: 'title',
   organization: 'organization',
   bio: 'bio',
+  websiteUrl: 'websiteUrl',
   socialLinksJson: 'socialLinksJson',
+  expertiseTags: 'expertiseTags',
+  privateEmail: 'privateEmail',
+  privateNotes: 'privateNotes',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpeakerProfileScalarFieldEnum = (typeof SpeakerProfileScalarFieldEnum)[keyof typeof SpeakerProfileScalarFieldEnum]
+
+
+export const EventSpeakerScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  eventId: 'eventId',
+  speakerProfileId: 'speakerProfileId',
+  contactId: 'contactId',
+  photoFileId: 'photoFileId',
+  fullName: 'fullName',
+  title: 'title',
+  organization: 'organization',
+  bio: 'bio',
+  websiteUrl: 'websiteUrl',
+  socialLinksJson: 'socialLinksJson',
+  expertiseTags: 'expertiseTags',
+  privateNotes: 'privateNotes',
   isFeatured: 'isFeatured',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -14603,9 +15185,13 @@ export const FormScalarFieldEnum = {
   description: 'description',
   formKind: 'formKind',
   status: 'status',
+  visibility: 'visibility',
   draftSchemaJson: 'draftSchemaJson',
+  settingsJson: 'settingsJson',
   submissionLimit: 'submissionLimit',
   closesAt: 'closesAt',
+  publishedAt: 'publishedAt',
+  archivedAt: 'archivedAt',
   requiresCaptcha: 'requiresCaptcha',
   allowSaveContinue: 'allowSaveContinue',
   totalSubmissionsCount: 'totalSubmissionsCount',
@@ -14644,9 +15230,11 @@ export const FormSectionScalarFieldEnum = {
   parentSectionId: 'parentSectionId',
   sectionKey: 'sectionKey',
   title: 'title',
+  description: 'description',
   sectionType: 'sectionType',
   pageIndex: 'pageIndex',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  layoutJson: 'layoutJson'
 } as const
 
 export type FormSectionScalarFieldEnum = (typeof FormSectionScalarFieldEnum)[keyof typeof FormSectionScalarFieldEnum]
@@ -14818,6 +15406,38 @@ export const FileObjectScalarFieldEnum = {
 } as const
 
 export type FileObjectScalarFieldEnum = (typeof FileObjectScalarFieldEnum)[keyof typeof FileObjectScalarFieldEnum]
+
+
+export const FormAccessRuleScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  formId: 'formId',
+  accessMode: 'accessMode',
+  passwordHash: 'passwordHash',
+  allowedDomains: 'allowedDomains',
+  requireEmailVerify: 'requireEmailVerify',
+  maxSubmissionsPerEmail: 'maxSubmissionsPerEmail',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FormAccessRuleScalarFieldEnum = (typeof FormAccessRuleScalarFieldEnum)[keyof typeof FormAccessRuleScalarFieldEnum]
+
+
+export const FormCollaboratorScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  formId: 'formId',
+  userId: 'userId',
+  collaboratorRole: 'collaboratorRole',
+  addedByUserId: 'addedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FormCollaboratorScalarFieldEnum = (typeof FormCollaboratorScalarFieldEnum)[keyof typeof FormCollaboratorScalarFieldEnum]
 
 
 export const SurveyScalarFieldEnum = {
@@ -17388,6 +18008,7 @@ export type GlobalOmitConfig = {
   tenantQuotaCounter?: Prisma.TenantQuotaCounterOmit
   tenantLifecycleEvent?: Prisma.TenantLifecycleEventOmit
   organization?: Prisma.OrganizationOmit
+  organizationSettings?: Prisma.OrganizationSettingsOmit
   department?: Prisma.DepartmentOmit
   workspace?: Prisma.WorkspaceOmit
   team?: Prisma.TeamOmit
@@ -17402,11 +18023,14 @@ export type GlobalOmitConfig = {
   orgAuditLog?: Prisma.OrgAuditLogOmit
   eventCategory?: Prisma.EventCategoryOmit
   venue?: Prisma.VenueOmit
+  venueRoom?: Prisma.VenueRoomOmit
   event?: Prisma.EventOmit
   eventCategoryLink?: Prisma.EventCategoryLinkOmit
   eventSetting?: Prisma.EventSettingOmit
+  eventRegistrationCategory?: Prisma.EventRegistrationCategoryOmit
   eventTrack?: Prisma.EventTrackOmit
   eventSession?: Prisma.EventSessionOmit
+  speakerProfile?: Prisma.SpeakerProfileOmit
   eventSpeaker?: Prisma.EventSpeakerOmit
   eventSessionSpeaker?: Prisma.EventSessionSpeakerOmit
   eventSponsor?: Prisma.EventSponsorOmit
@@ -17426,6 +18050,8 @@ export type GlobalOmitConfig = {
   formSubmissionAnswer?: Prisma.FormSubmissionAnswerOmit
   formSubmissionRevision?: Prisma.FormSubmissionRevisionOmit
   fileObject?: Prisma.FileObjectOmit
+  formAccessRule?: Prisma.FormAccessRuleOmit
+  formCollaborator?: Prisma.FormCollaboratorOmit
   survey?: Prisma.SurveyOmit
   surveyQuestion?: Prisma.SurveyQuestionOmit
   surveyResponse?: Prisma.SurveyResponseOmit

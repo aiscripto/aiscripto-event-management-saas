@@ -26,6 +26,14 @@ export const formSettingsSchema = z
     notifyEmails: z.array(z.string().trim().email().max(255)).max(10).optional(),
     allowMultipleSubmissions: z.boolean().optional(),
     showProgressBar: z.boolean().optional(),
+    // Prompt 055: Layout & multi-page navigation configuration
+    layoutMode: z.enum(['SINGLE_COLUMN', 'TWO_COLUMN']).optional(),
+    sectionSpacing: z.enum(['COMPACT', 'NORMAL', 'RELAXED']).optional(),
+    showPageNumbers: z.boolean().optional(),
+    progressStyle: z.enum(['BAR', 'STEPS']).optional(),
+    prevButtonLabel: z.string().trim().min(1).max(60).optional(),
+    nextButtonLabel: z.string().trim().min(1).max(60).optional(),
+    submitButtonLabel: z.string().trim().min(1).max(60).optional(),
   })
   .strict();
 
@@ -65,15 +73,28 @@ export const updateFormBodySchema = z
   })
   .strict();
 
+export const formSectionLayoutSchema = z
+  .object({
+    columns: z.union([z.literal(1), z.literal(2)]).optional(),
+    spacing: z.enum(['COMPACT', 'NORMAL', 'RELAXED']).optional(),
+    collapsible: z.boolean().optional(),
+    defaultCollapsed: z.boolean().optional(),
+    showDivider: z.boolean().optional(),
+    nextPageKey: z.string().trim().max(80).nullable().optional(),
+  })
+  .strict();
+
 export const formSectionInputSchema = z
   .object({
     id: z.string().uuid().optional(),
     sectionKey: z.string().trim().min(1).max(80),
     parentSectionKey: z.string().trim().min(1).max(80).nullable().optional(),
     title: z.string().trim().max(200).default(''),
+    description: z.string().trim().max(1000).nullable().optional(),
     sectionType: z.enum(FORM_SECTION_TYPES).default('PAGE'),
     pageIndex: z.number().int().min(0).max(200).default(0),
     sortOrder: z.number().int().min(0).max(10_000).default(0),
+    layout: formSectionLayoutSchema.optional(),
   })
   .strict();
 

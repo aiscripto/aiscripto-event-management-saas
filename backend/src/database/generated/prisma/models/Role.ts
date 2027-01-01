@@ -33,6 +33,7 @@ export type RoleMinAggregateOutputType = {
   isSystem: boolean | null
   maskPiiDefault: boolean | null
   description: string | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +47,7 @@ export type RoleMaxAggregateOutputType = {
   isSystem: boolean | null
   maskPiiDefault: boolean | null
   description: string | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,6 +61,7 @@ export type RoleCountAggregateOutputType = {
   isSystem: number
   maskPiiDefault: number
   description: number
+  archivedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -74,6 +77,7 @@ export type RoleMinAggregateInputType = {
   isSystem?: true
   maskPiiDefault?: true
   description?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +91,7 @@ export type RoleMaxAggregateInputType = {
   isSystem?: true
   maskPiiDefault?: true
   description?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +105,7 @@ export type RoleCountAggregateInputType = {
   isSystem?: true
   maskPiiDefault?: true
   description?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -186,6 +192,7 @@ export type RoleGroupByOutputType = {
   isSystem: boolean
   maskPiiDefault: boolean
   description: string | null
+  archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: RoleCountAggregateOutputType | null
@@ -220,6 +227,7 @@ export type RoleWhereInput = {
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   maskPiiDefault?: Prisma.BoolFilter<"Role"> | boolean
   description?: Prisma.StringNullableFilter<"Role"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Role"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
@@ -239,6 +247,7 @@ export type RoleOrderByWithRelationInput = {
   isSystem?: Prisma.SortOrder
   maskPiiDefault?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
@@ -261,6 +270,7 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   maskPiiDefault?: Prisma.BoolFilter<"Role"> | boolean
   description?: Prisma.StringNullableFilter<"Role"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Role"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
@@ -280,6 +290,7 @@ export type RoleOrderByWithAggregationInput = {
   isSystem?: Prisma.SortOrder
   maskPiiDefault?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RoleCountOrderByAggregateInput
@@ -299,6 +310,7 @@ export type RoleScalarWhereWithAggregatesInput = {
   isSystem?: Prisma.BoolWithAggregatesFilter<"Role"> | boolean
   maskPiiDefault?: Prisma.BoolWithAggregatesFilter<"Role"> | boolean
   description?: Prisma.StringNullableWithAggregatesFilter<"Role"> | string | null
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Role"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Role"> | Date | string
 }
@@ -311,6 +323,7 @@ export type RoleCreateInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -330,6 +343,7 @@ export type RoleUncheckedCreateInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -347,6 +361,7 @@ export type RoleUpdateInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -366,6 +381,7 @@ export type RoleUncheckedUpdateInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -384,6 +400,7 @@ export type RoleCreateManyInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -396,6 +413,7 @@ export type RoleUpdateManyMutationInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +427,7 @@ export type RoleUncheckedUpdateManyInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,6 +456,7 @@ export type RoleCountOrderByAggregateInput = {
   isSystem?: Prisma.SortOrder
   maskPiiDefault?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -450,6 +470,7 @@ export type RoleMaxOrderByAggregateInput = {
   isSystem?: Prisma.SortOrder
   maskPiiDefault?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -463,6 +484,7 @@ export type RoleMinOrderByAggregateInput = {
   isSystem?: Prisma.SortOrder
   maskPiiDefault?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -567,6 +589,7 @@ export type RoleCreateWithoutTenantInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput
@@ -584,6 +607,7 @@ export type RoleUncheckedCreateWithoutTenantInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -631,6 +655,7 @@ export type RoleScalarWhereInput = {
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   maskPiiDefault?: Prisma.BoolFilter<"Role"> | boolean
   description?: Prisma.StringNullableFilter<"Role"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Role"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
 }
@@ -643,6 +668,7 @@ export type RoleCreateWithoutOrgMembershipsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -661,6 +687,7 @@ export type RoleUncheckedCreateWithoutOrgMembershipsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -693,6 +720,7 @@ export type RoleUpdateWithoutOrgMembershipsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -711,6 +739,7 @@ export type RoleUncheckedUpdateWithoutOrgMembershipsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -727,6 +756,7 @@ export type RoleCreateWithoutWorkspaceMembershipsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -745,6 +775,7 @@ export type RoleUncheckedCreateWithoutWorkspaceMembershipsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -777,6 +808,7 @@ export type RoleUpdateWithoutWorkspaceMembershipsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -795,6 +827,7 @@ export type RoleUncheckedUpdateWithoutWorkspaceMembershipsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -811,6 +844,7 @@ export type RoleCreateWithoutInvitationsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -829,6 +863,7 @@ export type RoleUncheckedCreateWithoutInvitationsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -861,6 +896,7 @@ export type RoleUpdateWithoutInvitationsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -879,6 +915,7 @@ export type RoleUncheckedUpdateWithoutInvitationsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -895,6 +932,7 @@ export type RoleCreateWithoutRolePermissionsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -913,6 +951,7 @@ export type RoleUncheckedCreateWithoutRolePermissionsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutRoleInput
@@ -945,6 +984,7 @@ export type RoleUpdateWithoutRolePermissionsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -963,6 +1003,7 @@ export type RoleUncheckedUpdateWithoutRolePermissionsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutRoleNestedInput
@@ -979,6 +1020,7 @@ export type RoleCreateWithoutEventCollaboratorsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
@@ -997,6 +1039,7 @@ export type RoleUncheckedCreateWithoutEventCollaboratorsInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
@@ -1029,6 +1072,7 @@ export type RoleUpdateWithoutEventCollaboratorsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneWithoutRolesNestedInput
@@ -1047,6 +1091,7 @@ export type RoleUncheckedUpdateWithoutEventCollaboratorsInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -1063,6 +1108,7 @@ export type RoleUpdateWithoutTenantInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput
@@ -1080,6 +1126,7 @@ export type RoleUncheckedUpdateWithoutTenantInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rolePermissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
@@ -1097,6 +1144,7 @@ export type RoleCreateManyTenantInput = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: string | null
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1109,6 +1157,7 @@ export type RoleUncheckedUpdateManyWithoutTenantInput = {
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   maskPiiDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1189,6 +1238,7 @@ export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.Role$tenantArgs<ExtArgs>
@@ -1209,6 +1259,7 @@ export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.Role$tenantArgs<ExtArgs>
@@ -1223,6 +1274,7 @@ export type RoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.Role$tenantArgs<ExtArgs>
@@ -1237,11 +1289,12 @@ export type RoleSelectScalar = {
   isSystem?: boolean
   maskPiiDefault?: boolean
   description?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "code" | "name" | "scope" | "isSystem" | "maskPiiDefault" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["role"]>
+export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "code" | "name" | "scope" | "isSystem" | "maskPiiDefault" | "description" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["role"]>
 export type RoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.Role$tenantArgs<ExtArgs>
   rolePermissions?: boolean | Prisma.Role$rolePermissionsArgs<ExtArgs>
@@ -1277,6 +1330,7 @@ export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isSystem: boolean
     maskPiiDefault: boolean
     description: string | null
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["role"]>
@@ -1716,6 +1770,7 @@ export interface RoleFieldRefs {
   readonly isSystem: Prisma.FieldRef<"Role", 'Boolean'>
   readonly maskPiiDefault: Prisma.FieldRef<"Role", 'Boolean'>
   readonly description: Prisma.FieldRef<"Role", 'String'>
+  readonly archivedAt: Prisma.FieldRef<"Role", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Role", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Role", 'DateTime'>
 }

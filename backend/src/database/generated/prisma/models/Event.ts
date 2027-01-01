@@ -28,11 +28,15 @@ export type AggregateEvent = {
 
 export type EventAvgAggregateOutputType = {
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   lockVersion: number | null
 }
 
 export type EventSumAggregateOutputType = {
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   lockVersion: number | null
 }
 
@@ -45,19 +49,32 @@ export type EventMinAggregateOutputType = {
   templateId: string | null
   title: string | null
   subtitle: string | null
+  eventType: string | null
+  summary: string | null
   descriptionHtml: string | null
   eventFormat: string | null
   status: string | null
+  registrationStatus: string | null
   visibility: string | null
   startAt: Date | null
   endAt: Date | null
+  setupStartAt: Date | null
+  breakdownEndAt: Date | null
   timezone: string | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   regOpenAt: Date | null
   regCloseAt: Date | null
   virtualJoinUrl: string | null
   bannerFileId: string | null
   publishedAt: Date | null
+  scheduledPublishAt: Date | null
+  cancelledAt: Date | null
+  cancelReason: string | null
+  unpublishedAt: Date | null
+  lastLifecycleJobKey: string | null
+  archivedAt: Date | null
   lockVersion: number | null
   createdByUserId: string | null
   createdAt: Date | null
@@ -74,19 +91,32 @@ export type EventMaxAggregateOutputType = {
   templateId: string | null
   title: string | null
   subtitle: string | null
+  eventType: string | null
+  summary: string | null
   descriptionHtml: string | null
   eventFormat: string | null
   status: string | null
+  registrationStatus: string | null
   visibility: string | null
   startAt: Date | null
   endAt: Date | null
+  setupStartAt: Date | null
+  breakdownEndAt: Date | null
   timezone: string | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   regOpenAt: Date | null
   regCloseAt: Date | null
   virtualJoinUrl: string | null
   bannerFileId: string | null
   publishedAt: Date | null
+  scheduledPublishAt: Date | null
+  cancelledAt: Date | null
+  cancelReason: string | null
+  unpublishedAt: Date | null
+  lastLifecycleJobKey: string | null
+  archivedAt: Date | null
   lockVersion: number | null
   createdByUserId: string | null
   createdAt: Date | null
@@ -103,19 +133,36 @@ export type EventCountAggregateOutputType = {
   templateId: number
   title: number
   subtitle: number
+  eventType: number
+  summary: number
   descriptionHtml: number
+  tags: number
   eventFormat: number
   status: number
+  registrationStatus: number
   visibility: number
   startAt: number
   endAt: number
+  setupStartAt: number
+  breakdownEndAt: number
   timezone: number
   capacity: number
+  reservedCapacity: number
+  occupiedCapacity: number
   regOpenAt: number
   regCloseAt: number
   virtualJoinUrl: number
   bannerFileId: number
+  brandingJson: number
+  organizerMetaJson: number
+  locationDetailsJson: number
   publishedAt: number
+  scheduledPublishAt: number
+  cancelledAt: number
+  cancelReason: number
+  unpublishedAt: number
+  lastLifecycleJobKey: number
+  archivedAt: number
   lockVersion: number
   createdByUserId: number
   createdAt: number
@@ -127,11 +174,15 @@ export type EventCountAggregateOutputType = {
 
 export type EventAvgAggregateInputType = {
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   lockVersion?: true
 }
 
 export type EventSumAggregateInputType = {
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   lockVersion?: true
 }
 
@@ -144,19 +195,32 @@ export type EventMinAggregateInputType = {
   templateId?: true
   title?: true
   subtitle?: true
+  eventType?: true
+  summary?: true
   descriptionHtml?: true
   eventFormat?: true
   status?: true
+  registrationStatus?: true
   visibility?: true
   startAt?: true
   endAt?: true
+  setupStartAt?: true
+  breakdownEndAt?: true
   timezone?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   regOpenAt?: true
   regCloseAt?: true
   virtualJoinUrl?: true
   bannerFileId?: true
   publishedAt?: true
+  scheduledPublishAt?: true
+  cancelledAt?: true
+  cancelReason?: true
+  unpublishedAt?: true
+  lastLifecycleJobKey?: true
+  archivedAt?: true
   lockVersion?: true
   createdByUserId?: true
   createdAt?: true
@@ -173,19 +237,32 @@ export type EventMaxAggregateInputType = {
   templateId?: true
   title?: true
   subtitle?: true
+  eventType?: true
+  summary?: true
   descriptionHtml?: true
   eventFormat?: true
   status?: true
+  registrationStatus?: true
   visibility?: true
   startAt?: true
   endAt?: true
+  setupStartAt?: true
+  breakdownEndAt?: true
   timezone?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   regOpenAt?: true
   regCloseAt?: true
   virtualJoinUrl?: true
   bannerFileId?: true
   publishedAt?: true
+  scheduledPublishAt?: true
+  cancelledAt?: true
+  cancelReason?: true
+  unpublishedAt?: true
+  lastLifecycleJobKey?: true
+  archivedAt?: true
   lockVersion?: true
   createdByUserId?: true
   createdAt?: true
@@ -202,19 +279,36 @@ export type EventCountAggregateInputType = {
   templateId?: true
   title?: true
   subtitle?: true
+  eventType?: true
+  summary?: true
   descriptionHtml?: true
+  tags?: true
   eventFormat?: true
   status?: true
+  registrationStatus?: true
   visibility?: true
   startAt?: true
   endAt?: true
+  setupStartAt?: true
+  breakdownEndAt?: true
   timezone?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   regOpenAt?: true
   regCloseAt?: true
   virtualJoinUrl?: true
   bannerFileId?: true
+  brandingJson?: true
+  organizerMetaJson?: true
+  locationDetailsJson?: true
   publishedAt?: true
+  scheduledPublishAt?: true
+  cancelledAt?: true
+  cancelReason?: true
+  unpublishedAt?: true
+  lastLifecycleJobKey?: true
+  archivedAt?: true
   lockVersion?: true
   createdByUserId?: true
   createdAt?: true
@@ -318,19 +412,36 @@ export type EventGroupByOutputType = {
   templateId: string | null
   title: string
   subtitle: string | null
+  eventType: string
+  summary: string | null
   descriptionHtml: string | null
+  tags: string[]
   eventFormat: string
   status: string
+  registrationStatus: string
   visibility: string
   startAt: Date
   endAt: Date
+  setupStartAt: Date | null
+  breakdownEndAt: Date | null
   timezone: string
   capacity: number | null
+  reservedCapacity: number
+  occupiedCapacity: number
   regOpenAt: Date | null
   regCloseAt: Date | null
   virtualJoinUrl: string | null
   bannerFileId: string | null
+  brandingJson: runtime.JsonValue
+  organizerMetaJson: runtime.JsonValue
+  locationDetailsJson: runtime.JsonValue
   publishedAt: Date | null
+  scheduledPublishAt: Date | null
+  cancelledAt: Date | null
+  cancelReason: string | null
+  unpublishedAt: Date | null
+  lastLifecycleJobKey: string | null
+  archivedAt: Date | null
   lockVersion: number
   createdByUserId: string | null
   createdAt: Date
@@ -370,19 +481,36 @@ export type EventWhereInput = {
   templateId?: Prisma.UuidNullableFilter<"Event"> | string | null
   title?: Prisma.StringFilter<"Event"> | string
   subtitle?: Prisma.StringNullableFilter<"Event"> | string | null
+  eventType?: Prisma.StringFilter<"Event"> | string
+  summary?: Prisma.StringNullableFilter<"Event"> | string | null
   descriptionHtml?: Prisma.StringNullableFilter<"Event"> | string | null
+  tags?: Prisma.StringNullableListFilter<"Event">
   eventFormat?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.StringFilter<"Event"> | string
+  registrationStatus?: Prisma.StringFilter<"Event"> | string
   visibility?: Prisma.StringFilter<"Event"> | string
   startAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endAt?: Prisma.DateTimeFilter<"Event"> | Date | string
+  setupStartAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  breakdownEndAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   timezone?: Prisma.StringFilter<"Event"> | string
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"Event"> | number
+  occupiedCapacity?: Prisma.IntFilter<"Event"> | number
   regOpenAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   regCloseAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   virtualJoinUrl?: Prisma.StringNullableFilter<"Event"> | string | null
   bannerFileId?: Prisma.UuidNullableFilter<"Event"> | string | null
+  brandingJson?: Prisma.JsonFilter<"Event">
+  organizerMetaJson?: Prisma.JsonFilter<"Event">
+  locationDetailsJson?: Prisma.JsonFilter<"Event">
   publishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Event"> | string | null
+  unpublishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  lastLifecycleJobKey?: Prisma.StringNullableFilter<"Event"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   lockVersion?: Prisma.IntFilter<"Event"> | number
   createdByUserId?: Prisma.UuidNullableFilter<"Event"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -393,6 +521,7 @@ export type EventWhereInput = {
   registrationForm?: Prisma.XOR<Prisma.FormNullableScalarRelationFilter, Prisma.FormWhereInput> | null
   template?: Prisma.XOR<Prisma.EventTemplateNullableScalarRelationFilter, Prisma.EventTemplateWhereInput> | null
   settings?: Prisma.XOR<Prisma.EventSettingNullableScalarRelationFilter, Prisma.EventSettingWhereInput> | null
+  registrationCategories?: Prisma.EventRegistrationCategoryListRelationFilter
   categoryLinks?: Prisma.EventCategoryLinkListRelationFilter
   tracks?: Prisma.EventTrackListRelationFilter
   sessions?: Prisma.EventSessionListRelationFilter
@@ -432,19 +561,36 @@ export type EventOrderByWithRelationInput = {
   templateId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventType?: Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
   descriptionHtml?: Prisma.SortOrderInput | Prisma.SortOrder
+  tags?: Prisma.SortOrder
   eventFormat?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  registrationStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
+  setupStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  breakdownEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   regOpenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   regCloseAt?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualJoinUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   bannerFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandingJson?: Prisma.SortOrder
+  organizerMetaJson?: Prisma.SortOrder
+  locationDetailsJson?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledPublishAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  unpublishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastLifecycleJobKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -455,6 +601,7 @@ export type EventOrderByWithRelationInput = {
   registrationForm?: Prisma.FormOrderByWithRelationInput
   template?: Prisma.EventTemplateOrderByWithRelationInput
   settings?: Prisma.EventSettingOrderByWithRelationInput
+  registrationCategories?: Prisma.EventRegistrationCategoryOrderByRelationAggregateInput
   categoryLinks?: Prisma.EventCategoryLinkOrderByRelationAggregateInput
   tracks?: Prisma.EventTrackOrderByRelationAggregateInput
   sessions?: Prisma.EventSessionOrderByRelationAggregateInput
@@ -498,19 +645,36 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   templateId?: Prisma.UuidNullableFilter<"Event"> | string | null
   title?: Prisma.StringFilter<"Event"> | string
   subtitle?: Prisma.StringNullableFilter<"Event"> | string | null
+  eventType?: Prisma.StringFilter<"Event"> | string
+  summary?: Prisma.StringNullableFilter<"Event"> | string | null
   descriptionHtml?: Prisma.StringNullableFilter<"Event"> | string | null
+  tags?: Prisma.StringNullableListFilter<"Event">
   eventFormat?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.StringFilter<"Event"> | string
+  registrationStatus?: Prisma.StringFilter<"Event"> | string
   visibility?: Prisma.StringFilter<"Event"> | string
   startAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endAt?: Prisma.DateTimeFilter<"Event"> | Date | string
+  setupStartAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  breakdownEndAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   timezone?: Prisma.StringFilter<"Event"> | string
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"Event"> | number
+  occupiedCapacity?: Prisma.IntFilter<"Event"> | number
   regOpenAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   regCloseAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   virtualJoinUrl?: Prisma.StringNullableFilter<"Event"> | string | null
   bannerFileId?: Prisma.UuidNullableFilter<"Event"> | string | null
+  brandingJson?: Prisma.JsonFilter<"Event">
+  organizerMetaJson?: Prisma.JsonFilter<"Event">
+  locationDetailsJson?: Prisma.JsonFilter<"Event">
   publishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Event"> | string | null
+  unpublishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  lastLifecycleJobKey?: Prisma.StringNullableFilter<"Event"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   lockVersion?: Prisma.IntFilter<"Event"> | number
   createdByUserId?: Prisma.UuidNullableFilter<"Event"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -521,6 +685,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   registrationForm?: Prisma.XOR<Prisma.FormNullableScalarRelationFilter, Prisma.FormWhereInput> | null
   template?: Prisma.XOR<Prisma.EventTemplateNullableScalarRelationFilter, Prisma.EventTemplateWhereInput> | null
   settings?: Prisma.XOR<Prisma.EventSettingNullableScalarRelationFilter, Prisma.EventSettingWhereInput> | null
+  registrationCategories?: Prisma.EventRegistrationCategoryListRelationFilter
   categoryLinks?: Prisma.EventCategoryLinkListRelationFilter
   tracks?: Prisma.EventTrackListRelationFilter
   sessions?: Prisma.EventSessionListRelationFilter
@@ -560,19 +725,36 @@ export type EventOrderByWithAggregationInput = {
   templateId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventType?: Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
   descriptionHtml?: Prisma.SortOrderInput | Prisma.SortOrder
+  tags?: Prisma.SortOrder
   eventFormat?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  registrationStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
+  setupStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  breakdownEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   regOpenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   regCloseAt?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualJoinUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   bannerFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandingJson?: Prisma.SortOrder
+  organizerMetaJson?: Prisma.SortOrder
+  locationDetailsJson?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledPublishAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  unpublishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastLifecycleJobKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -597,19 +779,36 @@ export type EventScalarWhereWithAggregatesInput = {
   templateId?: Prisma.UuidNullableWithAggregatesFilter<"Event"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"Event"> | string
   subtitle?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
+  eventType?: Prisma.StringWithAggregatesFilter<"Event"> | string
+  summary?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   descriptionHtml?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
+  tags?: Prisma.StringNullableListFilter<"Event">
   eventFormat?: Prisma.StringWithAggregatesFilter<"Event"> | string
   status?: Prisma.StringWithAggregatesFilter<"Event"> | string
+  registrationStatus?: Prisma.StringWithAggregatesFilter<"Event"> | string
   visibility?: Prisma.StringWithAggregatesFilter<"Event"> | string
   startAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   endAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
+  setupStartAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
+  breakdownEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   timezone?: Prisma.StringWithAggregatesFilter<"Event"> | string
   capacity?: Prisma.IntNullableWithAggregatesFilter<"Event"> | number | null
+  reservedCapacity?: Prisma.IntWithAggregatesFilter<"Event"> | number
+  occupiedCapacity?: Prisma.IntWithAggregatesFilter<"Event"> | number
   regOpenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   regCloseAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   virtualJoinUrl?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   bannerFileId?: Prisma.UuidNullableWithAggregatesFilter<"Event"> | string | null
+  brandingJson?: Prisma.JsonWithAggregatesFilter<"Event">
+  organizerMetaJson?: Prisma.JsonWithAggregatesFilter<"Event">
+  locationDetailsJson?: Prisma.JsonWithAggregatesFilter<"Event">
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
+  scheduledPublishAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
+  cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
+  unpublishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
+  lastLifecycleJobKey?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   lockVersion?: Prisma.IntWithAggregatesFilter<"Event"> | number
   createdByUserId?: Prisma.UuidNullableWithAggregatesFilter<"Event"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -621,19 +820,36 @@ export type EventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,6 +860,7 @@ export type EventUpdateInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -683,25 +900,43 @@ export type EventUncheckedUpdateInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -736,19 +971,36 @@ export type EventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,19 +1017,36 @@ export type EventUncheckedUpdateManyInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -809,19 +1078,36 @@ export type EventCountOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  eventType?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   descriptionHtml?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   eventFormat?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  registrationStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
+  setupStartAt?: Prisma.SortOrder
+  breakdownEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   regOpenAt?: Prisma.SortOrder
   regCloseAt?: Prisma.SortOrder
   virtualJoinUrl?: Prisma.SortOrder
   bannerFileId?: Prisma.SortOrder
+  brandingJson?: Prisma.SortOrder
+  organizerMetaJson?: Prisma.SortOrder
+  locationDetailsJson?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  scheduledPublishAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  unpublishedAt?: Prisma.SortOrder
+  lastLifecycleJobKey?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -831,6 +1117,8 @@ export type EventCountOrderByAggregateInput = {
 
 export type EventAvgOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
 }
 
@@ -843,19 +1131,32 @@ export type EventMaxOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  eventType?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   descriptionHtml?: Prisma.SortOrder
   eventFormat?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  registrationStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
+  setupStartAt?: Prisma.SortOrder
+  breakdownEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   regOpenAt?: Prisma.SortOrder
   regCloseAt?: Prisma.SortOrder
   virtualJoinUrl?: Prisma.SortOrder
   bannerFileId?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  scheduledPublishAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  unpublishedAt?: Prisma.SortOrder
+  lastLifecycleJobKey?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -872,19 +1173,32 @@ export type EventMinOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  eventType?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
   descriptionHtml?: Prisma.SortOrder
   eventFormat?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  registrationStatus?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
+  setupStartAt?: Prisma.SortOrder
+  breakdownEndAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   regOpenAt?: Prisma.SortOrder
   regCloseAt?: Prisma.SortOrder
   virtualJoinUrl?: Prisma.SortOrder
   bannerFileId?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  scheduledPublishAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  unpublishedAt?: Prisma.SortOrder
+  lastLifecycleJobKey?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -894,6 +1208,8 @@ export type EventMinOrderByAggregateInput = {
 
 export type EventSumOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   lockVersion?: Prisma.SortOrder
 }
 
@@ -947,6 +1263,11 @@ export type EventUncheckedUpdateManyWithoutVenueNestedInput = {
   deleteMany?: Prisma.EventScalarWhereInput | Prisma.EventScalarWhereInput[]
 }
 
+export type EventUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type EventCreateNestedOneWithoutCategoryLinksInput = {
   connect?: Prisma.EventWhereUniqueInput
 }
@@ -963,6 +1284,11 @@ export type EventCreateNestedOneWithoutSettingsInput = {
 export type EventUpdateOneRequiredWithoutSettingsNestedInput = {
   connect?: Prisma.EventWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutSettingsInput, Prisma.EventUpdateWithoutSettingsInput>, Prisma.EventUncheckedUpdateWithoutSettingsInput>
+}
+
+export type EventUpdateOneRequiredWithoutRegistrationCategoriesNestedInput = {
+  connect?: Prisma.EventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutRegistrationCategoriesInput, Prisma.EventUpdateWithoutRegistrationCategoriesInput>, Prisma.EventUncheckedUpdateWithoutRegistrationCategoriesInput>
 }
 
 export type EventUpdateOneRequiredWithoutTracksNestedInput = {
@@ -1248,19 +1574,36 @@ export type EventScalarWhereInput = {
   templateId?: Prisma.UuidNullableFilter<"Event"> | string | null
   title?: Prisma.StringFilter<"Event"> | string
   subtitle?: Prisma.StringNullableFilter<"Event"> | string | null
+  eventType?: Prisma.StringFilter<"Event"> | string
+  summary?: Prisma.StringNullableFilter<"Event"> | string | null
   descriptionHtml?: Prisma.StringNullableFilter<"Event"> | string | null
+  tags?: Prisma.StringNullableListFilter<"Event">
   eventFormat?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.StringFilter<"Event"> | string
+  registrationStatus?: Prisma.StringFilter<"Event"> | string
   visibility?: Prisma.StringFilter<"Event"> | string
   startAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endAt?: Prisma.DateTimeFilter<"Event"> | Date | string
+  setupStartAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  breakdownEndAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   timezone?: Prisma.StringFilter<"Event"> | string
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"Event"> | number
+  occupiedCapacity?: Prisma.IntFilter<"Event"> | number
   regOpenAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   regCloseAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   virtualJoinUrl?: Prisma.StringNullableFilter<"Event"> | string | null
   bannerFileId?: Prisma.UuidNullableFilter<"Event"> | string | null
+  brandingJson?: Prisma.JsonFilter<"Event">
+  organizerMetaJson?: Prisma.JsonFilter<"Event">
+  locationDetailsJson?: Prisma.JsonFilter<"Event">
   publishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Event"> | string | null
+  unpublishedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
+  lastLifecycleJobKey?: Prisma.StringNullableFilter<"Event"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   lockVersion?: Prisma.IntFilter<"Event"> | number
   createdByUserId?: Prisma.UuidNullableFilter<"Event"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -1287,19 +1630,36 @@ export type EventUpdateWithoutCategoryLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1310,6 +1670,7 @@ export type EventUpdateWithoutCategoryLinksInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUpdateManyWithoutEventNestedInput
@@ -1348,25 +1709,43 @@ export type EventUncheckedUpdateWithoutCategoryLinksInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUncheckedUpdateManyWithoutEventNestedInput
@@ -1405,19 +1784,36 @@ export type EventUpdateWithoutSettingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1427,6 +1823,7 @@ export type EventUpdateWithoutSettingsInput = {
   venue?: Prisma.VenueUpdateOneWithoutEventsNestedInput
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -1466,24 +1863,196 @@ export type EventUncheckedUpdateWithoutSettingsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
+  categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
+  tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
+  sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
+  speakers?: Prisma.EventSpeakerUncheckedUpdateManyWithoutEventNestedInput
+  sponsors?: Prisma.EventSponsorUncheckedUpdateManyWithoutEventNestedInput
+  collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
+  statusHistory?: Prisma.EventStatusHistoryUncheckedUpdateManyWithoutEventNestedInput
+  linkedForms?: Prisma.FormUncheckedUpdateManyWithoutEventNestedInput
+  surveys?: Prisma.SurveyUncheckedUpdateManyWithoutEventNestedInput
+  polls?: Prisma.PollUncheckedUpdateManyWithoutEventNestedInput
+  ticketTypes?: Prisma.TicketTypeUncheckedUpdateManyWithoutEventNestedInput
+  promoCodes?: Prisma.PromoCodeUncheckedUpdateManyWithoutEventNestedInput
+  regSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutEventNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutEventNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutEventNestedInput
+  issuedTickets?: Prisma.IssuedTicketUncheckedUpdateManyWithoutEventNestedInput
+  attendees?: Prisma.EventAttendeeUncheckedUpdateManyWithoutEventNestedInput
+  attendeeGroups?: Prisma.AttendeeGroupUncheckedUpdateManyWithoutEventNestedInput
+  badgeTemplates?: Prisma.BadgeTemplateUncheckedUpdateManyWithoutEventNestedInput
+  checkinLogs?: Prisma.CheckinLogUncheckedUpdateManyWithoutEventNestedInput
+  deviceSessions?: Prisma.CheckinDeviceSessionUncheckedUpdateManyWithoutEventNestedInput
+  site?: Prisma.EventSiteUncheckedUpdateOneWithoutEventNestedInput
+  knowledgeBases?: Prisma.AiKnowledgeBaseUncheckedUpdateManyWithoutEventNestedInput
+  escalations?: Prisma.AiSupportEscalationUncheckedUpdateManyWithoutEventNestedInput
+  insights?: Prisma.AiBusinessInsightUncheckedUpdateManyWithoutEventNestedInput
+  contentDrafts?: Prisma.AiContentDraftUncheckedUpdateManyWithoutEventNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutEventNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutEventNestedInput
+}
+
+export type EventUpdateToOneWithWhereWithoutRegistrationCategoriesInput = {
+  where?: Prisma.EventWhereInput
+  data: Prisma.XOR<Prisma.EventUpdateWithoutRegistrationCategoriesInput, Prisma.EventUncheckedUpdateWithoutRegistrationCategoriesInput>
+}
+
+export type EventUpdateWithoutRegistrationCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
+  eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutEventsNestedInput
+  venue?: Prisma.VenueUpdateOneWithoutEventsNestedInput
+  registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
+  template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
+  settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
+  tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
+  sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
+  speakers?: Prisma.EventSpeakerUpdateManyWithoutEventNestedInput
+  sponsors?: Prisma.EventSponsorUpdateManyWithoutEventNestedInput
+  collaborators?: Prisma.EventCollaboratorUpdateManyWithoutEventNestedInput
+  statusHistory?: Prisma.EventStatusHistoryUpdateManyWithoutEventNestedInput
+  linkedForms?: Prisma.FormUpdateManyWithoutEventNestedInput
+  surveys?: Prisma.SurveyUpdateManyWithoutEventNestedInput
+  polls?: Prisma.PollUpdateManyWithoutEventNestedInput
+  ticketTypes?: Prisma.TicketTypeUpdateManyWithoutEventNestedInput
+  promoCodes?: Prisma.PromoCodeUpdateManyWithoutEventNestedInput
+  regSessions?: Prisma.RegistrationSessionUpdateManyWithoutEventNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutEventNestedInput
+  waitlistEntries?: Prisma.WaitlistEntryUpdateManyWithoutEventNestedInput
+  issuedTickets?: Prisma.IssuedTicketUpdateManyWithoutEventNestedInput
+  attendees?: Prisma.EventAttendeeUpdateManyWithoutEventNestedInput
+  attendeeGroups?: Prisma.AttendeeGroupUpdateManyWithoutEventNestedInput
+  badgeTemplates?: Prisma.BadgeTemplateUpdateManyWithoutEventNestedInput
+  checkinLogs?: Prisma.CheckinLogUpdateManyWithoutEventNestedInput
+  deviceSessions?: Prisma.CheckinDeviceSessionUpdateManyWithoutEventNestedInput
+  site?: Prisma.EventSiteUpdateOneWithoutEventNestedInput
+  knowledgeBases?: Prisma.AiKnowledgeBaseUpdateManyWithoutEventNestedInput
+  escalations?: Prisma.AiSupportEscalationUpdateManyWithoutEventNestedInput
+  insights?: Prisma.AiBusinessInsightUpdateManyWithoutEventNestedInput
+  contentDrafts?: Prisma.AiContentDraftUpdateManyWithoutEventNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutEventNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutEventNestedInput
+}
+
+export type EventUncheckedUpdateWithoutRegistrationCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationFormId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
+  eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.StringFieldUpdateOperationsInput | string
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -1523,19 +2092,36 @@ export type EventUpdateWithoutTracksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1546,6 +2132,7 @@ export type EventUpdateWithoutTracksInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUpdateManyWithoutEventNestedInput
@@ -1584,25 +2171,43 @@ export type EventUncheckedUpdateWithoutTracksInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUncheckedUpdateManyWithoutEventNestedInput
@@ -1641,19 +2246,36 @@ export type EventUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1664,6 +2286,7 @@ export type EventUpdateWithoutSessionsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUpdateManyWithoutEventNestedInput
@@ -1702,25 +2325,43 @@ export type EventUncheckedUpdateWithoutSessionsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   speakers?: Prisma.EventSpeakerUncheckedUpdateManyWithoutEventNestedInput
@@ -1759,19 +2400,36 @@ export type EventUpdateWithoutSpeakersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1782,6 +2440,7 @@ export type EventUpdateWithoutSpeakersInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -1820,25 +2479,43 @@ export type EventUncheckedUpdateWithoutSpeakersInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -1877,19 +2554,36 @@ export type EventUpdateWithoutSponsorsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1900,6 +2594,7 @@ export type EventUpdateWithoutSponsorsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -1938,25 +2633,43 @@ export type EventUncheckedUpdateWithoutSponsorsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -1995,19 +2708,36 @@ export type EventUpdateWithoutCollaboratorsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2018,6 +2748,7 @@ export type EventUpdateWithoutCollaboratorsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2056,25 +2787,43 @@ export type EventUncheckedUpdateWithoutCollaboratorsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2123,19 +2872,36 @@ export type EventUpdateWithoutStatusHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2146,6 +2912,7 @@ export type EventUpdateWithoutStatusHistoryInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2184,25 +2951,43 @@ export type EventUncheckedUpdateWithoutStatusHistoryInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2241,19 +3026,36 @@ export type EventUpdateWithoutLinkedFormsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2264,6 +3066,7 @@ export type EventUpdateWithoutLinkedFormsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2302,25 +3105,43 @@ export type EventUncheckedUpdateWithoutLinkedFormsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2369,19 +3190,36 @@ export type EventUpdateWithoutSurveysInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2392,6 +3230,7 @@ export type EventUpdateWithoutSurveysInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2430,25 +3269,43 @@ export type EventUncheckedUpdateWithoutSurveysInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2487,19 +3344,36 @@ export type EventUpdateWithoutPollsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2510,6 +3384,7 @@ export type EventUpdateWithoutPollsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2548,25 +3423,43 @@ export type EventUncheckedUpdateWithoutPollsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2605,19 +3498,36 @@ export type EventUpdateWithoutTicketTypesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2628,6 +3538,7 @@ export type EventUpdateWithoutTicketTypesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2666,25 +3577,43 @@ export type EventUncheckedUpdateWithoutTicketTypesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2723,19 +3652,36 @@ export type EventUpdateWithoutPromoCodesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2746,6 +3692,7 @@ export type EventUpdateWithoutPromoCodesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2784,25 +3731,43 @@ export type EventUncheckedUpdateWithoutPromoCodesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2841,19 +3806,36 @@ export type EventUpdateWithoutRegSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2864,6 +3846,7 @@ export type EventUpdateWithoutRegSessionsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -2902,25 +3885,43 @@ export type EventUncheckedUpdateWithoutRegSessionsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -2959,19 +3960,36 @@ export type EventUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2982,6 +4000,7 @@ export type EventUpdateWithoutOrdersInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3020,25 +4039,43 @@ export type EventUncheckedUpdateWithoutOrdersInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3077,19 +4114,36 @@ export type EventUpdateWithoutWaitlistEntriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3100,6 +4154,7 @@ export type EventUpdateWithoutWaitlistEntriesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3138,25 +4193,43 @@ export type EventUncheckedUpdateWithoutWaitlistEntriesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3195,19 +4268,36 @@ export type EventUpdateWithoutIssuedTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3218,6 +4308,7 @@ export type EventUpdateWithoutIssuedTicketsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3256,25 +4347,43 @@ export type EventUncheckedUpdateWithoutIssuedTicketsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3313,19 +4422,36 @@ export type EventUpdateWithoutAttendeesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3336,6 +4462,7 @@ export type EventUpdateWithoutAttendeesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3374,25 +4501,43 @@ export type EventUncheckedUpdateWithoutAttendeesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3431,19 +4576,36 @@ export type EventUpdateWithoutAttendeeGroupsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3454,6 +4616,7 @@ export type EventUpdateWithoutAttendeeGroupsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3492,25 +4655,43 @@ export type EventUncheckedUpdateWithoutAttendeeGroupsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3549,19 +4730,36 @@ export type EventUpdateWithoutBadgeTemplatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3572,6 +4770,7 @@ export type EventUpdateWithoutBadgeTemplatesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3610,25 +4809,43 @@ export type EventUncheckedUpdateWithoutBadgeTemplatesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3667,19 +4884,36 @@ export type EventUpdateWithoutCheckinLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3690,6 +4924,7 @@ export type EventUpdateWithoutCheckinLogsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3728,25 +4963,43 @@ export type EventUncheckedUpdateWithoutCheckinLogsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3785,19 +5038,36 @@ export type EventUpdateWithoutDeviceSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3808,6 +5078,7 @@ export type EventUpdateWithoutDeviceSessionsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3846,25 +5117,43 @@ export type EventUncheckedUpdateWithoutDeviceSessionsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -3903,19 +5192,36 @@ export type EventUpdateWithoutSiteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3926,6 +5232,7 @@ export type EventUpdateWithoutSiteInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -3964,25 +5271,43 @@ export type EventUncheckedUpdateWithoutSiteInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4021,19 +5346,36 @@ export type EventUpdateWithoutKnowledgeBasesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4044,6 +5386,7 @@ export type EventUpdateWithoutKnowledgeBasesInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4082,25 +5425,43 @@ export type EventUncheckedUpdateWithoutKnowledgeBasesInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4139,19 +5500,36 @@ export type EventUpdateWithoutAiConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4162,6 +5540,7 @@ export type EventUpdateWithoutAiConversationsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4200,25 +5579,43 @@ export type EventUncheckedUpdateWithoutAiConversationsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4257,19 +5654,36 @@ export type EventUpdateWithoutEscalationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4280,6 +5694,7 @@ export type EventUpdateWithoutEscalationsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4318,25 +5733,43 @@ export type EventUncheckedUpdateWithoutEscalationsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4375,19 +5808,36 @@ export type EventUpdateWithoutInsightsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4398,6 +5848,7 @@ export type EventUpdateWithoutInsightsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4436,25 +5887,43 @@ export type EventUncheckedUpdateWithoutInsightsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4493,19 +5962,36 @@ export type EventUpdateWithoutContentDraftsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4516,6 +6002,7 @@ export type EventUpdateWithoutContentDraftsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4554,25 +6041,43 @@ export type EventUncheckedUpdateWithoutContentDraftsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4611,19 +6116,36 @@ export type EventUpdateWithoutCampaignsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4634,6 +6156,7 @@ export type EventUpdateWithoutCampaignsInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4672,25 +6195,43 @@ export type EventUncheckedUpdateWithoutCampaignsInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4724,19 +6265,36 @@ export type EventUpdateWithoutWorkspaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4746,6 +6304,7 @@ export type EventUpdateWithoutWorkspaceInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4783,25 +6342,43 @@ export type EventUncheckedUpdateWithoutWorkspaceInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4839,19 +6416,36 @@ export type EventUncheckedUpdateManyWithoutWorkspaceInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4863,19 +6457,36 @@ export type EventUpdateWithoutVenueInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4885,6 +6496,7 @@ export type EventUpdateWithoutVenueInput = {
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -4922,25 +6534,43 @@ export type EventUncheckedUpdateWithoutVenueInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -4978,19 +6608,36 @@ export type EventUncheckedUpdateManyWithoutVenueInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5002,19 +6649,36 @@ export type EventUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5024,6 +6688,7 @@ export type EventUpdateWithoutTemplateInput = {
   venue?: Prisma.VenueUpdateOneWithoutEventsNestedInput
   registrationForm?: Prisma.FormUpdateOneWithoutRegistrationEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -5062,25 +6727,43 @@ export type EventUncheckedUpdateWithoutTemplateInput = {
   registrationFormId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -5119,19 +6802,36 @@ export type EventUncheckedUpdateManyWithoutTemplateInput = {
   registrationFormId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5143,19 +6843,36 @@ export type EventUpdateWithoutRegistrationFormInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5165,6 +6882,7 @@ export type EventUpdateWithoutRegistrationFormInput = {
   venue?: Prisma.VenueUpdateOneWithoutEventsNestedInput
   template?: Prisma.EventTemplateUpdateOneWithoutEventsNestedInput
   settings?: Prisma.EventSettingUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutEventNestedInput
@@ -5202,25 +6920,43 @@ export type EventUncheckedUpdateWithoutRegistrationFormInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   settings?: Prisma.EventSettingUncheckedUpdateOneWithoutEventNestedInput
+  registrationCategories?: Prisma.EventRegistrationCategoryUncheckedUpdateManyWithoutEventNestedInput
   categoryLinks?: Prisma.EventCategoryLinkUncheckedUpdateManyWithoutEventNestedInput
   tracks?: Prisma.EventTrackUncheckedUpdateManyWithoutEventNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutEventNestedInput
@@ -5258,19 +6994,36 @@ export type EventUncheckedUpdateManyWithoutRegistrationFormInput = {
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descriptionHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.EventUpdatetagsInput | string[]
   eventFormat?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  setupStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  breakdownEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
   regOpenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   regCloseAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualJoinUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bannerFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandingJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organizerMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  locationDetailsJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unpublishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLifecycleJobKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5284,6 +7037,7 @@ export type EventUncheckedUpdateManyWithoutRegistrationFormInput = {
  */
 
 export type EventCountOutputType = {
+  registrationCategories: number
   categoryLinks: number
   tracks: number
   sessions: number
@@ -5314,6 +7068,7 @@ export type EventCountOutputType = {
 }
 
 export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  registrationCategories?: boolean | EventCountOutputTypeCountRegistrationCategoriesArgs
   categoryLinks?: boolean | EventCountOutputTypeCountCategoryLinksArgs
   tracks?: boolean | EventCountOutputTypeCountTracksArgs
   sessions?: boolean | EventCountOutputTypeCountSessionsArgs
@@ -5351,6 +7106,13 @@ export type EventCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
    * Select specific fields to fetch from the EventCountOutputType
    */
   select?: Prisma.EventCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * EventCountOutputType without action
+ */
+export type EventCountOutputTypeCountRegistrationCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventRegistrationCategoryWhereInput
 }
 
 /**
@@ -5552,19 +7314,36 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   templateId?: boolean
   title?: boolean
   subtitle?: boolean
+  eventType?: boolean
+  summary?: boolean
   descriptionHtml?: boolean
+  tags?: boolean
   eventFormat?: boolean
   status?: boolean
+  registrationStatus?: boolean
   visibility?: boolean
   startAt?: boolean
   endAt?: boolean
+  setupStartAt?: boolean
+  breakdownEndAt?: boolean
   timezone?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
   regOpenAt?: boolean
   regCloseAt?: boolean
   virtualJoinUrl?: boolean
   bannerFileId?: boolean
+  brandingJson?: boolean
+  organizerMetaJson?: boolean
+  locationDetailsJson?: boolean
   publishedAt?: boolean
+  scheduledPublishAt?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  unpublishedAt?: boolean
+  lastLifecycleJobKey?: boolean
+  archivedAt?: boolean
   lockVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -5575,6 +7354,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   registrationForm?: boolean | Prisma.Event$registrationFormArgs<ExtArgs>
   template?: boolean | Prisma.Event$templateArgs<ExtArgs>
   settings?: boolean | Prisma.Event$settingsArgs<ExtArgs>
+  registrationCategories?: boolean | Prisma.Event$registrationCategoriesArgs<ExtArgs>
   categoryLinks?: boolean | Prisma.Event$categoryLinksArgs<ExtArgs>
   tracks?: boolean | Prisma.Event$tracksArgs<ExtArgs>
   sessions?: boolean | Prisma.Event$sessionsArgs<ExtArgs>
@@ -5616,19 +7396,36 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   templateId?: boolean
   title?: boolean
   subtitle?: boolean
+  eventType?: boolean
+  summary?: boolean
   descriptionHtml?: boolean
+  tags?: boolean
   eventFormat?: boolean
   status?: boolean
+  registrationStatus?: boolean
   visibility?: boolean
   startAt?: boolean
   endAt?: boolean
+  setupStartAt?: boolean
+  breakdownEndAt?: boolean
   timezone?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
   regOpenAt?: boolean
   regCloseAt?: boolean
   virtualJoinUrl?: boolean
   bannerFileId?: boolean
+  brandingJson?: boolean
+  organizerMetaJson?: boolean
+  locationDetailsJson?: boolean
   publishedAt?: boolean
+  scheduledPublishAt?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  unpublishedAt?: boolean
+  lastLifecycleJobKey?: boolean
+  archivedAt?: boolean
   lockVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -5649,19 +7446,36 @@ export type EventSelectScalar = {
   templateId?: boolean
   title?: boolean
   subtitle?: boolean
+  eventType?: boolean
+  summary?: boolean
   descriptionHtml?: boolean
+  tags?: boolean
   eventFormat?: boolean
   status?: boolean
+  registrationStatus?: boolean
   visibility?: boolean
   startAt?: boolean
   endAt?: boolean
+  setupStartAt?: boolean
+  breakdownEndAt?: boolean
   timezone?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
   regOpenAt?: boolean
   regCloseAt?: boolean
   virtualJoinUrl?: boolean
   bannerFileId?: boolean
+  brandingJson?: boolean
+  organizerMetaJson?: boolean
+  locationDetailsJson?: boolean
   publishedAt?: boolean
+  scheduledPublishAt?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  unpublishedAt?: boolean
+  lastLifecycleJobKey?: boolean
+  archivedAt?: boolean
   lockVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -5669,13 +7483,14 @@ export type EventSelectScalar = {
   deletedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "venueId" | "registrationFormId" | "templateId" | "title" | "subtitle" | "descriptionHtml" | "eventFormat" | "status" | "visibility" | "startAt" | "endAt" | "timezone" | "capacity" | "regOpenAt" | "regCloseAt" | "virtualJoinUrl" | "bannerFileId" | "publishedAt" | "lockVersion" | "createdByUserId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "venueId" | "registrationFormId" | "templateId" | "title" | "subtitle" | "eventType" | "summary" | "descriptionHtml" | "tags" | "eventFormat" | "status" | "registrationStatus" | "visibility" | "startAt" | "endAt" | "setupStartAt" | "breakdownEndAt" | "timezone" | "capacity" | "reservedCapacity" | "occupiedCapacity" | "regOpenAt" | "regCloseAt" | "virtualJoinUrl" | "bannerFileId" | "brandingJson" | "organizerMetaJson" | "locationDetailsJson" | "publishedAt" | "scheduledPublishAt" | "cancelledAt" | "cancelReason" | "unpublishedAt" | "lastLifecycleJobKey" | "archivedAt" | "lockVersion" | "createdByUserId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   venue?: boolean | Prisma.Event$venueArgs<ExtArgs>
   registrationForm?: boolean | Prisma.Event$registrationFormArgs<ExtArgs>
   template?: boolean | Prisma.Event$templateArgs<ExtArgs>
   settings?: boolean | Prisma.Event$settingsArgs<ExtArgs>
+  registrationCategories?: boolean | Prisma.Event$registrationCategoriesArgs<ExtArgs>
   categoryLinks?: boolean | Prisma.Event$categoryLinksArgs<ExtArgs>
   tracks?: boolean | Prisma.Event$tracksArgs<ExtArgs>
   sessions?: boolean | Prisma.Event$sessionsArgs<ExtArgs>
@@ -5721,6 +7536,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     registrationForm: Prisma.$FormPayload<ExtArgs> | null
     template: Prisma.$EventTemplatePayload<ExtArgs> | null
     settings: Prisma.$EventSettingPayload<ExtArgs> | null
+    registrationCategories: Prisma.$EventRegistrationCategoryPayload<ExtArgs>[]
     categoryLinks: Prisma.$EventCategoryLinkPayload<ExtArgs>[]
     tracks: Prisma.$EventTrackPayload<ExtArgs>[]
     sessions: Prisma.$EventSessionPayload<ExtArgs>[]
@@ -5759,19 +7575,36 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     templateId: string | null
     title: string
     subtitle: string | null
+    eventType: string
+    summary: string | null
     descriptionHtml: string | null
+    tags: string[]
     eventFormat: string
     status: string
+    registrationStatus: string
     visibility: string
     startAt: Date
     endAt: Date
+    setupStartAt: Date | null
+    breakdownEndAt: Date | null
     timezone: string
     capacity: number | null
+    reservedCapacity: number
+    occupiedCapacity: number
     regOpenAt: Date | null
     regCloseAt: Date | null
     virtualJoinUrl: string | null
     bannerFileId: string | null
+    brandingJson: runtime.JsonValue
+    organizerMetaJson: runtime.JsonValue
+    locationDetailsJson: runtime.JsonValue
     publishedAt: Date | null
+    scheduledPublishAt: Date | null
+    cancelledAt: Date | null
+    cancelReason: string | null
+    unpublishedAt: Date | null
+    lastLifecycleJobKey: string | null
+    archivedAt: Date | null
     lockVersion: number
     createdByUserId: string | null
     createdAt: Date
@@ -6105,6 +7938,7 @@ export interface Prisma__EventClient<T, Null = never, ExtArgs extends runtime.Ty
   registrationForm<T extends Prisma.Event$registrationFormArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$registrationFormArgs<ExtArgs>>): Prisma.Prisma__FormClient<runtime.Types.Result.GetResult<Prisma.$FormPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   template<T extends Prisma.Event$templateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$templateArgs<ExtArgs>>): Prisma.Prisma__EventTemplateClient<runtime.Types.Result.GetResult<Prisma.$EventTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   settings<T extends Prisma.Event$settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$settingsArgs<ExtArgs>>): Prisma.Prisma__EventSettingClient<runtime.Types.Result.GetResult<Prisma.$EventSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  registrationCategories<T extends Prisma.Event$registrationCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$registrationCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventRegistrationCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categoryLinks<T extends Prisma.Event$categoryLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$categoryLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventCategoryLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tracks<T extends Prisma.Event$tracksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$tracksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventTrackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.Event$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6170,19 +8004,36 @@ export interface EventFieldRefs {
   readonly templateId: Prisma.FieldRef<"Event", 'String'>
   readonly title: Prisma.FieldRef<"Event", 'String'>
   readonly subtitle: Prisma.FieldRef<"Event", 'String'>
+  readonly eventType: Prisma.FieldRef<"Event", 'String'>
+  readonly summary: Prisma.FieldRef<"Event", 'String'>
   readonly descriptionHtml: Prisma.FieldRef<"Event", 'String'>
+  readonly tags: Prisma.FieldRef<"Event", 'String[]'>
   readonly eventFormat: Prisma.FieldRef<"Event", 'String'>
   readonly status: Prisma.FieldRef<"Event", 'String'>
+  readonly registrationStatus: Prisma.FieldRef<"Event", 'String'>
   readonly visibility: Prisma.FieldRef<"Event", 'String'>
   readonly startAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly endAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly setupStartAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly breakdownEndAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly timezone: Prisma.FieldRef<"Event", 'String'>
   readonly capacity: Prisma.FieldRef<"Event", 'Int'>
+  readonly reservedCapacity: Prisma.FieldRef<"Event", 'Int'>
+  readonly occupiedCapacity: Prisma.FieldRef<"Event", 'Int'>
   readonly regOpenAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly regCloseAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly virtualJoinUrl: Prisma.FieldRef<"Event", 'String'>
   readonly bannerFileId: Prisma.FieldRef<"Event", 'String'>
+  readonly brandingJson: Prisma.FieldRef<"Event", 'Json'>
+  readonly organizerMetaJson: Prisma.FieldRef<"Event", 'Json'>
+  readonly locationDetailsJson: Prisma.FieldRef<"Event", 'Json'>
   readonly publishedAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly scheduledPublishAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly cancelledAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly cancelReason: Prisma.FieldRef<"Event", 'String'>
+  readonly unpublishedAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly lastLifecycleJobKey: Prisma.FieldRef<"Event", 'String'>
+  readonly archivedAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly lockVersion: Prisma.FieldRef<"Event", 'Int'>
   readonly createdByUserId: Prisma.FieldRef<"Event", 'String'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
@@ -6576,6 +8427,30 @@ export type Event$settingsArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.EventSettingInclude<ExtArgs> | null
   where?: Prisma.EventSettingWhereInput
+}
+
+/**
+ * Event.registrationCategories
+ */
+export type Event$registrationCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventRegistrationCategory
+   */
+  select?: Prisma.EventRegistrationCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventRegistrationCategory
+   */
+  omit?: Prisma.EventRegistrationCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventRegistrationCategoryInclude<ExtArgs> | null
+  where?: Prisma.EventRegistrationCategoryWhereInput
+  orderBy?: Prisma.EventRegistrationCategoryOrderByWithRelationInput | Prisma.EventRegistrationCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.EventRegistrationCategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventRegistrationCategoryScalarFieldEnum | Prisma.EventRegistrationCategoryScalarFieldEnum[]
 }
 
 /**

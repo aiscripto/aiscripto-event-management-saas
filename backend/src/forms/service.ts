@@ -58,9 +58,11 @@ export interface FormSectionRecord {
   readonly sectionKey: string;
   readonly parentSectionId: string | null;
   readonly title: string;
+  readonly description: string | null;
   readonly sectionType: string;
   readonly pageIndex: number;
   readonly sortOrder: number;
+  readonly layout: Record<string, unknown>;
 }
 
 export interface FormFieldRecord {
@@ -160,6 +162,26 @@ export interface FormService {
     formId: string,
     versionId: string
   ): Promise<FormVersionRecord>;
+  getPublicFormBySlug(
+    orgSlug: string,
+    formSlug: string
+  ): Promise<{
+    readonly organization: { readonly name: string; readonly slug: string };
+    readonly form: {
+      readonly id: string;
+      readonly title: string;
+      readonly slug: string;
+      readonly description: string | null;
+      readonly formKind: string;
+      readonly visibility: string;
+      readonly settingsJson: Record<string, unknown>;
+    };
+    readonly version: {
+      readonly id: string;
+      readonly versionNumber: number;
+      readonly schemaJson: Record<string, unknown>;
+    };
+  }>;
   transitionStatus(
     ctx: TrustedTenantContext,
     formId: string,
@@ -340,12 +362,14 @@ export function createFormService(deps: {
         section_key: string;
         parent_section_id: string | null;
         title: string;
+        description: string | null;
         section_type: string;
         page_index: number;
         sort_order: number;
+        layout_jsonb: Record<string, unknown>;
       }>
     >`
-      SELECT "id", "section_key", "parent_section_id", "title", "section_type", "page_index", "sort_order"
+      SELECT "id", "section_key", "parent_section_id", "title", "description", "section_type", "page_index", "sort_order", "layout_jsonb"
       FROM "form_sections"
       WHERE "tenant_id" = ${tenantId}::uuid AND "form_id" = ${formId}::uuid
       ORDER BY "page_index" ASC, "sort_order" ASC, "section_key" ASC
@@ -416,9 +440,11 @@ export function createFormService(deps: {
         sectionKey: s.section_key,
         parentSectionId: s.parent_section_id,
         title: s.title,
+        description: s.description,
         sectionType: s.section_type,
         pageIndex: s.page_index,
         sortOrder: s.sort_order,
+        layout: s.layout_jsonb ?? {},
       })),
       fields: fieldRows.map((f) => ({
         id: f.id,
@@ -739,11 +765,11 @@ export function createFormService(deps: {
           await tx.$executeRaw`
             INSERT INTO "form_sections" (
               "id", "tenant_id", "workspace_id", "form_id", "parent_section_id",
-              "section_key", "title", "section_type", "page_index", "sort_order"
+              "section_key", "title", "description", "section_type", "page_index", "sort_order", "layout_jsonb"
             ) VALUES (
               ${secId}::uuid, ${ctx.tenantId}::uuid, ${existing.workspace_id}::uuid, ${formId}::uuid,
-              ${parentId}::uuid, ${sec.sectionKey}, ${sec.title}, ${sec.sectionType},
-              ${sec.pageIndex}, ${sec.sortOrder}
+              ${parentId}::uuid, ${sec.sectionKey}, ${sec.title}, ${sec.description ?? null}, ${sec.sectionType},
+              ${sec.pageIndex}, ${sec.sortOrder}, ${JSON.stringify(sec.layout ?? {})}::jsonb
             )
           `;
         }
@@ -1216,6 +1242,53 @@ export function createFormService(deps: {
         `;
         return { removed: true as const };
       });
+    },
+
+    async getPublicFormBySlug(orgSlug, formSlug) {
+      ensureConfigured();
+      const cleanOrg = orgSlug.trim().toLowerCase();
+      const cleanForm = formSlug.trim().toLowerCase();
+      if (!cleanOrg || !cleanForm) throw new NotFoundError('Form not found.');
+
+      const rows = await prisma.getClient().$queryRaw<
+        Array<{
+          organization_name: string;
+          organization_slug: string;
+          form_id: string;
+          title: string;
+          form_slug: string;
+          description: string | null;
+          form_kind: string;
+          visibility: string;
+          settings_jsonb: Record<string, unknown>;
+          version_id: string;
+          version_number: number;
+          schema_jsonb: Record<string, unknown>;
+        }>
+      >`
+        SELECT * FROM public.fn_lookup_public_form(${cleanOrg}::citext, ${cleanForm}::citext)
+      `;
+      const row = rows[0];
+      if (!row) {
+        throw new NotFoundError('Form not found.');
+      }
+      return {
+        organization: { name: row.organization_name, slug: row.organization_slug },
+        form: {
+          id: row.form_id,
+          title: row.title,
+          slug: row.form_slug,
+          description: row.description,
+          formKind: row.form_kind,
+          visibility: row.visibility,
+          settingsJson: row.settings_jsonb ?? {},
+        },
+        version: {
+          id: row.version_id,
+          versionNumber: Number(row.version_number ?? 1),
+          schemaJson: row.schema_jsonb,
+        },
+      };
     },
   };
 }

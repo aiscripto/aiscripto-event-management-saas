@@ -32,7 +32,12 @@ export type OrgMembershipMinAggregateOutputType = {
   roleId: string | null
   status: string | null
   invitedByUserId: string | null
+  invitedAt: Date | null
   joinedAt: Date | null
+  suspendedAt: Date | null
+  removedAt: Date | null
+  lastActiveAt: Date | null
+  statusReason: string | null
   updatedAt: Date | null
 }
 
@@ -44,7 +49,12 @@ export type OrgMembershipMaxAggregateOutputType = {
   roleId: string | null
   status: string | null
   invitedByUserId: string | null
+  invitedAt: Date | null
   joinedAt: Date | null
+  suspendedAt: Date | null
+  removedAt: Date | null
+  lastActiveAt: Date | null
+  statusReason: string | null
   updatedAt: Date | null
 }
 
@@ -56,7 +66,12 @@ export type OrgMembershipCountAggregateOutputType = {
   roleId: number
   status: number
   invitedByUserId: number
+  invitedAt: number
   joinedAt: number
+  suspendedAt: number
+  removedAt: number
+  lastActiveAt: number
+  statusReason: number
   updatedAt: number
   _all: number
 }
@@ -70,7 +85,12 @@ export type OrgMembershipMinAggregateInputType = {
   roleId?: true
   status?: true
   invitedByUserId?: true
+  invitedAt?: true
   joinedAt?: true
+  suspendedAt?: true
+  removedAt?: true
+  lastActiveAt?: true
+  statusReason?: true
   updatedAt?: true
 }
 
@@ -82,7 +102,12 @@ export type OrgMembershipMaxAggregateInputType = {
   roleId?: true
   status?: true
   invitedByUserId?: true
+  invitedAt?: true
   joinedAt?: true
+  suspendedAt?: true
+  removedAt?: true
+  lastActiveAt?: true
+  statusReason?: true
   updatedAt?: true
 }
 
@@ -94,7 +119,12 @@ export type OrgMembershipCountAggregateInputType = {
   roleId?: true
   status?: true
   invitedByUserId?: true
+  invitedAt?: true
   joinedAt?: true
+  suspendedAt?: true
+  removedAt?: true
+  lastActiveAt?: true
+  statusReason?: true
   updatedAt?: true
   _all?: true
 }
@@ -179,7 +209,12 @@ export type OrgMembershipGroupByOutputType = {
   roleId: string
   status: string
   invitedByUserId: string | null
+  invitedAt: Date | null
   joinedAt: Date
+  suspendedAt: Date | null
+  removedAt: Date | null
+  lastActiveAt: Date | null
+  statusReason: string | null
   updatedAt: Date
   _count: OrgMembershipCountAggregateOutputType | null
   _min: OrgMembershipMinAggregateOutputType | null
@@ -212,7 +247,12 @@ export type OrgMembershipWhereInput = {
   roleId?: Prisma.UuidFilter<"OrgMembership"> | string
   status?: Prisma.StringFilter<"OrgMembership"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"OrgMembership"> | string | null
+  invitedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
+  suspendedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  removedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  lastActiveAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"OrgMembership"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -227,7 +267,12 @@ export type OrgMembershipOrderByWithRelationInput = {
   roleId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastActiveAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
@@ -246,7 +291,12 @@ export type OrgMembershipWhereUniqueInput = Prisma.AtLeast<{
   roleId?: Prisma.UuidFilter<"OrgMembership"> | string
   status?: Prisma.StringFilter<"OrgMembership"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"OrgMembership"> | string | null
+  invitedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
+  suspendedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  removedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  lastActiveAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"OrgMembership"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -261,7 +311,12 @@ export type OrgMembershipOrderByWithAggregationInput = {
   roleId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastActiveAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrgMembershipCountOrderByAggregateInput
   _max?: Prisma.OrgMembershipMaxOrderByAggregateInput
@@ -279,7 +334,12 @@ export type OrgMembershipScalarWhereWithAggregatesInput = {
   roleId?: Prisma.UuidWithAggregatesFilter<"OrgMembership"> | string
   status?: Prisma.StringWithAggregatesFilter<"OrgMembership"> | string
   invitedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"OrgMembership"> | string | null
+  invitedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrgMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeWithAggregatesFilter<"OrgMembership"> | Date | string
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrgMembership"> | Date | string | null
+  removedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrgMembership"> | Date | string | null
+  lastActiveAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrgMembership"> | Date | string | null
+  statusReason?: Prisma.StringNullableWithAggregatesFilter<"OrgMembership"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OrgMembership"> | Date | string
 }
 
@@ -287,7 +347,12 @@ export type OrgMembershipCreateInput = {
   id?: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutOrgMembershipsInput
@@ -302,7 +367,12 @@ export type OrgMembershipUncheckedCreateInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -310,7 +380,12 @@ export type OrgMembershipUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutOrgMembershipsNestedInput
@@ -325,7 +400,12 @@ export type OrgMembershipUncheckedUpdateInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -337,7 +417,12 @@ export type OrgMembershipCreateManyInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -345,7 +430,12 @@ export type OrgMembershipUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -357,7 +447,12 @@ export type OrgMembershipUncheckedUpdateManyInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -385,7 +480,12 @@ export type OrgMembershipCountOrderByAggregateInput = {
   roleId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  removedAt?: Prisma.SortOrder
+  lastActiveAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -397,7 +497,12 @@ export type OrgMembershipMaxOrderByAggregateInput = {
   roleId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  removedAt?: Prisma.SortOrder
+  lastActiveAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -409,7 +514,12 @@ export type OrgMembershipMinOrderByAggregateInput = {
   roleId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   invitedByUserId?: Prisma.SortOrder
+  invitedAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  removedAt?: Prisma.SortOrder
+  lastActiveAt?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -515,7 +625,12 @@ export type OrgMembershipCreateWithoutUserInput = {
   id?: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   role: Prisma.RoleCreateNestedOneWithoutOrgMembershipsInput
@@ -528,7 +643,12 @@ export type OrgMembershipUncheckedCreateWithoutUserInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -569,7 +689,12 @@ export type OrgMembershipScalarWhereInput = {
   roleId?: Prisma.UuidFilter<"OrgMembership"> | string
   status?: Prisma.StringFilter<"OrgMembership"> | string
   invitedByUserId?: Prisma.UuidNullableFilter<"OrgMembership"> | string | null
+  invitedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
+  suspendedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  removedAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  lastActiveAt?: Prisma.DateTimeNullableFilter<"OrgMembership"> | Date | string | null
+  statusReason?: Prisma.StringNullableFilter<"OrgMembership"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"OrgMembership"> | Date | string
 }
 
@@ -577,7 +702,12 @@ export type OrgMembershipCreateWithoutOrganizationInput = {
   id?: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrgMembershipsInput
   role: Prisma.RoleCreateNestedOneWithoutOrgMembershipsInput
@@ -589,7 +719,12 @@ export type OrgMembershipUncheckedCreateWithoutOrganizationInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -623,7 +758,12 @@ export type OrgMembershipCreateWithoutRoleInput = {
   id?: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutOrgMembershipsInput
@@ -636,7 +776,12 @@ export type OrgMembershipUncheckedCreateWithoutRoleInput = {
   userId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -670,7 +815,12 @@ export type OrgMembershipUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   role?: Prisma.RoleUpdateOneRequiredWithoutOrgMembershipsNestedInput
@@ -683,7 +833,12 @@ export type OrgMembershipUncheckedUpdateWithoutUserInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -694,7 +849,12 @@ export type OrgMembershipCreateManyUserInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -705,7 +865,12 @@ export type OrgMembershipUncheckedUpdateManyWithoutUserInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -713,7 +878,12 @@ export type OrgMembershipUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrgMembershipsNestedInput
   role?: Prisma.RoleUpdateOneRequiredWithoutOrgMembershipsNestedInput
@@ -725,7 +895,12 @@ export type OrgMembershipUncheckedUpdateWithoutOrganizationInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -735,7 +910,12 @@ export type OrgMembershipCreateManyOrganizationInput = {
   roleId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -745,7 +925,12 @@ export type OrgMembershipUncheckedUpdateManyWithoutOrganizationInput = {
   roleId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -756,7 +941,12 @@ export type OrgMembershipCreateManyRoleInput = {
   userId: string
   status?: string
   invitedByUserId?: string | null
+  invitedAt?: Date | string | null
   joinedAt?: Date | string
+  suspendedAt?: Date | string | null
+  removedAt?: Date | string | null
+  lastActiveAt?: Date | string | null
+  statusReason?: string | null
   updatedAt?: Date | string
 }
 
@@ -764,7 +954,12 @@ export type OrgMembershipUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutOrgMembershipsNestedInput
@@ -777,7 +972,12 @@ export type OrgMembershipUncheckedUpdateWithoutRoleInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -788,7 +988,12 @@ export type OrgMembershipUncheckedUpdateManyWithoutRoleInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   invitedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastActiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -802,7 +1007,12 @@ export type OrgMembershipSelect<ExtArgs extends runtime.Types.Extensions.Interna
   roleId?: boolean
   status?: boolean
   invitedByUserId?: boolean
+  invitedAt?: boolean
   joinedAt?: boolean
+  suspendedAt?: boolean
+  removedAt?: boolean
+  lastActiveAt?: boolean
+  statusReason?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -817,7 +1027,12 @@ export type OrgMembershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   roleId?: boolean
   status?: boolean
   invitedByUserId?: boolean
+  invitedAt?: boolean
   joinedAt?: boolean
+  suspendedAt?: boolean
+  removedAt?: boolean
+  lastActiveAt?: boolean
+  statusReason?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -832,7 +1047,12 @@ export type OrgMembershipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   roleId?: boolean
   status?: boolean
   invitedByUserId?: boolean
+  invitedAt?: boolean
   joinedAt?: boolean
+  suspendedAt?: boolean
+  removedAt?: boolean
+  lastActiveAt?: boolean
+  statusReason?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -847,11 +1067,16 @@ export type OrgMembershipSelectScalar = {
   roleId?: boolean
   status?: boolean
   invitedByUserId?: boolean
+  invitedAt?: boolean
   joinedAt?: boolean
+  suspendedAt?: boolean
+  removedAt?: boolean
+  lastActiveAt?: boolean
+  statusReason?: boolean
   updatedAt?: boolean
 }
 
-export type OrgMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "organizationId" | "userId" | "roleId" | "status" | "invitedByUserId" | "joinedAt" | "updatedAt", ExtArgs["result"]["orgMembership"]>
+export type OrgMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "organizationId" | "userId" | "roleId" | "status" | "invitedByUserId" | "invitedAt" | "joinedAt" | "suspendedAt" | "removedAt" | "lastActiveAt" | "statusReason" | "updatedAt", ExtArgs["result"]["orgMembership"]>
 export type OrgMembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -883,7 +1108,12 @@ export type $OrgMembershipPayload<ExtArgs extends runtime.Types.Extensions.Inter
     roleId: string
     status: string
     invitedByUserId: string | null
+    invitedAt: Date | null
     joinedAt: Date
+    suspendedAt: Date | null
+    removedAt: Date | null
+    lastActiveAt: Date | null
+    statusReason: string | null
     updatedAt: Date
   }, ExtArgs["result"]["orgMembership"]>
   composites: {}
@@ -1318,7 +1548,12 @@ export interface OrgMembershipFieldRefs {
   readonly roleId: Prisma.FieldRef<"OrgMembership", 'String'>
   readonly status: Prisma.FieldRef<"OrgMembership", 'String'>
   readonly invitedByUserId: Prisma.FieldRef<"OrgMembership", 'String'>
+  readonly invitedAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
   readonly joinedAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
+  readonly suspendedAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
+  readonly removedAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
+  readonly lastActiveAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
+  readonly statusReason: Prisma.FieldRef<"OrgMembership", 'String'>
   readonly updatedAt: Prisma.FieldRef<"OrgMembership", 'DateTime'>
 }
     

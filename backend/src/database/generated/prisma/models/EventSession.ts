@@ -27,12 +27,18 @@ export type AggregateEventSession = {
 }
 
 export type EventSessionAvgAggregateOutputType = {
+  sortOrder: number | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   ceCredits: runtime.Decimal | null
 }
 
 export type EventSessionSumAggregateOutputType = {
+  sortOrder: number | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
   ceCredits: runtime.Decimal | null
 }
 
@@ -43,14 +49,21 @@ export type EventSessionMinAggregateOutputType = {
   eventId: string | null
   trackId: string | null
   venueId: string | null
+  roomId: string | null
   title: string | null
   description: string | null
   sessionType: string | null
+  status: string | null
+  sortOrder: number | null
   roomName: string | null
   virtualUrl: string | null
+  virtualAccessSecretEncrypted: string | null
   startAt: Date | null
   endAt: Date | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
+  registrationRequired: boolean | null
   allowWaitlist: boolean | null
   ceCredits: runtime.Decimal | null
   createdAt: Date | null
@@ -64,14 +77,21 @@ export type EventSessionMaxAggregateOutputType = {
   eventId: string | null
   trackId: string | null
   venueId: string | null
+  roomId: string | null
   title: string | null
   description: string | null
   sessionType: string | null
+  status: string | null
+  sortOrder: number | null
   roomName: string | null
   virtualUrl: string | null
+  virtualAccessSecretEncrypted: string | null
   startAt: Date | null
   endAt: Date | null
   capacity: number | null
+  reservedCapacity: number | null
+  occupiedCapacity: number | null
+  registrationRequired: boolean | null
   allowWaitlist: boolean | null
   ceCredits: runtime.Decimal | null
   createdAt: Date | null
@@ -85,14 +105,21 @@ export type EventSessionCountAggregateOutputType = {
   eventId: number
   trackId: number
   venueId: number
+  roomId: number
   title: number
   description: number
   sessionType: number
+  status: number
+  sortOrder: number
   roomName: number
   virtualUrl: number
+  virtualAccessSecretEncrypted: number
   startAt: number
   endAt: number
   capacity: number
+  reservedCapacity: number
+  occupiedCapacity: number
+  registrationRequired: number
   allowWaitlist: number
   requiresTicketTypes: number
   ceCredits: number
@@ -103,12 +130,18 @@ export type EventSessionCountAggregateOutputType = {
 
 
 export type EventSessionAvgAggregateInputType = {
+  sortOrder?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   ceCredits?: true
 }
 
 export type EventSessionSumAggregateInputType = {
+  sortOrder?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
   ceCredits?: true
 }
 
@@ -119,14 +152,21 @@ export type EventSessionMinAggregateInputType = {
   eventId?: true
   trackId?: true
   venueId?: true
+  roomId?: true
   title?: true
   description?: true
   sessionType?: true
+  status?: true
+  sortOrder?: true
   roomName?: true
   virtualUrl?: true
+  virtualAccessSecretEncrypted?: true
   startAt?: true
   endAt?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
+  registrationRequired?: true
   allowWaitlist?: true
   ceCredits?: true
   createdAt?: true
@@ -140,14 +180,21 @@ export type EventSessionMaxAggregateInputType = {
   eventId?: true
   trackId?: true
   venueId?: true
+  roomId?: true
   title?: true
   description?: true
   sessionType?: true
+  status?: true
+  sortOrder?: true
   roomName?: true
   virtualUrl?: true
+  virtualAccessSecretEncrypted?: true
   startAt?: true
   endAt?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
+  registrationRequired?: true
   allowWaitlist?: true
   ceCredits?: true
   createdAt?: true
@@ -161,14 +208,21 @@ export type EventSessionCountAggregateInputType = {
   eventId?: true
   trackId?: true
   venueId?: true
+  roomId?: true
   title?: true
   description?: true
   sessionType?: true
+  status?: true
+  sortOrder?: true
   roomName?: true
   virtualUrl?: true
+  virtualAccessSecretEncrypted?: true
   startAt?: true
   endAt?: true
   capacity?: true
+  reservedCapacity?: true
+  occupiedCapacity?: true
+  registrationRequired?: true
   allowWaitlist?: true
   requiresTicketTypes?: true
   ceCredits?: true
@@ -270,14 +324,21 @@ export type EventSessionGroupByOutputType = {
   eventId: string
   trackId: string | null
   venueId: string | null
+  roomId: string | null
   title: string
   description: string | null
   sessionType: string
+  status: string
+  sortOrder: number
   roomName: string | null
   virtualUrl: string | null
+  virtualAccessSecretEncrypted: string | null
   startAt: Date
   endAt: Date
   capacity: number | null
+  reservedCapacity: number
+  occupiedCapacity: number
+  registrationRequired: boolean
   allowWaitlist: boolean
   requiresTicketTypes: string[]
   ceCredits: runtime.Decimal | null
@@ -315,14 +376,21 @@ export type EventSessionWhereInput = {
   eventId?: Prisma.UuidFilter<"EventSession"> | string
   trackId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   venueId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
+  roomId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   title?: Prisma.StringFilter<"EventSession"> | string
   description?: Prisma.StringNullableFilter<"EventSession"> | string | null
   sessionType?: Prisma.StringFilter<"EventSession"> | string
+  status?: Prisma.StringFilter<"EventSession"> | string
+  sortOrder?: Prisma.IntFilter<"EventSession"> | number
   roomName?: Prisma.StringNullableFilter<"EventSession"> | string | null
   virtualUrl?: Prisma.StringNullableFilter<"EventSession"> | string | null
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"EventSession"> | string | null
   startAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   endAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   capacity?: Prisma.IntNullableFilter<"EventSession"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  occupiedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  registrationRequired?: Prisma.BoolFilter<"EventSession"> | boolean
   allowWaitlist?: Prisma.BoolFilter<"EventSession"> | boolean
   requiresTicketTypes?: Prisma.StringNullableListFilter<"EventSession">
   ceCredits?: Prisma.DecimalNullableFilter<"EventSession"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -331,6 +399,7 @@ export type EventSessionWhereInput = {
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
   track?: Prisma.XOR<Prisma.EventTrackNullableScalarRelationFilter, Prisma.EventTrackWhereInput> | null
   venue?: Prisma.XOR<Prisma.VenueNullableScalarRelationFilter, Prisma.VenueWhereInput> | null
+  room?: Prisma.XOR<Prisma.VenueRoomNullableScalarRelationFilter, Prisma.VenueRoomWhereInput> | null
   sessionSpeakers?: Prisma.EventSessionSpeakerListRelationFilter
   attendanceLogs?: Prisma.SessionAttendanceLogListRelationFilter
   surveyResponses?: Prisma.SurveyResponseListRelationFilter
@@ -345,14 +414,21 @@ export type EventSessionOrderByWithRelationInput = {
   eventId?: Prisma.SortOrder
   trackId?: Prisma.SortOrderInput | Prisma.SortOrder
   venueId?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionType?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   roomName?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
+  registrationRequired?: Prisma.SortOrder
   allowWaitlist?: Prisma.SortOrder
   requiresTicketTypes?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -361,6 +437,7 @@ export type EventSessionOrderByWithRelationInput = {
   event?: Prisma.EventOrderByWithRelationInput
   track?: Prisma.EventTrackOrderByWithRelationInput
   venue?: Prisma.VenueOrderByWithRelationInput
+  room?: Prisma.VenueRoomOrderByWithRelationInput
   sessionSpeakers?: Prisma.EventSessionSpeakerOrderByRelationAggregateInput
   attendanceLogs?: Prisma.SessionAttendanceLogOrderByRelationAggregateInput
   surveyResponses?: Prisma.SurveyResponseOrderByRelationAggregateInput
@@ -379,14 +456,21 @@ export type EventSessionWhereUniqueInput = Prisma.AtLeast<{
   eventId?: Prisma.UuidFilter<"EventSession"> | string
   trackId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   venueId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
+  roomId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   title?: Prisma.StringFilter<"EventSession"> | string
   description?: Prisma.StringNullableFilter<"EventSession"> | string | null
   sessionType?: Prisma.StringFilter<"EventSession"> | string
+  status?: Prisma.StringFilter<"EventSession"> | string
+  sortOrder?: Prisma.IntFilter<"EventSession"> | number
   roomName?: Prisma.StringNullableFilter<"EventSession"> | string | null
   virtualUrl?: Prisma.StringNullableFilter<"EventSession"> | string | null
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"EventSession"> | string | null
   startAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   endAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   capacity?: Prisma.IntNullableFilter<"EventSession"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  occupiedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  registrationRequired?: Prisma.BoolFilter<"EventSession"> | boolean
   allowWaitlist?: Prisma.BoolFilter<"EventSession"> | boolean
   requiresTicketTypes?: Prisma.StringNullableListFilter<"EventSession">
   ceCredits?: Prisma.DecimalNullableFilter<"EventSession"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -395,6 +479,7 @@ export type EventSessionWhereUniqueInput = Prisma.AtLeast<{
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
   track?: Prisma.XOR<Prisma.EventTrackNullableScalarRelationFilter, Prisma.EventTrackWhereInput> | null
   venue?: Prisma.XOR<Prisma.VenueNullableScalarRelationFilter, Prisma.VenueWhereInput> | null
+  room?: Prisma.XOR<Prisma.VenueRoomNullableScalarRelationFilter, Prisma.VenueRoomWhereInput> | null
   sessionSpeakers?: Prisma.EventSessionSpeakerListRelationFilter
   attendanceLogs?: Prisma.SessionAttendanceLogListRelationFilter
   surveyResponses?: Prisma.SurveyResponseListRelationFilter
@@ -409,14 +494,21 @@ export type EventSessionOrderByWithAggregationInput = {
   eventId?: Prisma.SortOrder
   trackId?: Prisma.SortOrderInput | Prisma.SortOrder
   venueId?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   sessionType?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   roomName?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
+  registrationRequired?: Prisma.SortOrder
   allowWaitlist?: Prisma.SortOrder
   requiresTicketTypes?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -439,14 +531,21 @@ export type EventSessionScalarWhereWithAggregatesInput = {
   eventId?: Prisma.UuidWithAggregatesFilter<"EventSession"> | string
   trackId?: Prisma.UuidNullableWithAggregatesFilter<"EventSession"> | string | null
   venueId?: Prisma.UuidNullableWithAggregatesFilter<"EventSession"> | string | null
+  roomId?: Prisma.UuidNullableWithAggregatesFilter<"EventSession"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"EventSession"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"EventSession"> | string | null
   sessionType?: Prisma.StringWithAggregatesFilter<"EventSession"> | string
+  status?: Prisma.StringWithAggregatesFilter<"EventSession"> | string
+  sortOrder?: Prisma.IntWithAggregatesFilter<"EventSession"> | number
   roomName?: Prisma.StringNullableWithAggregatesFilter<"EventSession"> | string | null
   virtualUrl?: Prisma.StringNullableWithAggregatesFilter<"EventSession"> | string | null
+  virtualAccessSecretEncrypted?: Prisma.StringNullableWithAggregatesFilter<"EventSession"> | string | null
   startAt?: Prisma.DateTimeWithAggregatesFilter<"EventSession"> | Date | string
   endAt?: Prisma.DateTimeWithAggregatesFilter<"EventSession"> | Date | string
   capacity?: Prisma.IntNullableWithAggregatesFilter<"EventSession"> | number | null
+  reservedCapacity?: Prisma.IntWithAggregatesFilter<"EventSession"> | number
+  occupiedCapacity?: Prisma.IntWithAggregatesFilter<"EventSession"> | number
+  registrationRequired?: Prisma.BoolWithAggregatesFilter<"EventSession"> | boolean
   allowWaitlist?: Prisma.BoolWithAggregatesFilter<"EventSession"> | boolean
   requiresTicketTypes?: Prisma.StringNullableListFilter<"EventSession">
   ceCredits?: Prisma.DecimalNullableWithAggregatesFilter<"EventSession"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -460,11 +559,17 @@ export type EventSessionCreateInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -473,6 +578,7 @@ export type EventSessionCreateInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -487,14 +593,21 @@ export type EventSessionUncheckedCreateInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -513,11 +626,17 @@ export type EventSessionUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -526,6 +645,7 @@ export type EventSessionUpdateInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -540,14 +660,21 @@ export type EventSessionUncheckedUpdateInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -567,14 +694,21 @@ export type EventSessionCreateManyInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -588,11 +722,17 @@ export type EventSessionUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -607,14 +747,21 @@ export type EventSessionUncheckedUpdateManyInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -644,14 +791,21 @@ export type EventSessionCountOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   trackId?: Prisma.SortOrder
   venueId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sessionType?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   roomName?: Prisma.SortOrder
   virtualUrl?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
+  registrationRequired?: Prisma.SortOrder
   allowWaitlist?: Prisma.SortOrder
   requiresTicketTypes?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrder
@@ -660,7 +814,10 @@ export type EventSessionCountOrderByAggregateInput = {
 }
 
 export type EventSessionAvgOrderByAggregateInput = {
+  sortOrder?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrder
 }
 
@@ -671,14 +828,21 @@ export type EventSessionMaxOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   trackId?: Prisma.SortOrder
   venueId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sessionType?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   roomName?: Prisma.SortOrder
   virtualUrl?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
+  registrationRequired?: Prisma.SortOrder
   allowWaitlist?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -692,14 +856,21 @@ export type EventSessionMinOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   trackId?: Prisma.SortOrder
   venueId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   sessionType?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   roomName?: Prisma.SortOrder
   virtualUrl?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
   startAt?: Prisma.SortOrder
   endAt?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
+  registrationRequired?: Prisma.SortOrder
   allowWaitlist?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -707,7 +878,10 @@ export type EventSessionMinOrderByAggregateInput = {
 }
 
 export type EventSessionSumOrderByAggregateInput = {
+  sortOrder?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  reservedCapacity?: Prisma.SortOrder
+  occupiedCapacity?: Prisma.SortOrder
   ceCredits?: Prisma.SortOrder
 }
 
@@ -746,6 +920,48 @@ export type EventSessionUncheckedUpdateManyWithoutVenueNestedInput = {
   connect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
   update?: Prisma.EventSessionUpdateWithWhereUniqueWithoutVenueInput | Prisma.EventSessionUpdateWithWhereUniqueWithoutVenueInput[]
   updateMany?: Prisma.EventSessionUpdateManyWithWhereWithoutVenueInput | Prisma.EventSessionUpdateManyWithWhereWithoutVenueInput[]
+  deleteMany?: Prisma.EventSessionScalarWhereInput | Prisma.EventSessionScalarWhereInput[]
+}
+
+export type EventSessionCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput> | Prisma.EventSessionCreateWithoutRoomInput[] | Prisma.EventSessionUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.EventSessionCreateOrConnectWithoutRoomInput | Prisma.EventSessionCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.EventSessionCreateManyRoomInputEnvelope
+  connect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+}
+
+export type EventSessionUncheckedCreateNestedManyWithoutRoomInput = {
+  create?: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput> | Prisma.EventSessionCreateWithoutRoomInput[] | Prisma.EventSessionUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.EventSessionCreateOrConnectWithoutRoomInput | Prisma.EventSessionCreateOrConnectWithoutRoomInput[]
+  createMany?: Prisma.EventSessionCreateManyRoomInputEnvelope
+  connect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+}
+
+export type EventSessionUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput> | Prisma.EventSessionCreateWithoutRoomInput[] | Prisma.EventSessionUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.EventSessionCreateOrConnectWithoutRoomInput | Prisma.EventSessionCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.EventSessionUpsertWithWhereUniqueWithoutRoomInput | Prisma.EventSessionUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.EventSessionCreateManyRoomInputEnvelope
+  set?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  disconnect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  delete?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  connect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  update?: Prisma.EventSessionUpdateWithWhereUniqueWithoutRoomInput | Prisma.EventSessionUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.EventSessionUpdateManyWithWhereWithoutRoomInput | Prisma.EventSessionUpdateManyWithWhereWithoutRoomInput[]
+  deleteMany?: Prisma.EventSessionScalarWhereInput | Prisma.EventSessionScalarWhereInput[]
+}
+
+export type EventSessionUncheckedUpdateManyWithoutRoomNestedInput = {
+  create?: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput> | Prisma.EventSessionCreateWithoutRoomInput[] | Prisma.EventSessionUncheckedCreateWithoutRoomInput[]
+  connectOrCreate?: Prisma.EventSessionCreateOrConnectWithoutRoomInput | Prisma.EventSessionCreateOrConnectWithoutRoomInput[]
+  upsert?: Prisma.EventSessionUpsertWithWhereUniqueWithoutRoomInput | Prisma.EventSessionUpsertWithWhereUniqueWithoutRoomInput[]
+  createMany?: Prisma.EventSessionCreateManyRoomInputEnvelope
+  set?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  disconnect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  delete?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  connect?: Prisma.EventSessionWhereUniqueInput | Prisma.EventSessionWhereUniqueInput[]
+  update?: Prisma.EventSessionUpdateWithWhereUniqueWithoutRoomInput | Prisma.EventSessionUpdateWithWhereUniqueWithoutRoomInput[]
+  updateMany?: Prisma.EventSessionUpdateManyWithWhereWithoutRoomInput | Prisma.EventSessionUpdateManyWithWhereWithoutRoomInput[]
   deleteMany?: Prisma.EventSessionScalarWhereInput | Prisma.EventSessionScalarWhereInput[]
 }
 
@@ -894,11 +1110,17 @@ export type EventSessionCreateWithoutVenueInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -906,6 +1128,7 @@ export type EventSessionCreateWithoutVenueInput = {
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -918,14 +1141,21 @@ export type EventSessionUncheckedCreateWithoutVenueInput = {
   workspaceId: string
   eventId: string
   trackId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -974,19 +1204,116 @@ export type EventSessionScalarWhereInput = {
   eventId?: Prisma.UuidFilter<"EventSession"> | string
   trackId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   venueId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
+  roomId?: Prisma.UuidNullableFilter<"EventSession"> | string | null
   title?: Prisma.StringFilter<"EventSession"> | string
   description?: Prisma.StringNullableFilter<"EventSession"> | string | null
   sessionType?: Prisma.StringFilter<"EventSession"> | string
+  status?: Prisma.StringFilter<"EventSession"> | string
+  sortOrder?: Prisma.IntFilter<"EventSession"> | number
   roomName?: Prisma.StringNullableFilter<"EventSession"> | string | null
   virtualUrl?: Prisma.StringNullableFilter<"EventSession"> | string | null
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"EventSession"> | string | null
   startAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   endAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   capacity?: Prisma.IntNullableFilter<"EventSession"> | number | null
+  reservedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  occupiedCapacity?: Prisma.IntFilter<"EventSession"> | number
+  registrationRequired?: Prisma.BoolFilter<"EventSession"> | boolean
   allowWaitlist?: Prisma.BoolFilter<"EventSession"> | boolean
   requiresTicketTypes?: Prisma.StringNullableListFilter<"EventSession">
   ceCredits?: Prisma.DecimalNullableFilter<"EventSession"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   createdAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventSession"> | Date | string
+}
+
+export type EventSessionCreateWithoutRoomInput = {
+  id?: string
+  workspaceId: string
+  title: string
+  description?: string | null
+  sessionType?: string
+  status?: string
+  sortOrder?: number
+  roomName?: string | null
+  virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
+  allowWaitlist?: boolean
+  requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
+  ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  event: Prisma.EventCreateNestedOneWithoutSessionsInput
+  track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
+  venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
+  attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
+  surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
+  polls?: Prisma.PollCreateNestedManyWithoutSessionInput
+  bookmarks?: Prisma.AttendeeBookmarkCreateNestedManyWithoutSessionInput
+}
+
+export type EventSessionUncheckedCreateWithoutRoomInput = {
+  id?: string
+  workspaceId: string
+  eventId: string
+  trackId?: string | null
+  venueId?: string | null
+  title: string
+  description?: string | null
+  sessionType?: string
+  status?: string
+  sortOrder?: number
+  roomName?: string | null
+  virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
+  allowWaitlist?: boolean
+  requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
+  ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessionSpeakers?: Prisma.EventSessionSpeakerUncheckedCreateNestedManyWithoutSessionInput
+  attendanceLogs?: Prisma.SessionAttendanceLogUncheckedCreateNestedManyWithoutSessionInput
+  surveyResponses?: Prisma.SurveyResponseUncheckedCreateNestedManyWithoutSessionInput
+  polls?: Prisma.PollUncheckedCreateNestedManyWithoutSessionInput
+  bookmarks?: Prisma.AttendeeBookmarkUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type EventSessionCreateOrConnectWithoutRoomInput = {
+  where: Prisma.EventSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput>
+}
+
+export type EventSessionCreateManyRoomInputEnvelope = {
+  data: Prisma.EventSessionCreateManyRoomInput | Prisma.EventSessionCreateManyRoomInput[]
+  skipDuplicates?: boolean
+}
+
+export type EventSessionUpsertWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.EventSessionWhereUniqueInput
+  update: Prisma.XOR<Prisma.EventSessionUpdateWithoutRoomInput, Prisma.EventSessionUncheckedUpdateWithoutRoomInput>
+  create: Prisma.XOR<Prisma.EventSessionCreateWithoutRoomInput, Prisma.EventSessionUncheckedCreateWithoutRoomInput>
+}
+
+export type EventSessionUpdateWithWhereUniqueWithoutRoomInput = {
+  where: Prisma.EventSessionWhereUniqueInput
+  data: Prisma.XOR<Prisma.EventSessionUpdateWithoutRoomInput, Prisma.EventSessionUncheckedUpdateWithoutRoomInput>
+}
+
+export type EventSessionUpdateManyWithWhereWithoutRoomInput = {
+  where: Prisma.EventSessionScalarWhereInput
+  data: Prisma.XOR<Prisma.EventSessionUpdateManyMutationInput, Prisma.EventSessionUncheckedUpdateManyWithoutRoomInput>
 }
 
 export type EventSessionCreateWithoutEventInput = {
@@ -995,11 +1322,17 @@ export type EventSessionCreateWithoutEventInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1007,6 +1340,7 @@ export type EventSessionCreateWithoutEventInput = {
   updatedAt?: Date | string
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -1019,14 +1353,21 @@ export type EventSessionUncheckedCreateWithoutEventInput = {
   workspaceId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1071,11 +1412,17 @@ export type EventSessionCreateWithoutTrackInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1083,6 +1430,7 @@ export type EventSessionCreateWithoutTrackInput = {
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -1095,14 +1443,21 @@ export type EventSessionUncheckedCreateWithoutTrackInput = {
   workspaceId: string
   eventId: string
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1147,11 +1502,17 @@ export type EventSessionCreateWithoutSessionSpeakersInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1160,6 +1521,7 @@ export type EventSessionCreateWithoutSessionSpeakersInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
   polls?: Prisma.PollCreateNestedManyWithoutSessionInput
@@ -1173,14 +1535,21 @@ export type EventSessionUncheckedCreateWithoutSessionSpeakersInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1214,11 +1583,17 @@ export type EventSessionUpdateWithoutSessionSpeakersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1227,6 +1602,7 @@ export type EventSessionUpdateWithoutSessionSpeakersInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
   polls?: Prisma.PollUpdateManyWithoutSessionNestedInput
@@ -1240,14 +1616,21 @@ export type EventSessionUncheckedUpdateWithoutSessionSpeakersInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1265,11 +1648,17 @@ export type EventSessionCreateWithoutSurveyResponsesInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1278,6 +1667,7 @@ export type EventSessionCreateWithoutSurveyResponsesInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   polls?: Prisma.PollCreateNestedManyWithoutSessionInput
@@ -1291,14 +1681,21 @@ export type EventSessionUncheckedCreateWithoutSurveyResponsesInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1332,11 +1729,17 @@ export type EventSessionUpdateWithoutSurveyResponsesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1345,6 +1748,7 @@ export type EventSessionUpdateWithoutSurveyResponsesInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   polls?: Prisma.PollUpdateManyWithoutSessionNestedInput
@@ -1358,14 +1762,21 @@ export type EventSessionUncheckedUpdateWithoutSurveyResponsesInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1383,11 +1794,17 @@ export type EventSessionCreateWithoutPollsInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1396,6 +1813,7 @@ export type EventSessionCreateWithoutPollsInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -1409,14 +1827,21 @@ export type EventSessionUncheckedCreateWithoutPollsInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1450,11 +1875,17 @@ export type EventSessionUpdateWithoutPollsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1463,6 +1894,7 @@ export type EventSessionUpdateWithoutPollsInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -1476,14 +1908,21 @@ export type EventSessionUncheckedUpdateWithoutPollsInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1501,11 +1940,17 @@ export type EventSessionCreateWithoutAttendanceLogsInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1514,6 +1959,7 @@ export type EventSessionCreateWithoutAttendanceLogsInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
   polls?: Prisma.PollCreateNestedManyWithoutSessionInput
@@ -1527,14 +1973,21 @@ export type EventSessionUncheckedCreateWithoutAttendanceLogsInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1568,11 +2021,17 @@ export type EventSessionUpdateWithoutAttendanceLogsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1581,6 +2040,7 @@ export type EventSessionUpdateWithoutAttendanceLogsInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
   polls?: Prisma.PollUpdateManyWithoutSessionNestedInput
@@ -1594,14 +2054,21 @@ export type EventSessionUncheckedUpdateWithoutAttendanceLogsInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1619,11 +2086,17 @@ export type EventSessionCreateWithoutBookmarksInput = {
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1632,6 +2105,7 @@ export type EventSessionCreateWithoutBookmarksInput = {
   event: Prisma.EventCreateNestedOneWithoutSessionsInput
   track?: Prisma.EventTrackCreateNestedOneWithoutSessionsInput
   venue?: Prisma.VenueCreateNestedOneWithoutSessionsInput
+  room?: Prisma.VenueRoomCreateNestedOneWithoutSessionsInput
   sessionSpeakers?: Prisma.EventSessionSpeakerCreateNestedManyWithoutSessionInput
   attendanceLogs?: Prisma.SessionAttendanceLogCreateNestedManyWithoutSessionInput
   surveyResponses?: Prisma.SurveyResponseCreateNestedManyWithoutSessionInput
@@ -1645,14 +2119,21 @@ export type EventSessionUncheckedCreateWithoutBookmarksInput = {
   eventId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1686,11 +2167,17 @@ export type EventSessionUpdateWithoutBookmarksInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1699,6 +2186,7 @@ export type EventSessionUpdateWithoutBookmarksInput = {
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -1712,14 +2200,21 @@ export type EventSessionUncheckedUpdateWithoutBookmarksInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1737,11 +2232,17 @@ export type EventSessionUpdateWithoutVenueInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1749,6 +2250,7 @@ export type EventSessionUpdateWithoutVenueInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -1761,14 +2263,21 @@ export type EventSessionUncheckedUpdateWithoutVenueInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1786,14 +2295,21 @@ export type EventSessionCreateManyVenueInput = {
   workspaceId: string
   eventId: string
   trackId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1806,14 +2322,139 @@ export type EventSessionUncheckedUpdateManyWithoutVenueInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
+  ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EventSessionCreateManyRoomInput = {
+  id?: string
+  workspaceId: string
+  eventId: string
+  trackId?: string | null
+  venueId?: string | null
+  title: string
+  description?: string | null
+  sessionType?: string
+  status?: string
+  sortOrder?: number
+  roomName?: string | null
+  virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
+  allowWaitlist?: boolean
+  requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
+  ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EventSessionUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
+  ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
+  track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
+  venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
+  attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
+  surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
+  polls?: Prisma.PollUpdateManyWithoutSessionNestedInput
+  bookmarks?: Prisma.AttendeeBookmarkUpdateManyWithoutSessionNestedInput
+}
+
+export type EventSessionUncheckedUpdateWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
+  ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessionSpeakers?: Prisma.EventSessionSpeakerUncheckedUpdateManyWithoutSessionNestedInput
+  attendanceLogs?: Prisma.SessionAttendanceLogUncheckedUpdateManyWithoutSessionNestedInput
+  surveyResponses?: Prisma.SurveyResponseUncheckedUpdateManyWithoutSessionNestedInput
+  polls?: Prisma.PollUncheckedUpdateManyWithoutSessionNestedInput
+  bookmarks?: Prisma.AttendeeBookmarkUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type EventSessionUncheckedUpdateManyWithoutRoomInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1827,11 +2468,17 @@ export type EventSessionUpdateWithoutEventInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1839,6 +2486,7 @@ export type EventSessionUpdateWithoutEventInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   track?: Prisma.EventTrackUpdateOneWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -1851,14 +2499,21 @@ export type EventSessionUncheckedUpdateWithoutEventInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1876,14 +2531,21 @@ export type EventSessionCreateManyEventInput = {
   workspaceId: string
   trackId?: string | null
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1896,14 +2558,21 @@ export type EventSessionUncheckedUpdateManyWithoutEventInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   trackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1917,11 +2586,17 @@ export type EventSessionUpdateWithoutTrackInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1929,6 +2604,7 @@ export type EventSessionUpdateWithoutTrackInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSessionsNestedInput
   venue?: Prisma.VenueUpdateOneWithoutSessionsNestedInput
+  room?: Prisma.VenueRoomUpdateOneWithoutSessionsNestedInput
   sessionSpeakers?: Prisma.EventSessionSpeakerUpdateManyWithoutSessionNestedInput
   attendanceLogs?: Prisma.SessionAttendanceLogUpdateManyWithoutSessionNestedInput
   surveyResponses?: Prisma.SurveyResponseUpdateManyWithoutSessionNestedInput
@@ -1941,14 +2617,21 @@ export type EventSessionUncheckedUpdateWithoutTrackInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1966,14 +2649,21 @@ export type EventSessionCreateManyTrackInput = {
   workspaceId: string
   eventId: string
   venueId?: string | null
+  roomId?: string | null
   title: string
   description?: string | null
   sessionType?: string
+  status?: string
+  sortOrder?: number
   roomName?: string | null
   virtualUrl?: string | null
+  virtualAccessSecretEncrypted?: string | null
   startAt: Date | string
   endAt: Date | string
   capacity?: number | null
+  reservedCapacity?: number
+  occupiedCapacity?: number
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: Prisma.EventSessionCreaterequiresTicketTypesInput | string[]
   ceCredits?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1986,14 +2676,21 @@ export type EventSessionUncheckedUpdateManyWithoutTrackInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sessionType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   roomName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  occupiedCapacity?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowWaitlist?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requiresTicketTypes?: Prisma.EventSessionUpdaterequiresTicketTypesInput | string[]
   ceCredits?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2075,14 +2772,21 @@ export type EventSessionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   eventId?: boolean
   trackId?: boolean
   venueId?: boolean
+  roomId?: boolean
   title?: boolean
   description?: boolean
   sessionType?: boolean
+  status?: boolean
+  sortOrder?: boolean
   roomName?: boolean
   virtualUrl?: boolean
+  virtualAccessSecretEncrypted?: boolean
   startAt?: boolean
   endAt?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: boolean
   ceCredits?: boolean
@@ -2091,6 +2795,7 @@ export type EventSessionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
   sessionSpeakers?: boolean | Prisma.EventSession$sessionSpeakersArgs<ExtArgs>
   attendanceLogs?: boolean | Prisma.EventSession$attendanceLogsArgs<ExtArgs>
   surveyResponses?: boolean | Prisma.EventSession$surveyResponsesArgs<ExtArgs>
@@ -2106,14 +2811,21 @@ export type EventSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   eventId?: boolean
   trackId?: boolean
   venueId?: boolean
+  roomId?: boolean
   title?: boolean
   description?: boolean
   sessionType?: boolean
+  status?: boolean
+  sortOrder?: boolean
   roomName?: boolean
   virtualUrl?: boolean
+  virtualAccessSecretEncrypted?: boolean
   startAt?: boolean
   endAt?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: boolean
   ceCredits?: boolean
@@ -2122,6 +2834,7 @@ export type EventSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
 }, ExtArgs["result"]["eventSession"]>
 
 export type EventSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2131,14 +2844,21 @@ export type EventSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   eventId?: boolean
   trackId?: boolean
   venueId?: boolean
+  roomId?: boolean
   title?: boolean
   description?: boolean
   sessionType?: boolean
+  status?: boolean
+  sortOrder?: boolean
   roomName?: boolean
   virtualUrl?: boolean
+  virtualAccessSecretEncrypted?: boolean
   startAt?: boolean
   endAt?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: boolean
   ceCredits?: boolean
@@ -2147,6 +2867,7 @@ export type EventSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
 }, ExtArgs["result"]["eventSession"]>
 
 export type EventSessionSelectScalar = {
@@ -2156,14 +2877,21 @@ export type EventSessionSelectScalar = {
   eventId?: boolean
   trackId?: boolean
   venueId?: boolean
+  roomId?: boolean
   title?: boolean
   description?: boolean
   sessionType?: boolean
+  status?: boolean
+  sortOrder?: boolean
   roomName?: boolean
   virtualUrl?: boolean
+  virtualAccessSecretEncrypted?: boolean
   startAt?: boolean
   endAt?: boolean
   capacity?: boolean
+  reservedCapacity?: boolean
+  occupiedCapacity?: boolean
+  registrationRequired?: boolean
   allowWaitlist?: boolean
   requiresTicketTypes?: boolean
   ceCredits?: boolean
@@ -2171,11 +2899,12 @@ export type EventSessionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EventSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "trackId" | "venueId" | "title" | "description" | "sessionType" | "roomName" | "virtualUrl" | "startAt" | "endAt" | "capacity" | "allowWaitlist" | "requiresTicketTypes" | "ceCredits" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSession"]>
+export type EventSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "trackId" | "venueId" | "roomId" | "title" | "description" | "sessionType" | "status" | "sortOrder" | "roomName" | "virtualUrl" | "virtualAccessSecretEncrypted" | "startAt" | "endAt" | "capacity" | "reservedCapacity" | "occupiedCapacity" | "registrationRequired" | "allowWaitlist" | "requiresTicketTypes" | "ceCredits" | "createdAt" | "updatedAt", ExtArgs["result"]["eventSession"]>
 export type EventSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
   sessionSpeakers?: boolean | Prisma.EventSession$sessionSpeakersArgs<ExtArgs>
   attendanceLogs?: boolean | Prisma.EventSession$attendanceLogsArgs<ExtArgs>
   surveyResponses?: boolean | Prisma.EventSession$surveyResponsesArgs<ExtArgs>
@@ -2187,11 +2916,13 @@ export type EventSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
 }
 export type EventSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   track?: boolean | Prisma.EventSession$trackArgs<ExtArgs>
   venue?: boolean | Prisma.EventSession$venueArgs<ExtArgs>
+  room?: boolean | Prisma.EventSession$roomArgs<ExtArgs>
 }
 
 export type $EventSessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2200,6 +2931,7 @@ export type $EventSessionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     event: Prisma.$EventPayload<ExtArgs>
     track: Prisma.$EventTrackPayload<ExtArgs> | null
     venue: Prisma.$VenuePayload<ExtArgs> | null
+    room: Prisma.$VenueRoomPayload<ExtArgs> | null
     sessionSpeakers: Prisma.$EventSessionSpeakerPayload<ExtArgs>[]
     attendanceLogs: Prisma.$SessionAttendanceLogPayload<ExtArgs>[]
     surveyResponses: Prisma.$SurveyResponsePayload<ExtArgs>[]
@@ -2213,14 +2945,21 @@ export type $EventSessionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     eventId: string
     trackId: string | null
     venueId: string | null
+    roomId: string | null
     title: string
     description: string | null
     sessionType: string
+    status: string
+    sortOrder: number
     roomName: string | null
     virtualUrl: string | null
+    virtualAccessSecretEncrypted: string | null
     startAt: Date
     endAt: Date
     capacity: number | null
+    reservedCapacity: number
+    occupiedCapacity: number
+    registrationRequired: boolean
     allowWaitlist: boolean
     requiresTicketTypes: string[]
     ceCredits: runtime.Decimal | null
@@ -2623,6 +3362,7 @@ export interface Prisma__EventSessionClient<T, Null = never, ExtArgs extends run
   event<T extends Prisma.EventDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventDefaultArgs<ExtArgs>>): Prisma.Prisma__EventClient<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   track<T extends Prisma.EventSession$trackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$trackArgs<ExtArgs>>): Prisma.Prisma__EventTrackClient<runtime.Types.Result.GetResult<Prisma.$EventTrackPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   venue<T extends Prisma.EventSession$venueArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$venueArgs<ExtArgs>>): Prisma.Prisma__VenueClient<runtime.Types.Result.GetResult<Prisma.$VenuePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  room<T extends Prisma.EventSession$roomArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$roomArgs<ExtArgs>>): Prisma.Prisma__VenueRoomClient<runtime.Types.Result.GetResult<Prisma.$VenueRoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessionSpeakers<T extends Prisma.EventSession$sessionSpeakersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$sessionSpeakersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSessionSpeakerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attendanceLogs<T extends Prisma.EventSession$attendanceLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$attendanceLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionAttendanceLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   surveyResponses<T extends Prisma.EventSession$surveyResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventSession$surveyResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SurveyResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2663,14 +3403,21 @@ export interface EventSessionFieldRefs {
   readonly eventId: Prisma.FieldRef<"EventSession", 'String'>
   readonly trackId: Prisma.FieldRef<"EventSession", 'String'>
   readonly venueId: Prisma.FieldRef<"EventSession", 'String'>
+  readonly roomId: Prisma.FieldRef<"EventSession", 'String'>
   readonly title: Prisma.FieldRef<"EventSession", 'String'>
   readonly description: Prisma.FieldRef<"EventSession", 'String'>
   readonly sessionType: Prisma.FieldRef<"EventSession", 'String'>
+  readonly status: Prisma.FieldRef<"EventSession", 'String'>
+  readonly sortOrder: Prisma.FieldRef<"EventSession", 'Int'>
   readonly roomName: Prisma.FieldRef<"EventSession", 'String'>
   readonly virtualUrl: Prisma.FieldRef<"EventSession", 'String'>
+  readonly virtualAccessSecretEncrypted: Prisma.FieldRef<"EventSession", 'String'>
   readonly startAt: Prisma.FieldRef<"EventSession", 'DateTime'>
   readonly endAt: Prisma.FieldRef<"EventSession", 'DateTime'>
   readonly capacity: Prisma.FieldRef<"EventSession", 'Int'>
+  readonly reservedCapacity: Prisma.FieldRef<"EventSession", 'Int'>
+  readonly occupiedCapacity: Prisma.FieldRef<"EventSession", 'Int'>
+  readonly registrationRequired: Prisma.FieldRef<"EventSession", 'Boolean'>
   readonly allowWaitlist: Prisma.FieldRef<"EventSession", 'Boolean'>
   readonly requiresTicketTypes: Prisma.FieldRef<"EventSession", 'String[]'>
   readonly ceCredits: Prisma.FieldRef<"EventSession", 'Decimal'>
@@ -3112,6 +3859,25 @@ export type EventSession$venueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.VenueInclude<ExtArgs> | null
   where?: Prisma.VenueWhereInput
+}
+
+/**
+ * EventSession.room
+ */
+export type EventSession$roomArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VenueRoom
+   */
+  select?: Prisma.VenueRoomSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VenueRoom
+   */
+  omit?: Prisma.VenueRoomOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VenueRoomInclude<ExtArgs> | null
+  where?: Prisma.VenueRoomWhereInput
 }
 
 /**

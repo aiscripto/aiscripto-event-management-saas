@@ -113,6 +113,11 @@ export type TenantLifecycleEvent = Prisma.TenantLifecycleEventModel
  */
 export type Organization = Prisma.OrganizationModel
 /**
+ * Model OrganizationSettings
+ * 
+ */
+export type OrganizationSettings = Prisma.OrganizationSettingsModel
+/**
  * Model Department
  * 
  */
@@ -183,6 +188,11 @@ export type EventCategory = Prisma.EventCategoryModel
  */
 export type Venue = Prisma.VenueModel
 /**
+ * Model VenueRoom
+ * 
+ */
+export type VenueRoom = Prisma.VenueRoomModel
+/**
  * Model Event
  * 
  */
@@ -198,6 +208,11 @@ export type EventCategoryLink = Prisma.EventCategoryLinkModel
  */
 export type EventSetting = Prisma.EventSettingModel
 /**
+ * Model EventRegistrationCategory
+ * 
+ */
+export type EventRegistrationCategory = Prisma.EventRegistrationCategoryModel
+/**
  * Model EventTrack
  * 
  */
@@ -207,6 +222,11 @@ export type EventTrack = Prisma.EventTrackModel
  * 
  */
 export type EventSession = Prisma.EventSessionModel
+/**
+ * Model SpeakerProfile
+ * 
+ */
+export type SpeakerProfile = Prisma.SpeakerProfileModel
 /**
  * Model EventSpeaker
  * 
@@ -302,6 +322,16 @@ export type FormSubmissionRevision = Prisma.FormSubmissionRevisionModel
  * 
  */
 export type FileObject = Prisma.FileObjectModel
+/**
+ * Model FormAccessRule
+ * 
+ */
+export type FormAccessRule = Prisma.FormAccessRuleModel
+/**
+ * Model FormCollaborator
+ * 
+ */
+export type FormCollaborator = Prisma.FormCollaboratorModel
 /**
  * Model Survey
  * 

@@ -44,11 +44,16 @@ export type VenueMinAggregateOutputType = {
   workspaceId: string | null
   venueType: string | null
   name: string | null
+  description: string | null
   geoLat: runtime.Decimal | null
   geoLng: runtime.Decimal | null
   timezone: string | null
   maxCapacity: number | null
+  imageFileId: string | null
   accessibilityNotes: string | null
+  virtualAccessSecretEncrypted: string | null
+  status: string | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,11 +64,16 @@ export type VenueMaxAggregateOutputType = {
   workspaceId: string | null
   venueType: string | null
   name: string | null
+  description: string | null
   geoLat: runtime.Decimal | null
   geoLng: runtime.Decimal | null
   timezone: string | null
   maxCapacity: number | null
+  imageFileId: string | null
   accessibilityNotes: string | null
+  virtualAccessSecretEncrypted: string | null
+  status: string | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,13 +84,19 @@ export type VenueCountAggregateOutputType = {
   workspaceId: number
   venueType: number
   name: number
+  description: number
   addressJson: number
+  contactJson: number
   geoLat: number
   geoLng: number
   timezone: number
   maxCapacity: number
+  imageFileId: number
   accessibilityNotes: number
   virtualPlatformMetaJson: number
+  virtualAccessSecretEncrypted: number
+  status: number
+  archivedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -105,11 +121,16 @@ export type VenueMinAggregateInputType = {
   workspaceId?: true
   venueType?: true
   name?: true
+  description?: true
   geoLat?: true
   geoLng?: true
   timezone?: true
   maxCapacity?: true
+  imageFileId?: true
   accessibilityNotes?: true
+  virtualAccessSecretEncrypted?: true
+  status?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -120,11 +141,16 @@ export type VenueMaxAggregateInputType = {
   workspaceId?: true
   venueType?: true
   name?: true
+  description?: true
   geoLat?: true
   geoLng?: true
   timezone?: true
   maxCapacity?: true
+  imageFileId?: true
   accessibilityNotes?: true
+  virtualAccessSecretEncrypted?: true
+  status?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -135,13 +161,19 @@ export type VenueCountAggregateInputType = {
   workspaceId?: true
   venueType?: true
   name?: true
+  description?: true
   addressJson?: true
+  contactJson?: true
   geoLat?: true
   geoLng?: true
   timezone?: true
   maxCapacity?: true
+  imageFileId?: true
   accessibilityNotes?: true
   virtualPlatformMetaJson?: true
+  virtualAccessSecretEncrypted?: true
+  status?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -239,13 +271,19 @@ export type VenueGroupByOutputType = {
   workspaceId: string
   venueType: string
   name: string
+  description: string | null
   addressJson: runtime.JsonValue
+  contactJson: runtime.JsonValue
   geoLat: runtime.Decimal | null
   geoLng: runtime.Decimal | null
   timezone: string
   maxCapacity: number | null
+  imageFileId: string | null
   accessibilityNotes: string | null
   virtualPlatformMetaJson: runtime.JsonValue
+  virtualAccessSecretEncrypted: string | null
+  status: string
+  archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: VenueCountAggregateOutputType | null
@@ -279,16 +317,23 @@ export type VenueWhereInput = {
   workspaceId?: Prisma.UuidFilter<"Venue"> | string
   venueType?: Prisma.StringFilter<"Venue"> | string
   name?: Prisma.StringFilter<"Venue"> | string
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   addressJson?: Prisma.JsonFilter<"Venue">
+  contactJson?: Prisma.JsonFilter<"Venue">
   geoLat?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFilter<"Venue"> | string
   maxCapacity?: Prisma.IntNullableFilter<"Venue"> | number | null
+  imageFileId?: Prisma.UuidNullableFilter<"Venue"> | string | null
   accessibilityNotes?: Prisma.StringNullableFilter<"Venue"> | string | null
   virtualPlatformMetaJson?: Prisma.JsonFilter<"Venue">
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"Venue"> | string | null
+  status?: Prisma.StringFilter<"Venue"> | string
+  archivedAt?: Prisma.DateTimeNullableFilter<"Venue"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
+  rooms?: Prisma.VenueRoomListRelationFilter
   events?: Prisma.EventListRelationFilter
   sessions?: Prisma.EventSessionListRelationFilter
 }
@@ -299,16 +344,23 @@ export type VenueOrderByWithRelationInput = {
   workspaceId?: Prisma.SortOrder
   venueType?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   addressJson?: Prisma.SortOrder
+  contactJson?: Prisma.SortOrder
   geoLat?: Prisma.SortOrderInput | Prisma.SortOrder
   geoLng?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   accessibilityNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualPlatformMetaJson?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
+  rooms?: Prisma.VenueRoomOrderByRelationAggregateInput
   events?: Prisma.EventOrderByRelationAggregateInput
   sessions?: Prisma.EventSessionOrderByRelationAggregateInput
 }
@@ -323,16 +375,23 @@ export type VenueWhereUniqueInput = Prisma.AtLeast<{
   workspaceId?: Prisma.UuidFilter<"Venue"> | string
   venueType?: Prisma.StringFilter<"Venue"> | string
   name?: Prisma.StringFilter<"Venue"> | string
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   addressJson?: Prisma.JsonFilter<"Venue">
+  contactJson?: Prisma.JsonFilter<"Venue">
   geoLat?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFilter<"Venue"> | string
   maxCapacity?: Prisma.IntNullableFilter<"Venue"> | number | null
+  imageFileId?: Prisma.UuidNullableFilter<"Venue"> | string | null
   accessibilityNotes?: Prisma.StringNullableFilter<"Venue"> | string | null
   virtualPlatformMetaJson?: Prisma.JsonFilter<"Venue">
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"Venue"> | string | null
+  status?: Prisma.StringFilter<"Venue"> | string
+  archivedAt?: Prisma.DateTimeNullableFilter<"Venue"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
+  rooms?: Prisma.VenueRoomListRelationFilter
   events?: Prisma.EventListRelationFilter
   sessions?: Prisma.EventSessionListRelationFilter
 }, "id" | "tenantId_id" | "tenantId_workspaceId_slug">
@@ -343,13 +402,19 @@ export type VenueOrderByWithAggregationInput = {
   workspaceId?: Prisma.SortOrder
   venueType?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   addressJson?: Prisma.SortOrder
+  contactJson?: Prisma.SortOrder
   geoLat?: Prisma.SortOrderInput | Prisma.SortOrder
   geoLng?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   accessibilityNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   virtualPlatformMetaJson?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.VenueCountOrderByAggregateInput
@@ -368,13 +433,19 @@ export type VenueScalarWhereWithAggregatesInput = {
   workspaceId?: Prisma.UuidWithAggregatesFilter<"Venue"> | string
   venueType?: Prisma.StringWithAggregatesFilter<"Venue"> | string
   name?: Prisma.StringWithAggregatesFilter<"Venue"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
   addressJson?: Prisma.JsonWithAggregatesFilter<"Venue">
+  contactJson?: Prisma.JsonWithAggregatesFilter<"Venue">
   geoLat?: Prisma.DecimalNullableWithAggregatesFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.DecimalNullableWithAggregatesFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringWithAggregatesFilter<"Venue"> | string
   maxCapacity?: Prisma.IntNullableWithAggregatesFilter<"Venue"> | number | null
+  imageFileId?: Prisma.UuidNullableWithAggregatesFilter<"Venue"> | string | null
   accessibilityNotes?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
   virtualPlatformMetaJson?: Prisma.JsonWithAggregatesFilter<"Venue">
+  virtualAccessSecretEncrypted?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
+  status?: Prisma.StringWithAggregatesFilter<"Venue"> | string
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Venue"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Venue"> | Date | string
 }
@@ -383,16 +454,23 @@ export type VenueUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutVenuesNestedInput
+  rooms?: Prisma.VenueRoomUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutVenueNestedInput
 }
@@ -403,15 +481,22 @@ export type VenueUncheckedUpdateInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.VenueRoomUncheckedUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutVenueNestedInput
 }
@@ -420,13 +505,19 @@ export type VenueUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,13 +528,19 @@ export type VenueUncheckedUpdateManyInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,13 +566,19 @@ export type VenueCountOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   venueType?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   addressJson?: Prisma.SortOrder
+  contactJson?: Prisma.SortOrder
   geoLat?: Prisma.SortOrder
   geoLng?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrder
+  imageFileId?: Prisma.SortOrder
   accessibilityNotes?: Prisma.SortOrder
   virtualPlatformMetaJson?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -492,11 +595,16 @@ export type VenueMaxOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   venueType?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   geoLat?: Prisma.SortOrder
   geoLng?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrder
+  imageFileId?: Prisma.SortOrder
   accessibilityNotes?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -507,11 +615,16 @@ export type VenueMinOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   venueType?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   geoLat?: Prisma.SortOrder
   geoLng?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrder
+  imageFileId?: Prisma.SortOrder
   accessibilityNotes?: Prisma.SortOrder
+  virtualAccessSecretEncrypted?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -520,6 +633,11 @@ export type VenueSumOrderByAggregateInput = {
   geoLat?: Prisma.SortOrder
   geoLng?: Prisma.SortOrder
   maxCapacity?: Prisma.SortOrder
+}
+
+export type VenueScalarRelationFilter = {
+  is?: Prisma.VenueWhereInput
+  isNot?: Prisma.VenueWhereInput
 }
 
 export type VenueNullableScalarRelationFilter = {
@@ -553,6 +671,15 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type VenueCreateNestedOneWithoutRoomsInput = {
+  connect?: Prisma.VenueWhereUniqueInput
+}
+
+export type VenueUpdateOneRequiredWithoutRoomsNestedInput = {
+  connect?: Prisma.VenueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutRoomsInput, Prisma.VenueUpdateWithoutRoomsInput>, Prisma.VenueUncheckedUpdateWithoutRoomsInput>
 }
 
 export type VenueUpdateOneWithoutEventsNestedInput = {
@@ -592,15 +719,75 @@ export type VenueScalarWhereInput = {
   workspaceId?: Prisma.UuidFilter<"Venue"> | string
   venueType?: Prisma.StringFilter<"Venue"> | string
   name?: Prisma.StringFilter<"Venue"> | string
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   addressJson?: Prisma.JsonFilter<"Venue">
+  contactJson?: Prisma.JsonFilter<"Venue">
   geoLat?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.DecimalNullableFilter<"Venue"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFilter<"Venue"> | string
   maxCapacity?: Prisma.IntNullableFilter<"Venue"> | number | null
+  imageFileId?: Prisma.UuidNullableFilter<"Venue"> | string | null
   accessibilityNotes?: Prisma.StringNullableFilter<"Venue"> | string | null
   virtualPlatformMetaJson?: Prisma.JsonFilter<"Venue">
+  virtualAccessSecretEncrypted?: Prisma.StringNullableFilter<"Venue"> | string | null
+  status?: Prisma.StringFilter<"Venue"> | string
+  archivedAt?: Prisma.DateTimeNullableFilter<"Venue"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
+}
+
+export type VenueUpdateToOneWithWhereWithoutRoomsInput = {
+  where?: Prisma.VenueWhereInput
+  data: Prisma.XOR<Prisma.VenueUpdateWithoutRoomsInput, Prisma.VenueUncheckedUpdateWithoutRoomsInput>
+}
+
+export type VenueUpdateWithoutRoomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  venueType?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutVenuesNestedInput
+  events?: Prisma.EventUpdateManyWithoutVenueNestedInput
+  sessions?: Prisma.EventSessionUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueUncheckedUpdateWithoutRoomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  venueType?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  events?: Prisma.EventUncheckedUpdateManyWithoutVenueNestedInput
+  sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUpdateToOneWithWhereWithoutEventsInput = {
@@ -612,16 +799,23 @@ export type VenueUpdateWithoutEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutVenuesNestedInput
+  rooms?: Prisma.VenueRoomUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutVenueNestedInput
 }
 
@@ -631,15 +825,22 @@ export type VenueUncheckedUpdateWithoutEventsInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.VenueRoomUncheckedUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutVenueNestedInput
 }
 
@@ -652,16 +853,23 @@ export type VenueUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutVenuesNestedInput
+  rooms?: Prisma.VenueRoomUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUpdateManyWithoutVenueNestedInput
 }
 
@@ -671,15 +879,22 @@ export type VenueUncheckedUpdateWithoutSessionsInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.VenueRoomUncheckedUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutVenueNestedInput
 }
 
@@ -687,15 +902,22 @@ export type VenueUpdateWithoutWorkspaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.VenueRoomUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutVenueNestedInput
 }
@@ -704,15 +926,22 @@ export type VenueUncheckedUpdateWithoutWorkspaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.VenueRoomUncheckedUpdateManyWithoutVenueNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutVenueNestedInput
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutVenueNestedInput
 }
@@ -721,13 +950,19 @@ export type VenueUncheckedUpdateManyWithoutWorkspaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   venueType?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   addressJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contactJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   geoLat?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   geoLng?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   maxCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imageFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accessibilityNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   virtualPlatformMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  virtualAccessSecretEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -738,11 +973,13 @@ export type VenueUncheckedUpdateManyWithoutWorkspaceInput = {
  */
 
 export type VenueCountOutputType = {
+  rooms: number
   events: number
   sessions: number
 }
 
 export type VenueCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  rooms?: boolean | VenueCountOutputTypeCountRoomsArgs
   events?: boolean | VenueCountOutputTypeCountEventsArgs
   sessions?: boolean | VenueCountOutputTypeCountSessionsArgs
 }
@@ -755,6 +992,13 @@ export type VenueCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
    * Select specific fields to fetch from the VenueCountOutputType
    */
   select?: Prisma.VenueCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeCountRoomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VenueRoomWhereInput
 }
 
 /**
@@ -778,16 +1022,23 @@ export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   workspaceId?: boolean
   venueType?: boolean
   name?: boolean
+  description?: boolean
   addressJson?: boolean
+  contactJson?: boolean
   geoLat?: boolean
   geoLng?: boolean
   timezone?: boolean
   maxCapacity?: boolean
+  imageFileId?: boolean
   accessibilityNotes?: boolean
   virtualPlatformMetaJson?: boolean
+  virtualAccessSecretEncrypted?: boolean
+  status?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
+  rooms?: boolean | Prisma.Venue$roomsArgs<ExtArgs>
   events?: boolean | Prisma.Venue$eventsArgs<ExtArgs>
   sessions?: boolean | Prisma.Venue$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
@@ -800,13 +1051,19 @@ export type VenueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   workspaceId?: boolean
   venueType?: boolean
   name?: boolean
+  description?: boolean
   addressJson?: boolean
+  contactJson?: boolean
   geoLat?: boolean
   geoLng?: boolean
   timezone?: boolean
   maxCapacity?: boolean
+  imageFileId?: boolean
   accessibilityNotes?: boolean
   virtualPlatformMetaJson?: boolean
+  virtualAccessSecretEncrypted?: boolean
+  status?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
@@ -818,20 +1075,27 @@ export type VenueSelectScalar = {
   workspaceId?: boolean
   venueType?: boolean
   name?: boolean
+  description?: boolean
   addressJson?: boolean
+  contactJson?: boolean
   geoLat?: boolean
   geoLng?: boolean
   timezone?: boolean
   maxCapacity?: boolean
+  imageFileId?: boolean
   accessibilityNotes?: boolean
   virtualPlatformMetaJson?: boolean
+  virtualAccessSecretEncrypted?: boolean
+  status?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "venueType" | "name" | "addressJson" | "geoLat" | "geoLng" | "timezone" | "maxCapacity" | "accessibilityNotes" | "virtualPlatformMetaJson" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
+export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "venueType" | "name" | "description" | "addressJson" | "contactJson" | "geoLat" | "geoLng" | "timezone" | "maxCapacity" | "imageFileId" | "accessibilityNotes" | "virtualPlatformMetaJson" | "virtualAccessSecretEncrypted" | "status" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
 export type VenueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
+  rooms?: boolean | Prisma.Venue$roomsArgs<ExtArgs>
   events?: boolean | Prisma.Venue$eventsArgs<ExtArgs>
   sessions?: boolean | Prisma.Venue$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
@@ -844,6 +1108,7 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Venue"
   objects: {
     workspace: Prisma.$WorkspacePayload<ExtArgs>
+    rooms: Prisma.$VenueRoomPayload<ExtArgs>[]
     events: Prisma.$EventPayload<ExtArgs>[]
     sessions: Prisma.$EventSessionPayload<ExtArgs>[]
   }
@@ -853,13 +1118,19 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     workspaceId: string
     venueType: string
     name: string
+    description: string | null
     addressJson: runtime.JsonValue
+    contactJson: runtime.JsonValue
     geoLat: runtime.Decimal | null
     geoLng: runtime.Decimal | null
     timezone: string
     maxCapacity: number | null
+    imageFileId: string | null
     accessibilityNotes: string | null
     virtualPlatformMetaJson: runtime.JsonValue
+    virtualAccessSecretEncrypted: string | null
+    status: string
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["venue"]>
@@ -1186,6 +1457,7 @@ readonly fields: VenueFieldRefs;
 export interface Prisma__VenueClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   workspace<T extends Prisma.WorkspaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkspaceDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  rooms<T extends Prisma.Venue$roomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$roomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenueRoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.Venue$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.Venue$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1222,13 +1494,19 @@ export interface VenueFieldRefs {
   readonly workspaceId: Prisma.FieldRef<"Venue", 'String'>
   readonly venueType: Prisma.FieldRef<"Venue", 'String'>
   readonly name: Prisma.FieldRef<"Venue", 'String'>
+  readonly description: Prisma.FieldRef<"Venue", 'String'>
   readonly addressJson: Prisma.FieldRef<"Venue", 'Json'>
+  readonly contactJson: Prisma.FieldRef<"Venue", 'Json'>
   readonly geoLat: Prisma.FieldRef<"Venue", 'Decimal'>
   readonly geoLng: Prisma.FieldRef<"Venue", 'Decimal'>
   readonly timezone: Prisma.FieldRef<"Venue", 'String'>
   readonly maxCapacity: Prisma.FieldRef<"Venue", 'Int'>
+  readonly imageFileId: Prisma.FieldRef<"Venue", 'String'>
   readonly accessibilityNotes: Prisma.FieldRef<"Venue", 'String'>
   readonly virtualPlatformMetaJson: Prisma.FieldRef<"Venue", 'Json'>
+  readonly virtualAccessSecretEncrypted: Prisma.FieldRef<"Venue", 'String'>
+  readonly status: Prisma.FieldRef<"Venue", 'String'>
+  readonly archivedAt: Prisma.FieldRef<"Venue", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Venue", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Venue", 'DateTime'>
 }
@@ -1543,6 +1821,30 @@ export type VenueDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Venues to delete.
    */
   limit?: number
+}
+
+/**
+ * Venue.rooms
+ */
+export type Venue$roomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VenueRoom
+   */
+  select?: Prisma.VenueRoomSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VenueRoom
+   */
+  omit?: Prisma.VenueRoomOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VenueRoomInclude<ExtArgs> | null
+  where?: Prisma.VenueRoomWhereInput
+  orderBy?: Prisma.VenueRoomOrderByWithRelationInput | Prisma.VenueRoomOrderByWithRelationInput[]
+  cursor?: Prisma.VenueRoomWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VenueRoomScalarFieldEnum | Prisma.VenueRoomScalarFieldEnum[]
 }
 
 /**

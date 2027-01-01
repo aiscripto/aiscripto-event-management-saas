@@ -101,9 +101,11 @@ model FormSection {
   parentSectionId String? @map("parent_section_id") @db.Uuid
   sectionKey      String  @map("section_key") @db.VarChar(80)
   title           String  @default("") @db.VarChar(200)
+  description     String? @db.VarChar(1000)
   sectionType     String  @default("PAGE") @map("section_type") @db.VarChar(24)
   pageIndex       Int     @default(0) @map("page_index")
   sortOrder       Int     @default(0) @map("sort_order")
+  layoutJson      Json    @default("{}") @map("layout_jsonb") @db.JsonB
 
   form     Form          @relation(fields: [tenantId, formId], references: [tenantId, id], onDelete: Cascade)
   parent   FormSection?  @relation("SectionTree", fields: [tenantId, parentSectionId], references: [tenantId, id], onDelete: Cascade)

@@ -40,9 +40,12 @@ export type EventTrackMinAggregateOutputType = {
   workspaceId: string | null
   eventId: string | null
   name: string | null
+  description: string | null
   colorHex: string | null
+  status: string | null
   sortOrder: number | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type EventTrackMaxAggregateOutputType = {
@@ -51,9 +54,12 @@ export type EventTrackMaxAggregateOutputType = {
   workspaceId: string | null
   eventId: string | null
   name: string | null
+  description: string | null
   colorHex: string | null
+  status: string | null
   sortOrder: number | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type EventTrackCountAggregateOutputType = {
@@ -62,9 +68,12 @@ export type EventTrackCountAggregateOutputType = {
   workspaceId: number
   eventId: number
   name: number
+  description: number
   colorHex: number
+  status: number
   sortOrder: number
   createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -83,9 +92,12 @@ export type EventTrackMinAggregateInputType = {
   workspaceId?: true
   eventId?: true
   name?: true
+  description?: true
   colorHex?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type EventTrackMaxAggregateInputType = {
@@ -94,9 +106,12 @@ export type EventTrackMaxAggregateInputType = {
   workspaceId?: true
   eventId?: true
   name?: true
+  description?: true
   colorHex?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type EventTrackCountAggregateInputType = {
@@ -105,9 +120,12 @@ export type EventTrackCountAggregateInputType = {
   workspaceId?: true
   eventId?: true
   name?: true
+  description?: true
   colorHex?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -203,9 +221,12 @@ export type EventTrackGroupByOutputType = {
   workspaceId: string
   eventId: string
   name: string
+  description: string | null
   colorHex: string | null
+  status: string
   sortOrder: number
   createdAt: Date
+  updatedAt: Date
   _count: EventTrackCountAggregateOutputType | null
   _avg: EventTrackAvgAggregateOutputType | null
   _sum: EventTrackSumAggregateOutputType | null
@@ -237,9 +258,12 @@ export type EventTrackWhereInput = {
   workspaceId?: Prisma.UuidFilter<"EventTrack"> | string
   eventId?: Prisma.UuidFilter<"EventTrack"> | string
   name?: Prisma.StringFilter<"EventTrack"> | string
+  description?: Prisma.StringNullableFilter<"EventTrack"> | string | null
   colorHex?: Prisma.StringNullableFilter<"EventTrack"> | string | null
+  status?: Prisma.StringFilter<"EventTrack"> | string
   sortOrder?: Prisma.IntFilter<"EventTrack"> | number
   createdAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
   sessions?: Prisma.EventSessionListRelationFilter
 }
@@ -250,9 +274,12 @@ export type EventTrackOrderByWithRelationInput = {
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   colorHex?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
   sessions?: Prisma.EventSessionOrderByRelationAggregateInput
 }
@@ -267,9 +294,12 @@ export type EventTrackWhereUniqueInput = Prisma.AtLeast<{
   workspaceId?: Prisma.UuidFilter<"EventTrack"> | string
   eventId?: Prisma.UuidFilter<"EventTrack"> | string
   name?: Prisma.StringFilter<"EventTrack"> | string
+  description?: Prisma.StringNullableFilter<"EventTrack"> | string | null
   colorHex?: Prisma.StringNullableFilter<"EventTrack"> | string | null
+  status?: Prisma.StringFilter<"EventTrack"> | string
   sortOrder?: Prisma.IntFilter<"EventTrack"> | number
   createdAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
   sessions?: Prisma.EventSessionListRelationFilter
 }, "id" | "tenantId_id" | "eventId_slug">
@@ -280,9 +310,12 @@ export type EventTrackOrderByWithAggregationInput = {
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   colorHex?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.EventTrackCountOrderByAggregateInput
   _avg?: Prisma.EventTrackAvgOrderByAggregateInput
   _max?: Prisma.EventTrackMaxOrderByAggregateInput
@@ -299,18 +332,24 @@ export type EventTrackScalarWhereWithAggregatesInput = {
   workspaceId?: Prisma.UuidWithAggregatesFilter<"EventTrack"> | string
   eventId?: Prisma.UuidWithAggregatesFilter<"EventTrack"> | string
   name?: Prisma.StringWithAggregatesFilter<"EventTrack"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"EventTrack"> | string | null
   colorHex?: Prisma.StringNullableWithAggregatesFilter<"EventTrack"> | string | null
+  status?: Prisma.StringWithAggregatesFilter<"EventTrack"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"EventTrack"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EventTrack"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EventTrack"> | Date | string
 }
 
 export type EventTrackUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutTracksNestedInput
   sessions?: Prisma.EventSessionUpdateManyWithoutTrackNestedInput
 }
@@ -321,9 +360,12 @@ export type EventTrackUncheckedUpdateInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutTrackNestedInput
 }
 
@@ -331,9 +373,12 @@ export type EventTrackUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EventTrackUncheckedUpdateManyInput = {
@@ -342,9 +387,12 @@ export type EventTrackUncheckedUpdateManyInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EventTrackListRelationFilter = {
@@ -368,9 +416,12 @@ export type EventTrackCountOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   colorHex?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EventTrackAvgOrderByAggregateInput = {
@@ -383,9 +434,12 @@ export type EventTrackMaxOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   colorHex?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EventTrackMinOrderByAggregateInput = {
@@ -394,9 +448,12 @@ export type EventTrackMinOrderByAggregateInput = {
   workspaceId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   colorHex?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type EventTrackSumOrderByAggregateInput = {
@@ -458,9 +515,12 @@ export type EventTrackScalarWhereInput = {
   workspaceId?: Prisma.UuidFilter<"EventTrack"> | string
   eventId?: Prisma.UuidFilter<"EventTrack"> | string
   name?: Prisma.StringFilter<"EventTrack"> | string
+  description?: Prisma.StringNullableFilter<"EventTrack"> | string | null
   colorHex?: Prisma.StringNullableFilter<"EventTrack"> | string | null
+  status?: Prisma.StringFilter<"EventTrack"> | string
   sortOrder?: Prisma.IntFilter<"EventTrack"> | number
   createdAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EventTrack"> | Date | string
 }
 
 export type EventTrackUpdateToOneWithWhereWithoutSessionsInput = {
@@ -472,9 +532,12 @@ export type EventTrackUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutTracksNestedInput
 }
 
@@ -484,18 +547,24 @@ export type EventTrackUncheckedUpdateWithoutSessionsInput = {
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EventTrackUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.EventSessionUpdateManyWithoutTrackNestedInput
 }
 
@@ -503,9 +572,12 @@ export type EventTrackUncheckedUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.EventSessionUncheckedUpdateManyWithoutTrackNestedInput
 }
 
@@ -513,9 +585,12 @@ export type EventTrackUncheckedUpdateManyWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   colorHex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -555,9 +630,12 @@ export type EventTrackSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   workspaceId?: boolean
   eventId?: boolean
   name?: boolean
+  description?: boolean
   colorHex?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.EventTrack$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.EventTrackCountOutputTypeDefaultArgs<ExtArgs>
@@ -570,9 +648,12 @@ export type EventTrackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   workspaceId?: boolean
   eventId?: boolean
   name?: boolean
+  description?: boolean
   colorHex?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventTrack"]>
 
@@ -582,12 +663,15 @@ export type EventTrackSelectScalar = {
   workspaceId?: boolean
   eventId?: boolean
   name?: boolean
+  description?: boolean
   colorHex?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type EventTrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "name" | "colorHex" | "sortOrder" | "createdAt", ExtArgs["result"]["eventTrack"]>
+export type EventTrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "name" | "description" | "colorHex" | "status" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["eventTrack"]>
 export type EventTrackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.EventTrack$sessionsArgs<ExtArgs>
@@ -609,9 +693,12 @@ export type $EventTrackPayload<ExtArgs extends runtime.Types.Extensions.Internal
     workspaceId: string
     eventId: string
     name: string
+    description: string | null
     colorHex: string | null
+    status: string
     sortOrder: number
     createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["eventTrack"]>
   composites: {}
 }
@@ -971,9 +1058,12 @@ export interface EventTrackFieldRefs {
   readonly workspaceId: Prisma.FieldRef<"EventTrack", 'String'>
   readonly eventId: Prisma.FieldRef<"EventTrack", 'String'>
   readonly name: Prisma.FieldRef<"EventTrack", 'String'>
+  readonly description: Prisma.FieldRef<"EventTrack", 'String'>
   readonly colorHex: Prisma.FieldRef<"EventTrack", 'String'>
+  readonly status: Prisma.FieldRef<"EventTrack", 'String'>
   readonly sortOrder: Prisma.FieldRef<"EventTrack", 'Int'>
   readonly createdAt: Prisma.FieldRef<"EventTrack", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"EventTrack", 'DateTime'>
 }
     
 

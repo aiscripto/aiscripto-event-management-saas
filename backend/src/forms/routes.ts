@@ -356,3 +356,21 @@ export function registerFormRoutes(
 
   app.use('/api/v1/tenants/current/forms', router);
 }
+
+export function registerPublicFormRoutes(app: Express, formService: FormService): void {
+  const router = Router();
+  router.get(
+    '/:orgSlug/:formSlug',
+    asyncHandler(async (req, res: Response) => {
+      const orgSlug = String(req.params['orgSlug'] ?? '').trim();
+      const formSlug = String(req.params['formSlug'] ?? '').trim();
+      const result = await formService.getPublicFormBySlug(orgSlug, formSlug);
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+      res.status(200).json({
+        data: result,
+        meta: { correlationId: (req as AuthenticatedRequest).correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+  app.use('/api/v1/public/forms', router);
+}

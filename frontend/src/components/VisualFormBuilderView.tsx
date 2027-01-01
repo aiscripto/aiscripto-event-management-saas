@@ -8,7 +8,11 @@ import {
   ArrowLeft,
   ArrowUp,
   Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Copy,
+  ExternalLink,
   Eye,
   GripVertical,
   Loader2,
@@ -32,14 +36,21 @@ import {
 } from '@/lib/form-registry';
 import { FormFieldPreview } from '@/components/FormFieldPreview';
 import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
+import {
+  PublicFormRenderer,
+  type FormLayoutSettings,
+  type RenderSection,
+} from '@/components/PublicFormRenderer';
 
 interface BuilderSection {
   sectionKey: string;
   parentSectionKey: string | null;
   title: string;
+  description?: string | null;
   sectionType: 'PAGE' | 'SECTION';
   pageIndex: number;
   sortOrder: number;
+  layout?: RenderSection['layout'];
 }
 
 interface BuilderSnapshot {
@@ -47,6 +58,7 @@ interface BuilderSnapshot {
   description: string;
   formKind: string;
   visibility: string;
+  settings: FormLayoutSettings;
   sections: BuilderSection[];
   fields: BuilderField[];
 }
@@ -61,7 +73,9 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [statusBadge, setStatusBadge] = useState<string>('DRAFT');
+  const [formSlug, setFormSlug] = useState<string>('');
   const [lockVersion, setLockVersion] = useState<number>(1);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -73,6 +87,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
     description: '',
     formKind: 'CLASSIC',
     visibility: 'PUBLIC',
+    settings: {},
     sections: [],
     fields: [],
   });
@@ -103,9 +118,11 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         sectionKey: string;
         parentSectionId: string | null;
         title: string;
+        description?: string | null;
         sectionType: 'PAGE' | 'SECTION';
         pageIndex: number;
         sortOrder: number;
+        layout?: RenderSection['layout'];
       }>;
       const secKeyById = new Map(rawSections.map((s) => [s.id, s.sectionKey]));
 
@@ -113,9 +130,11 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         sectionKey: s.sectionKey,
         parentSectionKey: s.parentSectionId ? secKeyById.get(s.parentSectionId) ?? null : null,
         title: s.title,
+        description: s.description ?? null,
         sectionType: s.sectionType,
         pageIndex: s.pageIndex,
         sortOrder: s.sortOrder,
+        layout: s.layout ?? {},
       }));
 
       if (sections.length === 0) {
@@ -123,9 +142,11 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           sectionKey: 'page-1',
           parentSectionKey: null,
           title: 'Page 1',
+          description: null,
           sectionType: 'PAGE',
           pageIndex: 0,
           sortOrder: 0,
+          layout: {},
         });
       }
 
@@ -162,10 +183,12 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         description: form.description ?? '',
         formKind: form.formKind,
         visibility: form.visibility,
+        settings: (form.settingsJson ?? {}) as FormLayoutSettings,
         sections,
         fields,
       };
       setDraft(initial);
+      setFormSlug(form.slug ?? '');
       setLockVersion(Number(form.lockVersion ?? 1));
       setStatusBadge(form.status);
       setHistoryPast([]);
@@ -251,6 +274,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
             description: snapshotToSave.description.trim() || null,
             formKind: snapshotToSave.formKind,
             visibility: snapshotToSave.visibility,
+            settings: snapshotToSave.settings,
             lockVersion: currentLock,
           }),
         });
@@ -404,6 +428,197 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
     }));
     setSelectedFieldKey(newKey);
     setSelectedSectionKey(null);
+  }
+
+  function movePage(pageKey: string, dir: -1 | 1) {
+    commitChange((prev) => {
+      const orderedPages = prev.sections
+        .filter((s) => s.sectionType === 'PAGE')
+        .sort((a, b) => a.pageIndex - b.pageIndex);
+      const idx = orderedPages.findIndex((p) => p.sectionKey === pageKey);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= orderedPages.length) return prev;
+      const swapped = [...orderedPages];
+      const [item] = swapped.splice(idx, 1);
+      swapped.splice(target, 0, item!);
+      const newIndexByKey = new Map(swapped.map((p, i) => [p.sectionKey, i]));
+      const nextSections = prev.sections.map((s) => {
+        if (s.sectionType === 'PAGE') {
+          const pIdx = newIndexByKey.get(s.sectionKey) ?? s.pageIndex;
+          return { ...s, pageIndex: pIdx, sortOrder: pIdx };
+        }
+        const parentIdx = s.parentSectionKey ? newIndexByKey.get(s.parentSectionKey) : undefined;
+        return parentIdx !== undefined ? { ...s, pageIndex: parentIdx } : s;
+      });
+      return { ...prev, sections: nextSections };
+    });
+    setActivePageIndex((i) => Math.max(0, Math.min(pages.length - 1, i + dir)));
+  }
+
+  function duplicatePage(pageKey: string) {
+    commitChange((prev) => {
+      const srcPage = prev.sections.find((s) => s.sectionKey === pageKey);
+      if (!srcPage) return prev;
+      const existingSecKeys = prev.sections.map((s) => s.sectionKey);
+      const newPageKey = generateUniqueKey('page', existingSecKeys);
+      const nextPageIdx = prev.sections.filter((s) => s.sectionType === 'PAGE').length;
+      const newPage: BuilderSection = {
+        ...srcPage,
+        sectionKey: newPageKey,
+        title: `${srcPage.title} (Copy)`,
+        pageIndex: nextPageIdx,
+        sortOrder: prev.sections.length,
+      };
+      const childSections = prev.sections.filter(
+        (s) => s.sectionType === 'SECTION' && s.parentSectionKey === pageKey
+      );
+      const secMap = new Map<string, string>([[pageKey, newPageKey]]);
+      const clonedSections: BuilderSection[] = [newPage];
+      for (const cs of childSections) {
+        const ck = generateUniqueKey('section', [...existingSecKeys, ...clonedSections.map((x) => x.sectionKey)]);
+        secMap.set(cs.sectionKey, ck);
+        clonedSections.push({
+          ...cs,
+          sectionKey: ck,
+          parentSectionKey: newPageKey,
+          pageIndex: nextPageIdx,
+          sortOrder: prev.sections.length + clonedSections.length,
+        });
+      }
+      const existingFldKeys = prev.fields.map((f) => f.fieldKey);
+      const clonedFields: BuilderField[] = [];
+      for (const fld of prev.fields) {
+        if (fld.sectionKey && secMap.has(fld.sectionKey)) {
+          const fk = generateUniqueKey(fld.fieldType.toLowerCase(), [
+            ...existingFldKeys,
+            ...clonedFields.map((x) => x.fieldKey),
+          ]);
+          clonedFields.push({
+            ...fld,
+            fieldKey: fk,
+            sectionKey: secMap.get(fld.sectionKey) ?? newPageKey,
+            sortOrder: prev.fields.length + clonedFields.length,
+          });
+        }
+      }
+      return {
+        ...prev,
+        sections: [...prev.sections, ...clonedSections],
+        fields: [...prev.fields, ...clonedFields],
+      };
+    });
+  }
+
+  function deletePage(pageKey: string) {
+    if (pages.length <= 1) return;
+    commitChange((prev) => {
+      const removedChildKeys = new Set(
+        prev.sections
+          .filter((s) => s.sectionType === 'SECTION' && s.parentSectionKey === pageKey)
+          .map((s) => s.sectionKey)
+      );
+      removedChildKeys.add(pageKey);
+      const remainingPages = prev.sections
+        .filter((s) => s.sectionType === 'PAGE' && s.sectionKey !== pageKey)
+        .sort((a, b) => a.pageIndex - b.pageIndex);
+      const idxMap = new Map(remainingPages.map((p, i) => [p.sectionKey, i]));
+      const nextSections = prev.sections
+        .filter((s) => !removedChildKeys.has(s.sectionKey))
+        .map((s) => {
+          if (s.sectionType === 'PAGE') {
+            return { ...s, pageIndex: idxMap.get(s.sectionKey) ?? 0 };
+          }
+          return {
+            ...s,
+            pageIndex: s.parentSectionKey ? idxMap.get(s.parentSectionKey) ?? s.pageIndex : s.pageIndex,
+          };
+        });
+      return {
+        ...prev,
+        sections: nextSections,
+        fields: prev.fields.filter((f) => !f.sectionKey || !removedChildKeys.has(f.sectionKey)),
+      };
+    });
+    setActivePageIndex((idx) => Math.max(0, idx - 1));
+    setSelectedSectionKey(null);
+    setSelectedFieldKey(null);
+  }
+
+  function moveSection(sectionKey: string, dir: -1 | 1) {
+    commitChange((prev) => {
+      const sec = prev.sections.find((s) => s.sectionKey === sectionKey);
+      if (!sec || sec.sectionType !== 'SECTION') return prev;
+      const siblings = prev.sections
+        .filter((s) => s.sectionType === 'SECTION' && s.parentSectionKey === sec.parentSectionKey)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+      const idx = siblings.findIndex((s) => s.sectionKey === sectionKey);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= siblings.length) return prev;
+      const swapped = [...siblings];
+      const [item] = swapped.splice(idx, 1);
+      swapped.splice(target, 0, item!);
+      const orderByKey = new Map(swapped.map((s, i) => [s.sectionKey, i + 1]));
+      return {
+        ...prev,
+        sections: prev.sections.map((s) =>
+          orderByKey.has(s.sectionKey) ? { ...s, sortOrder: orderByKey.get(s.sectionKey)! } : s
+        ),
+      };
+    });
+  }
+
+  function duplicateSection(sectionKey: string) {
+    commitChange((prev) => {
+      const src = prev.sections.find((s) => s.sectionKey === sectionKey);
+      if (!src || src.sectionType !== 'SECTION') return prev;
+      const newSecKey = generateUniqueKey(
+        'section',
+        prev.sections.map((s) => s.sectionKey)
+      );
+      const clonedSec: BuilderSection = {
+        ...src,
+        sectionKey: newSecKey,
+        title: `${src.title} (Copy)`,
+        sortOrder: prev.sections.length,
+      };
+      const existingFldKeys = prev.fields.map((f) => f.fieldKey);
+      const clonedFields: BuilderField[] = [];
+      for (const fld of prev.fields) {
+        if (fld.sectionKey === sectionKey) {
+          const fk = generateUniqueKey(fld.fieldType.toLowerCase(), [
+            ...existingFldKeys,
+            ...clonedFields.map((x) => x.fieldKey),
+          ]);
+          clonedFields.push({
+            ...fld,
+            fieldKey: fk,
+            sectionKey: newSecKey,
+            sortOrder: prev.fields.length + clonedFields.length,
+          });
+        }
+      }
+      return {
+        ...prev,
+        sections: [...prev.sections, clonedSec],
+        fields: [...prev.fields, ...clonedFields],
+      };
+    });
+  }
+
+  function deleteSection(sectionKey: string) {
+    commitChange((prev) => {
+      const sec = prev.sections.find((s) => s.sectionKey === sectionKey);
+      if (!sec || sec.sectionType !== 'SECTION') return prev;
+      const fallbackPageKey = sec.parentSectionKey ?? pages[0]?.sectionKey ?? 'page-1';
+      return {
+        ...prev,
+        sections: prev.sections.filter((s) => s.sectionKey !== sectionKey),
+        fields: prev.fields.map((f) =>
+          f.sectionKey === sectionKey ? { ...f, sectionKey: fallbackPageKey } : f
+        ),
+      };
+    });
+    if (selectedSectionKey === sectionKey) setSelectedSectionKey(null);
   }
 
   function moveField(fieldKey: string, direction: -1 | 1) {
@@ -622,6 +837,16 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           >
             <Send className="w-3.5 h-3.5" /> {publishing ? 'Publishing...' : 'Publish'}
           </button>
+
+          {statusBadge === 'PUBLISHED' && activeTenant && formSlug && (
+            <Link
+              href={`/f/${activeTenant.organizationSlug}/${formSlug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> Public View
+            </Link>
+          )}
         </div>
       </div>
 
@@ -647,21 +872,15 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
       )}
 
       {previewMode ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm max-w-3xl mx-auto space-y-6">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">{draft.title}</h2>
-            {draft.description && <p className="mt-1 text-sm text-slate-600">{draft.description}</p>}
-          </div>
-          {draft.fields.length === 0 ? (
-            <p className="text-sm text-slate-500">No fields added yet.</p>
-          ) : (
-            <div className="space-y-4">
-              {draft.fields.map((f) => (
-                <FormFieldPreview key={f.fieldKey} field={f} />
-              ))}
-            </div>
-          )}
-        </div>
+        <PublicFormRenderer
+          title={draft.title}
+          description={draft.description}
+          organizationName={activeTenant?.organizationName}
+          sections={draft.sections}
+          fields={draft.fields}
+          settings={draft.settings}
+          isPreview
+        />
       ) : (
         /* Three-Area Workspace */
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
@@ -745,40 +964,83 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                 <Plus className="w-3.5 h-3.5" /> Add Page
               </button>
               {currentPage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const secKey = generateUniqueKey(
-                      'section',
-                      draft.sections.map((s) => s.sectionKey)
-                    );
-                    commitChange((prev) => ({
-                      ...prev,
-                      sections: [
-                        ...prev.sections,
-                        {
-                          sectionKey: secKey,
-                          parentSectionKey: currentPage.sectionKey,
-                          title: 'New Section',
-                          sectionType: 'SECTION',
-                          pageIndex: currentPage.pageIndex,
-                          sortOrder: prev.sections.length,
-                        },
-                      ],
-                    }));
-                    setSelectedSectionKey(secKey);
-                    setSelectedFieldKey(null);
-                  }}
-                  className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Section
-                </button>
+                <div className="ml-auto flex items-center gap-1">
+                  <button
+                    type="button"
+                    title="Move page left"
+                    disabled={activePageIndex === 0}
+                    onClick={() => movePage(currentPage.sectionKey, -1)}
+                    className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Move page right"
+                    disabled={activePageIndex >= pages.length - 1}
+                    onClick={() => movePage(currentPage.sectionKey, 1)}
+                    className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Duplicate page"
+                    onClick={() => duplicatePage(currentPage.sectionKey)}
+                    className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-50"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  {pages.length > 1 && (
+                    <button
+                      type="button"
+                      title="Delete page"
+                      onClick={() => deletePage(currentPage.sectionKey)}
+                      className="rounded border border-rose-200 p-1 text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const secKey = generateUniqueKey(
+                        'section',
+                        draft.sections.map((s) => s.sectionKey)
+                      );
+                      commitChange((prev) => ({
+                        ...prev,
+                        sections: [
+                          ...prev.sections,
+                          {
+                            sectionKey: secKey,
+                            parentSectionKey: currentPage.sectionKey,
+                            title: 'New Section',
+                            description: null,
+                            sectionType: 'SECTION',
+                            pageIndex: currentPage.pageIndex,
+                            sortOrder: prev.sections.length,
+                            layout: {},
+                          },
+                        ],
+                      }));
+                      setSelectedSectionKey(secKey);
+                      setSelectedFieldKey(null);
+                    }}
+                    className="ml-1 inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Section
+                  </button>
+                </div>
               )}
             </div>
 
             {/* Sections & Drop Zones */}
             {currentSections.map((sec) => {
               const secFields = draft.fields.filter((f) => f.sectionKey === sec.sectionKey);
+              const isCollapsed = Boolean(collapsedSections[sec.sectionKey]);
+              const cols =
+                sec.layout?.columns ?? (draft.settings.layoutMode === 'TWO_COLUMN' ? 2 : 1);
               return (
                 <div
                   key={sec.sectionKey}
@@ -794,19 +1056,116 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                       : 'border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span className="text-sm font-semibold text-slate-800">{sec.title}</span>
-                    <span className="text-[11px] text-slate-400">{sec.sectionType}</span>
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2 gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCollapsedSections((prev) => ({
+                            ...prev,
+                            [sec.sectionKey]: !prev[sec.sectionKey],
+                          }));
+                        }}
+                        aria-label={isCollapsed ? `Expand ${sec.title}` : `Collapse ${sec.title}`}
+                        className="rounded p-0.5 text-slate-500 hover:bg-slate-100"
+                      >
+                        {isCollapsed ? (
+                          <ChevronRight className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-slate-800 block truncate">
+                          {sec.title}
+                        </span>
+                        {sec.description && (
+                          <span className="text-[11px] text-slate-500 block truncate">
+                            {sec.description}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                        {cols === 2 ? '2-col' : '1-col'} · {sec.sectionType}
+                      </span>
+                      {sec.sectionType === 'SECTION' && (
+                        <>
+                          <button
+                            type="button"
+                            title="Move section up"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              moveSection(sec.sectionKey, -1);
+                            }}
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Move section down"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              moveSection(sec.sectionKey, 1);
+                            }}
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Duplicate section"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              duplicateSection(sec.sectionKey);
+                            }}
+                            className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Delete section (moves fields to page)"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteSection(sec.sectionKey);
+                            }}
+                            className="rounded p-1 text-rose-600 hover:bg-rose-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
 
-                  {secFields.length === 0 ? (
+                  {isCollapsed ? (
+                    <div className="text-xs text-slate-400 italic py-1">
+                      Section collapsed ({secFields.length} field{secFields.length === 1 ? '' : 's'})
+                    </div>
+                  ) : secFields.length === 0 ? (
                     <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
                       Drag fields here or click a field from the left library to add it to this section.
                     </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div
+                      className={
+                        cols === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-2' : 'space-y-2'
+                      }
+                    >
                       {secFields.map((fld) => {
                         const isSelected = selectedFieldKey === fld.fieldKey;
+                        const width = fld.validation?.width ?? 'full';
+                        const spanClass =
+                          cols === 2 && (width === 'half' || width === 'third')
+                            ? 'md:col-span-1'
+                            : cols === 2
+                              ? 'md:col-span-2'
+                              : '';
                         return (
                           <div
                             key={fld.fieldKey}
@@ -825,7 +1184,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                               setSelectedFieldKey(fld.fieldKey);
                               setSelectedSectionKey(null);
                             }}
-                            className={`flex items-center justify-between gap-2 rounded-lg border p-3 cursor-pointer transition ${
+                            className={`${spanClass} flex items-center justify-between gap-2 rounded-lg border p-3 cursor-pointer transition ${
                               isSelected
                                 ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/15'
                                 : 'border-slate-200 bg-white hover:border-slate-300'
@@ -944,11 +1303,122 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                     className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={selectedSection.description ?? ''}
+                    onChange={(e) =>
+                      commitChange((prev) => ({
+                        ...prev,
+                        sections: prev.sections.map((s) =>
+                          s.sectionKey === selectedSection.sectionKey
+                            ? { ...s, description: e.target.value || null }
+                            : s
+                        ),
+                      }))
+                    }
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Columns</label>
+                  <select
+                    value={selectedSection.layout?.columns ? String(selectedSection.layout.columns) : 'inherit'}
+                    onChange={(e) => {
+                      const val = e.target.value === 'inherit' ? undefined : (Number(e.target.value) as 1 | 2);
+                      commitChange((prev) => ({
+                        ...prev,
+                        sections: prev.sections.map((s) =>
+                          s.sectionKey === selectedSection.sectionKey
+                            ? { ...s, layout: { ...(s.layout ?? {}), columns: val } }
+                            : s
+                        ),
+                      }));
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  >
+                    <option value="inherit">Inherit Form Layout</option>
+                    <option value="1">1 Column</option>
+                    <option value="2">2 Columns</option>
+                  </select>
+                </div>
+                {selectedSection.sectionType === 'SECTION' && (
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(selectedSection.layout?.collapsible)}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          sections: prev.sections.map((s) =>
+                            s.sectionKey === selectedSection.sectionKey
+                              ? { ...s, layout: { ...(s.layout ?? {}), collapsible: e.target.checked } }
+                              : s
+                          ),
+                        }))
+                      }
+                      className="rounded border-slate-300"
+                    />
+                    Collapsible in public view
+                  </label>
+                )}
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(selectedSection.layout?.showDivider)}
+                    onChange={(e) =>
+                      commitChange((prev) => ({
+                        ...prev,
+                        sections: prev.sections.map((s) =>
+                          s.sectionKey === selectedSection.sectionKey
+                            ? { ...s, layout: { ...(s.layout ?? {}), showDivider: e.target.checked } }
+                            : s
+                        ),
+                      }))
+                    }
+                    className="rounded border-slate-300"
+                  />
+                  Show visual separator
+                </label>
+                {selectedSection.sectionType === 'PAGE' && pages.length > 1 && (
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Next Page Target
+                    </label>
+                    <select
+                      value={selectedSection.layout?.nextPageKey ?? ''}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          sections: prev.sections.map((s) =>
+                            s.sectionKey === selectedSection.sectionKey
+                              ? {
+                                  ...s,
+                                  layout: { ...(s.layout ?? {}), nextPageKey: e.target.value || null },
+                                }
+                              : s
+                          ),
+                        }))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                    >
+                      <option value="">Sequential (Next Page)</option>
+                      {pages
+                        .filter((p) => p.sectionKey !== selectedSection.sectionKey)
+                        .map((p) => (
+                          <option key={p.sectionKey} value={p.sectionKey}>
+                            Jump to: {p.title}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
                 <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
-                  Form Settings
+                  Form & Layout Settings
                 </h2>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>
@@ -984,6 +1454,113 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                     <option value="UNLISTED">Unlisted</option>
                     <option value="PRIVATE">Private</option>
                   </select>
+                </div>
+                <div className="border-t border-slate-100 pt-3 space-y-3">
+                  <div className="text-xs font-semibold text-slate-800">Layout & Navigation</div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Default Layout</label>
+                    <select
+                      value={draft.settings.layoutMode ?? 'SINGLE_COLUMN'}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            layoutMode: e.target.value as 'SINGLE_COLUMN' | 'TWO_COLUMN',
+                          },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                    >
+                      <option value="SINGLE_COLUMN">Single Column</option>
+                      <option value="TWO_COLUMN">Two Columns (Responsive)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Section Spacing</label>
+                    <select
+                      value={draft.settings.sectionSpacing ?? 'NORMAL'}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            sectionSpacing: e.target.value as 'COMPACT' | 'NORMAL' | 'RELAXED',
+                          },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                    >
+                      <option value="COMPACT">Compact</option>
+                      <option value="NORMAL">Normal</option>
+                      <option value="RELAXED">Relaxed</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Progress Indicator</label>
+                    <select
+                      value={draft.settings.progressStyle ?? 'BAR'}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            progressStyle: e.target.value as 'BAR' | 'STEPS',
+                          },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                    >
+                      <option value="BAR">Progress Bar</option>
+                      <option value="STEPS">Step Indicators</option>
+                    </select>
+                  </div>
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={draft.settings.showPageNumbers !== false}
+                      onChange={(e) =>
+                        commitChange((prev) => ({
+                          ...prev,
+                          settings: { ...prev.settings, showPageNumbers: e.target.checked },
+                        }))
+                      }
+                      className="rounded border-slate-300"
+                    />
+                    Show page numbers
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600 mb-1">Prev Label</label>
+                      <input
+                        type="text"
+                        value={draft.settings.prevButtonLabel ?? ''}
+                        placeholder="Previous"
+                        onChange={(e) =>
+                          commitChange((prev) => ({
+                            ...prev,
+                            settings: { ...prev.settings, prevButtonLabel: e.target.value || undefined },
+                          }))
+                        }
+                        className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600 mb-1">Next Label</label>
+                      <input
+                        type="text"
+                        value={draft.settings.nextButtonLabel ?? ''}
+                        placeholder="Next"
+                        onChange={(e) =>
+                          commitChange((prev) => ({
+                            ...prev,
+                            settings: { ...prev.settings, nextButtonLabel: e.target.value || undefined },
+                          }))
+                        }
+                        className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

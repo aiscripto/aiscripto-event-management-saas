@@ -78,6 +78,8 @@ export type EventSettingCountAggregateOutputType = {
   requireApprovalToPublish: number
   enableAiSupport: number
   localeCodes: number
+  registrationConfigJson: number
+  publicPageConfigJson: number
   customMetaJson: number
   updatedAt: number
   _all: number
@@ -136,6 +138,8 @@ export type EventSettingCountAggregateInputType = {
   requireApprovalToPublish?: true
   enableAiSupport?: true
   localeCodes?: true
+  registrationConfigJson?: true
+  publicPageConfigJson?: true
   customMetaJson?: true
   updatedAt?: true
   _all?: true
@@ -241,6 +245,8 @@ export type EventSettingGroupByOutputType = {
   requireApprovalToPublish: boolean
   enableAiSupport: boolean
   localeCodes: string[]
+  registrationConfigJson: runtime.JsonValue
+  publicPageConfigJson: runtime.JsonValue
   customMetaJson: runtime.JsonValue
   updatedAt: Date
   _count: EventSettingCountAggregateOutputType | null
@@ -282,6 +288,8 @@ export type EventSettingWhereInput = {
   requireApprovalToPublish?: Prisma.BoolFilter<"EventSetting"> | boolean
   enableAiSupport?: Prisma.BoolFilter<"EventSetting"> | boolean
   localeCodes?: Prisma.StringNullableListFilter<"EventSetting">
+  registrationConfigJson?: Prisma.JsonFilter<"EventSetting">
+  publicPageConfigJson?: Prisma.JsonFilter<"EventSetting">
   customMetaJson?: Prisma.JsonFilter<"EventSetting">
   updatedAt?: Prisma.DateTimeFilter<"EventSetting"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -301,6 +309,8 @@ export type EventSettingOrderByWithRelationInput = {
   requireApprovalToPublish?: Prisma.SortOrder
   enableAiSupport?: Prisma.SortOrder
   localeCodes?: Prisma.SortOrder
+  registrationConfigJson?: Prisma.SortOrder
+  publicPageConfigJson?: Prisma.SortOrder
   customMetaJson?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
@@ -324,6 +334,8 @@ export type EventSettingWhereUniqueInput = Prisma.AtLeast<{
   requireApprovalToPublish?: Prisma.BoolFilter<"EventSetting"> | boolean
   enableAiSupport?: Prisma.BoolFilter<"EventSetting"> | boolean
   localeCodes?: Prisma.StringNullableListFilter<"EventSetting">
+  registrationConfigJson?: Prisma.JsonFilter<"EventSetting">
+  publicPageConfigJson?: Prisma.JsonFilter<"EventSetting">
   customMetaJson?: Prisma.JsonFilter<"EventSetting">
   updatedAt?: Prisma.DateTimeFilter<"EventSetting"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -343,6 +355,8 @@ export type EventSettingOrderByWithAggregationInput = {
   requireApprovalToPublish?: Prisma.SortOrder
   enableAiSupport?: Prisma.SortOrder
   localeCodes?: Prisma.SortOrder
+  registrationConfigJson?: Prisma.SortOrder
+  publicPageConfigJson?: Prisma.SortOrder
   customMetaJson?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EventSettingCountOrderByAggregateInput
@@ -369,6 +383,8 @@ export type EventSettingScalarWhereWithAggregatesInput = {
   requireApprovalToPublish?: Prisma.BoolWithAggregatesFilter<"EventSetting"> | boolean
   enableAiSupport?: Prisma.BoolWithAggregatesFilter<"EventSetting"> | boolean
   localeCodes?: Prisma.StringNullableListFilter<"EventSetting">
+  registrationConfigJson?: Prisma.JsonWithAggregatesFilter<"EventSetting">
+  publicPageConfigJson?: Prisma.JsonWithAggregatesFilter<"EventSetting">
   customMetaJson?: Prisma.JsonWithAggregatesFilter<"EventSetting">
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EventSetting"> | Date | string
 }
@@ -385,6 +401,8 @@ export type EventSettingCreateInput = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: Prisma.EventSettingCreatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutSettingsInput
@@ -404,6 +422,8 @@ export type EventSettingUncheckedCreateInput = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: Prisma.EventSettingCreatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
@@ -420,6 +440,8 @@ export type EventSettingUpdateInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutSettingsNestedInput
@@ -439,6 +461,8 @@ export type EventSettingUncheckedUpdateInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -457,6 +481,8 @@ export type EventSettingCreateManyInput = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: Prisma.EventSettingCreatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
@@ -473,6 +499,8 @@ export type EventSettingUpdateManyMutationInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -491,6 +519,8 @@ export type EventSettingUncheckedUpdateManyInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -519,6 +549,8 @@ export type EventSettingCountOrderByAggregateInput = {
   requireApprovalToPublish?: Prisma.SortOrder
   enableAiSupport?: Prisma.SortOrder
   localeCodes?: Prisma.SortOrder
+  registrationConfigJson?: Prisma.SortOrder
+  publicPageConfigJson?: Prisma.SortOrder
   customMetaJson?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -602,6 +634,8 @@ export type EventSettingCreateWithoutEventInput = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: Prisma.EventSettingCreatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
@@ -618,6 +652,8 @@ export type EventSettingUncheckedCreateWithoutEventInput = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: Prisma.EventSettingCreatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
@@ -650,6 +686,8 @@ export type EventSettingUpdateWithoutEventInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -666,6 +704,8 @@ export type EventSettingUncheckedUpdateWithoutEventInput = {
   requireApprovalToPublish?: Prisma.BoolFieldUpdateOperationsInput | boolean
   enableAiSupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   localeCodes?: Prisma.EventSettingUpdatelocaleCodesInput | string[]
+  registrationConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  publicPageConfigJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   customMetaJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -686,6 +726,8 @@ export type EventSettingSelect<ExtArgs extends runtime.Types.Extensions.Internal
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: boolean
+  registrationConfigJson?: boolean
+  publicPageConfigJson?: boolean
   customMetaJson?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -705,6 +747,8 @@ export type EventSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: boolean
+  registrationConfigJson?: boolean
+  publicPageConfigJson?: boolean
   customMetaJson?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -724,6 +768,8 @@ export type EventSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: boolean
+  registrationConfigJson?: boolean
+  publicPageConfigJson?: boolean
   customMetaJson?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -743,11 +789,13 @@ export type EventSettingSelectScalar = {
   requireApprovalToPublish?: boolean
   enableAiSupport?: boolean
   localeCodes?: boolean
+  registrationConfigJson?: boolean
+  publicPageConfigJson?: boolean
   customMetaJson?: boolean
   updatedAt?: boolean
 }
 
-export type EventSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "allowWaitlist" | "allowTicketTransfers" | "transferCutoffHours" | "allowCancellations" | "refundPolicyJson" | "checkinMode" | "requireApprovalToPublish" | "enableAiSupport" | "localeCodes" | "customMetaJson" | "updatedAt", ExtArgs["result"]["eventSetting"]>
+export type EventSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "workspaceId" | "eventId" | "allowWaitlist" | "allowTicketTransfers" | "transferCutoffHours" | "allowCancellations" | "refundPolicyJson" | "checkinMode" | "requireApprovalToPublish" | "enableAiSupport" | "localeCodes" | "registrationConfigJson" | "publicPageConfigJson" | "customMetaJson" | "updatedAt", ExtArgs["result"]["eventSetting"]>
 export type EventSettingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
 }
@@ -777,6 +825,8 @@ export type $EventSettingPayload<ExtArgs extends runtime.Types.Extensions.Intern
     requireApprovalToPublish: boolean
     enableAiSupport: boolean
     localeCodes: string[]
+    registrationConfigJson: runtime.JsonValue
+    publicPageConfigJson: runtime.JsonValue
     customMetaJson: runtime.JsonValue
     updatedAt: Date
   }, ExtArgs["result"]["eventSetting"]>
@@ -1216,6 +1266,8 @@ export interface EventSettingFieldRefs {
   readonly requireApprovalToPublish: Prisma.FieldRef<"EventSetting", 'Boolean'>
   readonly enableAiSupport: Prisma.FieldRef<"EventSetting", 'Boolean'>
   readonly localeCodes: Prisma.FieldRef<"EventSetting", 'String[]'>
+  readonly registrationConfigJson: Prisma.FieldRef<"EventSetting", 'Json'>
+  readonly publicPageConfigJson: Prisma.FieldRef<"EventSetting", 'Json'>
   readonly customMetaJson: Prisma.FieldRef<"EventSetting", 'Json'>
   readonly updatedAt: Prisma.FieldRef<"EventSetting", 'DateTime'>
 }

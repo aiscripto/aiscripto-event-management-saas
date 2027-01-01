@@ -70,6 +70,7 @@ export const ModelName = {
   TenantQuotaCounter: 'TenantQuotaCounter',
   TenantLifecycleEvent: 'TenantLifecycleEvent',
   Organization: 'Organization',
+  OrganizationSettings: 'OrganizationSettings',
   Department: 'Department',
   Workspace: 'Workspace',
   Team: 'Team',
@@ -84,11 +85,14 @@ export const ModelName = {
   OrgAuditLog: 'OrgAuditLog',
   EventCategory: 'EventCategory',
   Venue: 'Venue',
+  VenueRoom: 'VenueRoom',
   Event: 'Event',
   EventCategoryLink: 'EventCategoryLink',
   EventSetting: 'EventSetting',
+  EventRegistrationCategory: 'EventRegistrationCategory',
   EventTrack: 'EventTrack',
   EventSession: 'EventSession',
+  SpeakerProfile: 'SpeakerProfile',
   EventSpeaker: 'EventSpeaker',
   EventSessionSpeaker: 'EventSessionSpeaker',
   EventSponsor: 'EventSponsor',
@@ -108,6 +112,8 @@ export const ModelName = {
   FormSubmissionAnswer: 'FormSubmissionAnswer',
   FormSubmissionRevision: 'FormSubmissionRevision',
   FileObject: 'FileObject',
+  FormAccessRule: 'FormAccessRule',
+  FormCollaborator: 'FormCollaborator',
   Survey: 'Survey',
   SurveyQuestion: 'SurveyQuestion',
   SurveyResponse: 'SurveyResponse',
@@ -557,8 +563,15 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   legalName: 'legalName',
   taxId: 'taxId',
+  organizationType: 'organizationType',
+  industry: 'industry',
+  organizationSize: 'organizationSize',
+  description: 'description',
   websiteUrl: 'websiteUrl',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
   logoFileId: 'logoFileId',
+  logoUrl: 'logoUrl',
   billingAddressJson: 'billingAddressJson',
   brandDefaultsJson: 'brandDefaultsJson',
   lockVersion: 'lockVersion',
@@ -567,6 +580,28 @@ export const OrganizationScalarFieldEnum = {
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const OrganizationSettingsScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  organizationId: 'organizationId',
+  generalJson: 'generalJson',
+  brandingJson: 'brandingJson',
+  localizationJson: 'localizationJson',
+  notificationsJson: 'notificationsJson',
+  securityJson: 'securityJson',
+  workspaceJson: 'workspaceJson',
+  featuresJson: 'featuresJson',
+  integrationsJson: 'integrationsJson',
+  enterpriseJson: 'enterpriseJson',
+  lockVersion: 'lockVersion',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationSettingsScalarFieldEnum = (typeof OrganizationSettingsScalarFieldEnum)[keyof typeof OrganizationSettingsScalarFieldEnum]
 
 
 export const DepartmentScalarFieldEnum = {
@@ -612,6 +647,9 @@ export const TeamScalarFieldEnum = {
   name: 'name',
   description: 'description',
   teamType: 'teamType',
+  status: 'status',
+  archivedAt: 'archivedAt',
+  createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -639,7 +677,12 @@ export const OrgMembershipScalarFieldEnum = {
   roleId: 'roleId',
   status: 'status',
   invitedByUserId: 'invitedByUserId',
+  invitedAt: 'invitedAt',
   joinedAt: 'joinedAt',
+  suspendedAt: 'suspendedAt',
+  removedAt: 'removedAt',
+  lastActiveAt: 'lastActiveAt',
+  statusReason: 'statusReason',
   updatedAt: 'updatedAt'
 } as const
 
@@ -672,6 +715,8 @@ export const InvitationScalarFieldEnum = {
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
+  declinedAt: 'declinedAt',
+  resentAt: 'resentAt',
   createdAt: 'createdAt'
 } as const
 
@@ -698,6 +743,7 @@ export const RoleScalarFieldEnum = {
   isSystem: 'isSystem',
   maskPiiDefault: 'maskPiiDefault',
   description: 'description',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -770,18 +816,46 @@ export const VenueScalarFieldEnum = {
   workspaceId: 'workspaceId',
   venueType: 'venueType',
   name: 'name',
+  description: 'description',
   addressJson: 'addressJson',
+  contactJson: 'contactJson',
   geoLat: 'geoLat',
   geoLng: 'geoLng',
   timezone: 'timezone',
   maxCapacity: 'maxCapacity',
+  imageFileId: 'imageFileId',
   accessibilityNotes: 'accessibilityNotes',
   virtualPlatformMetaJson: 'virtualPlatformMetaJson',
+  virtualAccessSecretEncrypted: 'virtualAccessSecretEncrypted',
+  status: 'status',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type VenueScalarFieldEnum = (typeof VenueScalarFieldEnum)[keyof typeof VenueScalarFieldEnum]
+
+
+export const VenueRoomScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  venueId: 'venueId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  floor: 'floor',
+  capacity: 'capacity',
+  roomType: 'roomType',
+  status: 'status',
+  accessibilityNotes: 'accessibilityNotes',
+  amenitiesJson: 'amenitiesJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  archivedAt: 'archivedAt'
+} as const
+
+export type VenueRoomScalarFieldEnum = (typeof VenueRoomScalarFieldEnum)[keyof typeof VenueRoomScalarFieldEnum]
 
 
 export const EventScalarFieldEnum = {
@@ -793,19 +867,36 @@ export const EventScalarFieldEnum = {
   templateId: 'templateId',
   title: 'title',
   subtitle: 'subtitle',
+  eventType: 'eventType',
+  summary: 'summary',
   descriptionHtml: 'descriptionHtml',
+  tags: 'tags',
   eventFormat: 'eventFormat',
   status: 'status',
+  registrationStatus: 'registrationStatus',
   visibility: 'visibility',
   startAt: 'startAt',
   endAt: 'endAt',
+  setupStartAt: 'setupStartAt',
+  breakdownEndAt: 'breakdownEndAt',
   timezone: 'timezone',
   capacity: 'capacity',
+  reservedCapacity: 'reservedCapacity',
+  occupiedCapacity: 'occupiedCapacity',
   regOpenAt: 'regOpenAt',
   regCloseAt: 'regCloseAt',
   virtualJoinUrl: 'virtualJoinUrl',
   bannerFileId: 'bannerFileId',
+  brandingJson: 'brandingJson',
+  organizerMetaJson: 'organizerMetaJson',
+  locationDetailsJson: 'locationDetailsJson',
   publishedAt: 'publishedAt',
+  scheduledPublishAt: 'scheduledPublishAt',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  unpublishedAt: 'unpublishedAt',
+  lastLifecycleJobKey: 'lastLifecycleJobKey',
+  archivedAt: 'archivedAt',
   lockVersion: 'lockVersion',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
@@ -840,11 +931,37 @@ export const EventSettingScalarFieldEnum = {
   requireApprovalToPublish: 'requireApprovalToPublish',
   enableAiSupport: 'enableAiSupport',
   localeCodes: 'localeCodes',
+  registrationConfigJson: 'registrationConfigJson',
+  publicPageConfigJson: 'publicPageConfigJson',
   customMetaJson: 'customMetaJson',
   updatedAt: 'updatedAt'
 } as const
 
 export type EventSettingScalarFieldEnum = (typeof EventSettingScalarFieldEnum)[keyof typeof EventSettingScalarFieldEnum]
+
+
+export const EventRegistrationCategoryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  eventId: 'eventId',
+  categoryType: 'categoryType',
+  label: 'label',
+  description: 'description',
+  visibility: 'visibility',
+  isActive: 'isActive',
+  requiresApproval: 'requiresApproval',
+  inviteOnly: 'inviteOnly',
+  maxQuantity: 'maxQuantity',
+  reservedQuantity: 'reservedQuantity',
+  occupiedQuantity: 'occupiedQuantity',
+  sortOrder: 'sortOrder',
+  restrictionsJson: 'restrictionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventRegistrationCategoryScalarFieldEnum = (typeof EventRegistrationCategoryScalarFieldEnum)[keyof typeof EventRegistrationCategoryScalarFieldEnum]
 
 
 export const EventTrackScalarFieldEnum = {
@@ -853,9 +970,12 @@ export const EventTrackScalarFieldEnum = {
   workspaceId: 'workspaceId',
   eventId: 'eventId',
   name: 'name',
+  description: 'description',
   colorHex: 'colorHex',
+  status: 'status',
   sortOrder: 'sortOrder',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type EventTrackScalarFieldEnum = (typeof EventTrackScalarFieldEnum)[keyof typeof EventTrackScalarFieldEnum]
@@ -868,14 +988,21 @@ export const EventSessionScalarFieldEnum = {
   eventId: 'eventId',
   trackId: 'trackId',
   venueId: 'venueId',
+  roomId: 'roomId',
   title: 'title',
   description: 'description',
   sessionType: 'sessionType',
+  status: 'status',
+  sortOrder: 'sortOrder',
   roomName: 'roomName',
   virtualUrl: 'virtualUrl',
+  virtualAccessSecretEncrypted: 'virtualAccessSecretEncrypted',
   startAt: 'startAt',
   endAt: 'endAt',
   capacity: 'capacity',
+  reservedCapacity: 'reservedCapacity',
+  occupiedCapacity: 'occupiedCapacity',
+  registrationRequired: 'registrationRequired',
   allowWaitlist: 'allowWaitlist',
   requiresTicketTypes: 'requiresTicketTypes',
   ceCredits: 'ceCredits',
@@ -886,18 +1013,45 @@ export const EventSessionScalarFieldEnum = {
 export type EventSessionScalarFieldEnum = (typeof EventSessionScalarFieldEnum)[keyof typeof EventSessionScalarFieldEnum]
 
 
-export const EventSpeakerScalarFieldEnum = {
+export const SpeakerProfileScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   workspaceId: 'workspaceId',
-  eventId: 'eventId',
   contactId: 'contactId',
   photoFileId: 'photoFileId',
   fullName: 'fullName',
   title: 'title',
   organization: 'organization',
   bio: 'bio',
+  websiteUrl: 'websiteUrl',
   socialLinksJson: 'socialLinksJson',
+  expertiseTags: 'expertiseTags',
+  privateEmail: 'privateEmail',
+  privateNotes: 'privateNotes',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpeakerProfileScalarFieldEnum = (typeof SpeakerProfileScalarFieldEnum)[keyof typeof SpeakerProfileScalarFieldEnum]
+
+
+export const EventSpeakerScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  eventId: 'eventId',
+  speakerProfileId: 'speakerProfileId',
+  contactId: 'contactId',
+  photoFileId: 'photoFileId',
+  fullName: 'fullName',
+  title: 'title',
+  organization: 'organization',
+  bio: 'bio',
+  websiteUrl: 'websiteUrl',
+  socialLinksJson: 'socialLinksJson',
+  expertiseTags: 'expertiseTags',
+  privateNotes: 'privateNotes',
   isFeatured: 'isFeatured',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -1013,9 +1167,13 @@ export const FormScalarFieldEnum = {
   description: 'description',
   formKind: 'formKind',
   status: 'status',
+  visibility: 'visibility',
   draftSchemaJson: 'draftSchemaJson',
+  settingsJson: 'settingsJson',
   submissionLimit: 'submissionLimit',
   closesAt: 'closesAt',
+  publishedAt: 'publishedAt',
+  archivedAt: 'archivedAt',
   requiresCaptcha: 'requiresCaptcha',
   allowSaveContinue: 'allowSaveContinue',
   totalSubmissionsCount: 'totalSubmissionsCount',
@@ -1054,9 +1212,11 @@ export const FormSectionScalarFieldEnum = {
   parentSectionId: 'parentSectionId',
   sectionKey: 'sectionKey',
   title: 'title',
+  description: 'description',
   sectionType: 'sectionType',
   pageIndex: 'pageIndex',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  layoutJson: 'layoutJson'
 } as const
 
 export type FormSectionScalarFieldEnum = (typeof FormSectionScalarFieldEnum)[keyof typeof FormSectionScalarFieldEnum]
@@ -1228,6 +1388,38 @@ export const FileObjectScalarFieldEnum = {
 } as const
 
 export type FileObjectScalarFieldEnum = (typeof FileObjectScalarFieldEnum)[keyof typeof FileObjectScalarFieldEnum]
+
+
+export const FormAccessRuleScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  formId: 'formId',
+  accessMode: 'accessMode',
+  passwordHash: 'passwordHash',
+  allowedDomains: 'allowedDomains',
+  requireEmailVerify: 'requireEmailVerify',
+  maxSubmissionsPerEmail: 'maxSubmissionsPerEmail',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FormAccessRuleScalarFieldEnum = (typeof FormAccessRuleScalarFieldEnum)[keyof typeof FormAccessRuleScalarFieldEnum]
+
+
+export const FormCollaboratorScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  workspaceId: 'workspaceId',
+  formId: 'formId',
+  userId: 'userId',
+  collaboratorRole: 'collaboratorRole',
+  addedByUserId: 'addedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FormCollaboratorScalarFieldEnum = (typeof FormCollaboratorScalarFieldEnum)[keyof typeof FormCollaboratorScalarFieldEnum]
 
 
 export const SurveyScalarFieldEnum = {
