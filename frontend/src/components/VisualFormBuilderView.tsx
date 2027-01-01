@@ -16,6 +16,7 @@ import {
   Eye,
   GripVertical,
   Loader2,
+  Palette,
   Plus,
   Redo2,
   RotateCcw,
@@ -36,6 +37,12 @@ import {
 } from '@/lib/form-registry';
 import { FormFieldPreview } from '@/components/FormFieldPreview';
 import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
+import { FormThemeEditorPanel } from '@/components/FormThemeEditorPanel';
+import {
+  DEFAULT_THEME_TOKENS,
+  type FormThemeRecord,
+  type FormThemeTokens,
+} from '@/lib/form-themes';
 import {
   PublicFormRenderer,
   type FormLayoutSettings,
@@ -58,7 +65,8 @@ interface BuilderSnapshot {
   description: string;
   formKind: string;
   visibility: string;
-  settings: FormLayoutSettings;
+  themeId: string | null;
+  settings: FormLayoutSettings & { inlineTheme?: FormThemeTokens };
   sections: BuilderSection[];
   fields: BuilderField[];
 }
@@ -81,12 +89,15 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
   const [publishing, setPublishing] = useState(false);
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  const [themeMode, setThemeMode] = useState(false);
+  const [themes, setThemes] = useState<FormThemeRecord[]>([]);
 
   const [draft, setDraft] = useState<BuilderSnapshot>({
     title: '',
     description: '',
     formKind: 'CLASSIC',
     visibility: 'PUBLIC',
+    themeId: null,
     settings: {},
     sections: [],
     fields: [],
@@ -183,13 +194,20 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         description: form.description ?? '',
         formKind: form.formKind,
         visibility: form.visibility,
-        settings: (form.settingsJson ?? {}) as FormLayoutSettings,
+        themeId: form.themeId ?? null,
+        settings: (form.settingsJson ?? {}) as FormLayoutSettings & { inlineTheme?: FormThemeTokens },
         sections,
         fields,
       };
       setDraft(initial);
       setFormSlug(form.slug ?? '');
       setLockVersion(Number(form.lockVersion ?? 1));
+
+      const themesRes = await tenantFetch('/api/v1/tenants/current/forms/themes').catch(() => null);
+      if (themesRes && themesRes.ok) {
+        const tJson = await themesRes.json().catch(() => ({}));
+        setThemes((tJson.data?.themes ?? []) as FormThemeRecord[]);
+      }
       setStatusBadge(form.status);
       setHistoryPast([]);
       setHistoryFuture([]);
@@ -274,6 +292,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
             description: snapshotToSave.description.trim() || null,
             formKind: snapshotToSave.formKind,
             visibility: snapshotToSave.visibility,
+            themeId: snapshotToSave.themeId,
             settings: snapshotToSave.settings,
             lockVersion: currentLock,
           }),
@@ -810,6 +829,22 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
 
           <button
             type="button"
+            onClick={() => {
+              setThemeMode((t) => !t);
+              setSelectedFieldKey(null);
+              setSelectedSectionKey(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+              themeMode
+                ? 'border-blue-600 bg-blue-50 text-blue-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <Palette className="w-3.5 h-3.5" /> Theme
+          </button>
+
+          <button
+            type="button"
             onClick={() => setPreviewMode((p) => !p)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               previewMode
@@ -879,6 +914,11 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           sections={draft.sections}
           fields={draft.fields}
           settings={draft.settings}
+          theme={
+            draft.settings.inlineTheme ??
+            themes.find((t) => t.id === draft.themeId)?.tokens ??
+            DEFAULT_THEME_TOKENS
+          }
           isPreview
         />
       ) : (
@@ -1260,8 +1300,103 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           </section>
 
           {/* Right: Configuration Panel */}
-          <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20">
-            {selectedField ? (
+          <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20 max-h-[calc(100vh-8rem)] overflow-y-auto">
+            {themeMode && !selectedField && !selectedSection ? (
+              <FormThemeEditorPanel
+                themes={themes}
+                activeThemeId={draft.themeId}
+                tokens={
+                  draft.settings.inlineTheme ??
+                  themes.find((t) => t.id === draft.themeId)?.tokens ??
+                  DEFAULT_THEME_TOKENS
+                }
+                onChangeTokens={(nextTokens) =>
+                  commitChange((prev) => ({
+                    ...prev,
+                    settings: { ...prev.settings, inlineTheme: nextTokens },
+                  }))
+                }
+                onSelectTheme={(t) =>
+                  commitChange((prev) => ({
+                    ...prev,
+                    themeId: t.isSystemPreset ? null : t.id,
+                    settings: { ...prev.settings, inlineTheme: t.tokens },
+                  }))
+                }
+                onSaveCustomTheme={async (name) => {
+                  const tokens =
+                    draft.settings.inlineTheme ??
+                    themes.find((t) => t.id === draft.themeId)?.tokens ??
+                    DEFAULT_THEME_TOKENS;
+                  const res = await tenantFetch('/api/v1/tenants/current/forms/themes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, tokens }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json?.detail || 'Failed to save theme.');
+                  const created = json.data.theme as FormThemeRecord;
+                  setThemes((prev) => [created, ...prev]);
+                  commitChange((prev) => ({
+                    ...prev,
+                    themeId: created.id,
+                    settings: { ...prev.settings, inlineTheme: created.tokens },
+                  }));
+                }}
+                onRenameTheme={async (themeId, name) => {
+                  const res = await tenantFetch(`/api/v1/tenants/current/forms/themes/${themeId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json?.detail || 'Failed to rename theme.');
+                  const updated = json.data.theme as FormThemeRecord;
+                  setThemes((prev) => prev.map((t) => (t.id === themeId ? updated : t)));
+                }}
+                onDuplicateTheme={async (themeId) => {
+                  const res = await tenantFetch(
+                    `/api/v1/tenants/current/forms/themes/${themeId}/duplicate`,
+                    { method: 'POST' }
+                  );
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json?.detail || 'Failed to duplicate theme.');
+                  const dup = json.data.theme as FormThemeRecord;
+                  setThemes((prev) => [dup, ...prev]);
+                }}
+                onDeleteTheme={async (themeId) => {
+                  const res = await tenantFetch(`/api/v1/tenants/current/forms/themes/${themeId}`, {
+                    method: 'DELETE',
+                  });
+                  if (!res.ok) throw new Error('Failed to delete theme.');
+                  setThemes((prev) => prev.filter((t) => t.id !== themeId));
+                  if (draft.themeId === themeId) {
+                    commitChange((prev) => ({ ...prev, themeId: null }));
+                  }
+                }}
+                onUploadAsset={async (file) => {
+                  const base64Data = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result ?? ''));
+                    reader.onerror = () => reject(new Error('Failed to read file.'));
+                    reader.readAsDataURL(file);
+                  });
+                  const res = await tenantFetch('/api/v1/tenants/current/forms/themes/assets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      fileName: file.name,
+                      mimeType: file.type,
+                      base64Data,
+                    }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json?.detail || 'Upload failed.');
+                  return String(json.data.asset.url);
+                }}
+                onClose={() => setThemeMode(false)}
+              />
+            ) : selectedField ? (
               <FormFieldConfigPanel
                 field={selectedField}
                 sections={draft.sections}

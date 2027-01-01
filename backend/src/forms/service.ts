@@ -13,9 +13,16 @@ import {
   ServiceUnavailableError,
   ValidationError,
 } from '../errors/app-error.ts';
+import type { ObjectStoragePort } from '../storage/storage.ts';
 import { authorizeResourceOrThrow } from '../tenancy/authorization.ts';
 import { toDbTenantContext, type TrustedTenantContext } from '../tenancy/context.ts';
 import { normalizeFormSlug, RESERVED_FORM_SLUGS, type FormStatus } from './constants.ts';
+import {
+  AISCRIPTO_THEME_PRESETS,
+  DEFAULT_THEME_TOKENS,
+  sanitizeThemeText,
+  type FormThemeTokens,
+} from './theme-presets.ts';
 import type {
   CreateFormInput,
   SaveFormDraftInput,
@@ -23,6 +30,17 @@ import type {
   UpsertFormAccessRuleInput,
   UpsertFormCollaboratorInput,
 } from './schemas.ts';
+
+export interface FormThemeRecord {
+  readonly id: string;
+  readonly tenantId: string | null;
+  readonly slug: string;
+  readonly name: string;
+  readonly isSystemPreset: boolean;
+  readonly tokens: FormThemeTokens;
+  readonly createdAt: Date | null;
+  readonly updatedAt: Date | null;
+}
 
 export interface FormRecord {
   readonly id: string;
@@ -216,6 +234,36 @@ export interface FormService {
     userId: string,
     meta: AuthRequestMeta
   ): Promise<{ readonly removed: true }>;
+  listThemes(ctx: TrustedTenantContext): Promise<readonly FormThemeRecord[]>;
+  createTheme(
+    ctx: TrustedTenantContext,
+    input: { readonly name: string; readonly slug?: string; readonly tokens: FormThemeTokens },
+    meta: AuthRequestMeta
+  ): Promise<FormThemeRecord>;
+  updateTheme(
+    ctx: TrustedTenantContext,
+    themeId: string,
+    patch: { readonly name?: string; readonly tokens?: FormThemeTokens },
+    meta: AuthRequestMeta
+  ): Promise<FormThemeRecord>;
+  duplicateTheme(
+    ctx: TrustedTenantContext,
+    themeId: string,
+    meta: AuthRequestMeta
+  ): Promise<FormThemeRecord>;
+  deleteTheme(
+    ctx: TrustedTenantContext,
+    themeId: string,
+    meta: AuthRequestMeta
+  ): Promise<{ readonly deleted: true; readonly themeId: string }>;
+  uploadThemeAsset(
+    ctx: TrustedTenantContext,
+    input: { readonly fileName: string; readonly mimeType: 'image/png' | 'image/jpeg' | 'image/webp'; readonly base64Data: string }
+  ): Promise<{ readonly url: string; readonly fileId: string; readonly mimeType: string; readonly sizeBytes: number }>;
+  downloadThemeAsset(
+    tenantId: string,
+    fileId: string
+  ): Promise<{ readonly buffer: Buffer; readonly mimeType: string }>;
 }
 
 const ALLOWED_TRANSITIONS: Record<string, readonly FormStatus[]> = {
@@ -288,9 +336,39 @@ function mapFormRow(r: RawFormRow): FormRecord {
 
 export function createFormService(deps: {
   readonly prisma: PrismaDatabaseClient;
+  readonly storage?: ObjectStoragePort;
   readonly logger: Logger;
 }): FormService {
-  const { prisma, logger } = deps;
+  const { prisma, storage, logger } = deps;
+
+  function sanitizeTokens(tokens: FormThemeTokens): FormThemeTokens {
+    return {
+      ...tokens,
+      branding: {
+        ...tokens.branding,
+        footerText: sanitizeThemeText(tokens.branding.footerText),
+        successTitle: sanitizeThemeText(tokens.branding.successTitle),
+        successMessage: sanitizeThemeText(tokens.branding.successMessage),
+      },
+    };
+  }
+
+  function hasValidImageMagic(buf: Buffer, mimeType: string): boolean {
+    if (buf.length < 12) return false;
+    if (mimeType === 'image/png') {
+      return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    }
+    if (mimeType === 'image/jpeg') {
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    }
+    if (mimeType === 'image/webp') {
+      return (
+        buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buf.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    }
+    return false;
+  }
 
   function ensureConfigured(): void {
     if (!prisma.configured) {
@@ -842,12 +920,31 @@ export function createFormService(deps: {
         `;
         const nextVersionNumber = Number(maxRows[0]?.max_ver ?? 0) + 1;
 
+        let resolvedTheme: FormThemeTokens = DEFAULT_THEME_TOKENS;
+        if (bundle.form.themeId) {
+          const tRows = await tx.$queryRaw<Array<{ tokens_jsonb: FormThemeTokens }>>`
+            SELECT "tokens_jsonb" FROM "form_themes"
+            WHERE ("tenant_id" = ${ctx.tenantId}::uuid OR "tenant_id" IS NULL)
+              AND "id" = ${bundle.form.themeId}::uuid
+            LIMIT 1
+          `;
+          if (tRows[0]?.tokens_jsonb) resolvedTheme = tRows[0].tokens_jsonb;
+        } else if (
+          bundle.form.settingsJson &&
+          typeof bundle.form.settingsJson === 'object' &&
+          'inlineTheme' in bundle.form.settingsJson &&
+          bundle.form.settingsJson['inlineTheme']
+        ) {
+          resolvedTheme = bundle.form.settingsJson['inlineTheme'] as FormThemeTokens;
+        }
+
         const snapshot = {
           formId,
           title: bundle.form.title,
           description: bundle.form.description,
           formKind: bundle.form.formKind,
           settings: bundle.form.settingsJson,
+          theme: resolvedTheme,
           sections: bundle.sections,
           fields: bundle.fields,
         };
@@ -1289,6 +1386,288 @@ export function createFormService(deps: {
           schemaJson: row.schema_jsonb,
         },
       };
+    },
+
+    async listThemes(ctx) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'read' }, logger);
+      ensureConfigured();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const rows = await tx.$queryRaw<
+          Array<{
+            id: string;
+            tenant_id: string | null;
+            slug: string;
+            name: string;
+            tokens_jsonb: FormThemeTokens;
+            created_at: Date;
+            updated_at: Date;
+          }>
+        >`
+          SELECT "id", "tenant_id", "slug"::text AS "slug", "name", "tokens_jsonb", "created_at", "updated_at"
+          FROM "form_themes"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid
+          ORDER BY "updated_at" DESC
+        `;
+        const custom: FormThemeRecord[] = rows.map((r) => ({
+          id: r.id,
+          tenantId: r.tenant_id,
+          slug: r.slug,
+          name: r.name,
+          isSystemPreset: false,
+          tokens: r.tokens_jsonb,
+          createdAt: new Date(r.created_at),
+          updatedAt: new Date(r.updated_at),
+        }));
+        const presets: FormThemeRecord[] = AISCRIPTO_THEME_PRESETS.map((p) => ({
+          id: p.id,
+          tenantId: null,
+          slug: p.slug,
+          name: p.name,
+          isSystemPreset: true,
+          tokens: p.tokens,
+          createdAt: null,
+          updatedAt: null,
+        }));
+        return [...presets, ...custom];
+      });
+    },
+
+    async createTheme(ctx, input, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      const now = new Date();
+      const themeId = generateUuidV7();
+      const slug = normalizeFormSlug(input.slug ?? input.name);
+      const cleanTokens = sanitizeTokens(input.tokens);
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const workspaceId = await resolveWorkspaceId(tx, ctx);
+        try {
+          await tx.$executeRaw`
+            INSERT INTO "form_themes" (
+              "id", "tenant_id", "workspace_id", "slug", "name", "tokens_jsonb", "created_at", "updated_at"
+            ) VALUES (
+              ${themeId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid,
+              ${slug}::citext, ${input.name}, ${JSON.stringify(cleanTokens)}::jsonb, ${now}, ${now}
+            )
+          `;
+        } catch (err) {
+          const mapped = mapPrismaError(err);
+          if (mapped instanceof ConflictError) {
+            throw new ConflictError('A theme with this slug already exists in your organization.');
+          }
+          throw mapped;
+        }
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_THEME_CREATED', 'FORM_THEME', ${themeId}::uuid,
+            ${JSON.stringify({ name: input.name, slug })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return {
+          id: themeId,
+          tenantId: ctx.tenantId,
+          slug,
+          name: input.name,
+          isSystemPreset: false,
+          tokens: cleanTokens,
+          createdAt: now,
+          updatedAt: now,
+        };
+      });
+    },
+
+    async updateTheme(ctx, themeId, patch, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(themeId)) throw new NotFoundError('Theme not found.');
+      const now = new Date();
+
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const rows = await tx.$queryRaw<
+          Array<{ id: string; slug: string; name: string; tokens_jsonb: FormThemeTokens; created_at: Date }>
+        >`
+          SELECT "id", "slug"::text AS "slug", "name", "tokens_jsonb", "created_at"
+          FROM "form_themes"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${themeId}::uuid
+          LIMIT 1
+        `;
+        const existing = rows[0];
+        if (!existing) throw new NotFoundError('Theme not found.');
+
+        const nextName = patch.name ?? existing.name;
+        const nextTokens = patch.tokens ? sanitizeTokens(patch.tokens) : existing.tokens_jsonb;
+
+        await tx.$executeRaw`
+          UPDATE "form_themes"
+          SET "name" = ${nextName},
+              "tokens_jsonb" = ${JSON.stringify(nextTokens)}::jsonb,
+              "updated_at" = ${now}
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${themeId}::uuid
+        `;
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "after_jsonb", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_THEME_UPDATED', 'FORM_THEME', ${themeId}::uuid,
+            ${JSON.stringify({ name: nextName })}::jsonb,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return {
+          id: existing.id,
+          tenantId: ctx.tenantId,
+          slug: existing.slug,
+          name: nextName,
+          isSystemPreset: false,
+          tokens: nextTokens,
+          createdAt: new Date(existing.created_at),
+          updatedAt: now,
+        };
+      });
+    },
+
+    async duplicateTheme(ctx, themeId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      const preset = AISCRIPTO_THEME_PRESETS.find((p) => p.id === themeId || p.slug === themeId);
+      if (preset) {
+        return this.createTheme(
+          ctx,
+          {
+            name: `${preset.name} Copy`,
+            slug: `${preset.slug}-${Date.now().toString(36)}`,
+            tokens: preset.tokens,
+          },
+          meta
+        );
+      }
+      if (!isValidEntityUuid(themeId)) throw new NotFoundError('Theme not found.');
+      const source = await withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const rows = await tx.$queryRaw<Array<{ name: string; slug: string; tokens_jsonb: FormThemeTokens }>>`
+          SELECT "name", "slug"::text AS "slug", "tokens_jsonb"
+          FROM "form_themes"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${themeId}::uuid
+          LIMIT 1
+        `;
+        return rows[0] ?? null;
+      });
+      if (!source) throw new NotFoundError('Theme not found.');
+      return this.createTheme(
+        ctx,
+        {
+          name: `${source.name} Copy`,
+          slug: `${source.slug}-${Date.now().toString(36)}`,
+          tokens: source.tokens_jsonb,
+        },
+        meta
+      );
+    },
+
+    async deleteTheme(ctx, themeId, meta) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!isValidEntityUuid(themeId)) throw new NotFoundError('Theme not found.');
+      const now = new Date();
+      return withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        await tx.$executeRaw`
+          UPDATE "forms" SET "theme_id" = NULL
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "theme_id" = ${themeId}::uuid
+        `;
+        const deletedCount = await tx.$executeRaw`
+          DELETE FROM "form_themes"
+          WHERE "tenant_id" = ${ctx.tenantId}::uuid AND "id" = ${themeId}::uuid
+        `;
+        if (deletedCount === 0) throw new NotFoundError('Theme not found.');
+        await tx.$executeRaw`
+          INSERT INTO "org_audit_logs" (
+            "id", "occurred_at", "tenant_id", "actor_user_id", "action",
+            "target_type", "target_id", "ip_hash", "user_agent", "correlation_id"
+          ) VALUES (
+            ${generateUuidV7()}::uuid, ${now}, ${ctx.tenantId}::uuid, ${ctx.userId}::uuid,
+            'FORM_THEME_DELETED', 'FORM_THEME', ${themeId}::uuid,
+            ${hashIdentifier(meta.ip)}, ${meta.userAgent ? meta.userAgent.slice(0, 512) : null}, ${meta.correlationId ?? null}
+          )
+        `;
+        return { deleted: true as const, themeId };
+      });
+    },
+
+    async uploadThemeAsset(ctx, input) {
+      authorizeResourceOrThrow(ctx, { domain: 'form', action: 'update' }, logger);
+      ensureConfigured();
+      if (!storage) {
+        throw new ServiceUnavailableError('Object storage is not configured.');
+      }
+      const cleanBase64 = input.base64Data.replace(/^data:[^;]+;base64,/, '');
+      const buffer = Buffer.from(cleanBase64, 'base64');
+      if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
+        throw new BadRequestError('Theme image must be between 1 byte and 2 MB.');
+      }
+      if (!hasValidImageMagic(buffer, input.mimeType)) {
+        throw new BadRequestError('Uploaded file bytes do not match declared PNG, JPEG, or WEBP image format.');
+      }
+      const fileId = generateUuidV7();
+      const stored = await storage.upload({
+        tenantId: ctx.tenantId,
+        module: 'forms',
+        visibility: 'private',
+        originalFilename: input.fileName,
+        contentType: input.mimeType,
+        data: buffer,
+      });
+      const now = new Date();
+      await withTenantContext(prisma.getClient(), toDbTenantContext(ctx), async (tx) => {
+        const workspaceId = await resolveWorkspaceId(tx, ctx);
+        await tx.$executeRaw`
+          INSERT INTO "file_objects" (
+            "id", "tenant_id", "workspace_id", "owner_entity_type", "owner_entity_id",
+            "bucket", "object_key", "original_filename", "declared_mime", "detected_mime",
+            "byte_size", "sha256_checksum", "scan_status", "uploaded_by_user_id", "created_at"
+          ) VALUES (
+            ${fileId}::uuid, ${ctx.tenantId}::uuid, ${workspaceId}::uuid,
+            'FORM_THEME_ASSET', NULL::uuid,
+            'PRIVATE', ${stored.objectKey}, ${stored.originalFilename},
+            ${input.mimeType}, ${input.mimeType}, ${BigInt(stored.sizeBytes)},
+            ${stored.sha256}, 'CLEAN', ${ctx.userId}::uuid, ${now}
+          )
+        `;
+      });
+      return {
+        url: `/api/v1/public/forms/assets/${ctx.tenantId}/${fileId}`,
+        fileId,
+        mimeType: input.mimeType,
+        sizeBytes: buffer.length,
+      };
+    },
+
+    async downloadThemeAsset(tenantId, fileId) {
+      ensureConfigured();
+      if (!storage || !isValidEntityUuid(tenantId) || !isValidEntityUuid(fileId)) {
+        throw new NotFoundError('Asset not found.');
+      }
+      const record = await withTenantContext(
+        prisma.getClient(),
+        { tenantId, actorType: 'ATTENDEE' },
+        async (tx) => {
+          const rows = await tx.$queryRaw<Array<{ object_key: string; detected_mime: string }>>`
+            SELECT "object_key", "detected_mime" FROM "file_objects"
+            WHERE "tenant_id" = ${tenantId}::uuid AND "id" = ${fileId}::uuid
+            LIMIT 1
+          `;
+          return rows[0] ?? null;
+        }
+      );
+      if (!record) throw new NotFoundError('Asset not found.');
+      const downloaded = await storage.download(tenantId, record.object_key);
+      return { buffer: downloaded.data, mimeType: record.detected_mime };
     },
   };
 }

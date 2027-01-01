@@ -9,10 +9,13 @@ import { createTenantGuards, type TenantAuthenticatedRequest } from '../tenancy/
 import type { TenantService } from '../tenancy/service.ts';
 import {
   createFormBodySchema,
+  createFormThemeBodySchema,
   publishFormBodySchema,
   saveFormDraftBodySchema,
   transitionFormStatusBodySchema,
   updateFormBodySchema,
+  updateFormThemeBodySchema,
+  uploadThemeAssetBodySchema,
   upsertFormAccessRuleBodySchema,
   upsertFormCollaboratorBodySchema,
 } from './schemas.ts';
@@ -94,6 +97,102 @@ export function registerFormRoutes(
       const bundle = await formService.createForm(req.tenantContext!, input, extractMeta(req));
       res.status(201).json({
         data: bundle,
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.get(
+    '/themes',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'read'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const themes = await formService.listThemes(req.tenantContext!);
+      res.status(200).json({
+        data: { themes },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/themes',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(createFormThemeBodySchema, req.body);
+      const theme = await formService.createTheme(req.tenantContext!, input, extractMeta(req));
+      res.status(201).json({
+        data: { theme },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/themes/assets',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const input = parseBodyOrThrow(uploadThemeAssetBodySchema, req.body);
+      const asset = await formService.uploadThemeAsset(req.tenantContext!, input);
+      res.status(201).json({
+        data: { asset },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.patch(
+    '/themes/:themeId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const tid = uuidParamSchema.safeParse(req.params['themeId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'themeId', rule: 'INVALID_UUID', message: 'Invalid theme UUID.' }]);
+      }
+      const patch = parseBodyOrThrow(updateFormThemeBodySchema, req.body);
+      const theme = await formService.updateTheme(req.tenantContext!, tid.data, patch, extractMeta(req));
+      res.status(200).json({
+        data: { theme },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.post(
+    '/themes/:themeId/duplicate',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const rawId = String(req.params['themeId'] ?? '').trim();
+      const theme = await formService.duplicateTheme(req.tenantContext!, rawId, extractMeta(req));
+      res.status(201).json({
+        data: { theme },
+        meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
+      });
+    })
+  );
+
+  router.delete(
+    '/themes/:themeId',
+    authGuards.requireAuth,
+    tenantGuards.requireTenantContext,
+    tenantGuards.requireResourcePolicy('form', 'update'),
+    asyncHandler(async (req: TenantAuthenticatedRequest, res: Response) => {
+      const tid = uuidParamSchema.safeParse(req.params['themeId']);
+      if (!tid.success) {
+        throw new ValidationError([{ field: 'themeId', rule: 'INVALID_UUID', message: 'Invalid theme UUID.' }]);
+      }
+      const result = await formService.deleteTheme(req.tenantContext!, tid.data, extractMeta(req));
+      res.status(200).json({
+        data: result,
         meta: { correlationId: req.correlationId ?? 'unknown', apiVersion: 'v1' },
       });
     })
@@ -359,6 +458,18 @@ export function registerFormRoutes(
 
 export function registerPublicFormRoutes(app: Express, formService: FormService): void {
   const router = Router();
+  router.get(
+    '/assets/:tenantId/:fileId',
+    asyncHandler(async (req, res: Response) => {
+      const tenantId = String(req.params['tenantId'] ?? '').trim();
+      const fileId = String(req.params['fileId'] ?? '').trim();
+      const asset = await formService.downloadThemeAsset(tenantId, fileId);
+      res.setHeader('Content-Type', asset.mimeType);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.status(200).send(asset.buffer);
+    })
+  );
   router.get(
     '/:orgSlug/:formSlug',
     asyncHandler(async (req, res: Response) => {

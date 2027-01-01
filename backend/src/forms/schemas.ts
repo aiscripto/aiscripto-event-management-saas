@@ -9,6 +9,108 @@ import {
   FORM_STATUSES,
   FORM_VISIBILITIES,
 } from './constants.ts';
+import { APPROVED_FONT_FAMILIES } from './theme-presets.ts';
+
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-fA-F]{6}$/, 'Color must be a 6-digit hex code like #2563EB.');
+
+const safeAssetOrHttpsUrl = z
+  .string()
+  .trim()
+  .max(512)
+  .refine(
+    (u) => /^https?:\/\/\S+$/i.test(u) || /^\/api\/v1\/public\/forms\/assets\/[a-z0-9\-_/]+$/i.test(u),
+    'URL must be an https:// URL or a validated platform asset path.'
+  );
+
+export const formThemeTokensSchema = z
+  .object({
+    colors: z
+      .object({
+        primary: hexColorSchema,
+        secondary: hexColorSchema,
+        background: hexColorSchema,
+        surface: hexColorSchema,
+        text: hexColorSchema,
+        mutedText: hexColorSchema,
+        border: hexColorSchema,
+        buttonBg: hexColorSchema,
+        buttonText: hexColorSchema,
+        error: hexColorSchema,
+        success: hexColorSchema,
+      })
+      .strict(),
+    typography: z
+      .object({
+        fontFamily: z.enum(APPROVED_FONT_FAMILIES),
+        headingSize: z.enum(['sm', 'md', 'lg', 'xl']),
+        bodySize: z.enum(['sm', 'md', 'lg']),
+        labelSize: z.enum(['xs', 'sm', 'md']),
+        fontWeight: z.enum(['400', '500', '600', '700']),
+        lineHeight: z.enum(['tight', 'normal', 'relaxed']),
+      })
+      .strict(),
+    layout: z
+      .object({
+        formWidth: z.enum(['narrow', 'medium', 'wide']),
+        fieldSpacing: z.enum(['compact', 'normal', 'relaxed']),
+        sectionSpacing: z.enum(['compact', 'normal', 'relaxed']),
+        borderRadius: z.enum(['none', 'sm', 'md', 'lg', 'xl']),
+        borderThickness: z.enum(['0', '1', '2']),
+        shadow: z.enum(['none', 'sm', 'md', 'lg']),
+        inputHeight: z.enum(['sm', 'md', 'lg']),
+        buttonShape: z.enum(['square', 'rounded', 'pill']),
+        alignment: z.enum(['left', 'center']),
+      })
+      .strict(),
+    background: z
+      .object({
+        type: z.enum(['solid', 'gradient', 'image']),
+        gradientFrom: hexColorSchema.optional(),
+        gradientTo: hexColorSchema.optional(),
+        gradientAngle: z.number().int().min(0).max(360).optional(),
+        imageUrl: safeAssetOrHttpsUrl.nullable().optional(),
+      })
+      .strict(),
+    branding: z
+      .object({
+        logoUrl: safeAssetOrHttpsUrl.nullable().optional(),
+        headerImageUrl: safeAssetOrHttpsUrl.nullable().optional(),
+        footerText: z.string().trim().max(300).nullable().optional(),
+        showTitle: z.boolean().optional(),
+        showDescription: z.boolean().optional(),
+        showPoweredBy: z.boolean().optional(),
+        successTitle: z.string().trim().max(160).nullable().optional(),
+        successMessage: z.string().trim().max(1000).nullable().optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const createFormThemeBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    slug: z.string().trim().min(2).max(63).optional(),
+    tokens: formThemeTokensSchema,
+  })
+  .strict();
+
+export const updateFormThemeBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    tokens: formThemeTokensSchema.optional(),
+  })
+  .strict();
+
+export const uploadThemeAssetBodySchema = z
+  .object({
+    fileName: z.string().trim().min(1).max(160),
+    mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+    base64Data: z.string().min(8).max(3_000_000),
+  })
+  .strict();
 
 const safeHttpsUrl = z
   .string()
@@ -34,6 +136,8 @@ export const formSettingsSchema = z
     prevButtonLabel: z.string().trim().min(1).max(60).optional(),
     nextButtonLabel: z.string().trim().min(1).max(60).optional(),
     submitButtonLabel: z.string().trim().min(1).max(60).optional(),
+    // Prompt 056: Inline theme customization snapshot
+    inlineTheme: formThemeTokensSchema.optional(),
   })
   .strict();
 

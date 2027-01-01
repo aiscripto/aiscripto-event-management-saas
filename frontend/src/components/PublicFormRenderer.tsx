@@ -3,6 +3,11 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight, AlertCircle } from 'lucide-react';
 import type { BuilderField } from '@/lib/form-registry';
+import {
+  DEFAULT_THEME_TOKENS,
+  fontFamilyCss,
+  type FormThemeTokens,
+} from '@/lib/form-themes';
 
 export interface FormLayoutSettings {
   layoutMode?: 'SINGLE_COLUMN' | 'TWO_COLUMN';
@@ -44,6 +49,7 @@ interface PublicFormRendererProps {
   readonly sections: readonly RenderSection[];
   readonly fields: readonly BuilderField[];
   readonly settings?: FormLayoutSettings;
+  readonly theme?: FormThemeTokens;
   readonly isPreview?: boolean;
 }
 
@@ -103,8 +109,10 @@ export function PublicFormRenderer({
   sections,
   fields,
   settings = {},
+  theme,
   isPreview = false,
 }: PublicFormRendererProps) {
+  const activeTheme = theme ?? DEFAULT_THEME_TOKENS;
   const [currentPageIdx, setCurrentPageIdx] = useState(0);
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -219,28 +227,88 @@ export function PublicFormRenderer({
     setSubmitted(true);
   }
 
+  const maxWidthClass =
+    activeTheme.layout.formWidth === 'narrow'
+      ? 'max-w-xl'
+      : activeTheme.layout.formWidth === 'wide'
+        ? 'max-w-4xl'
+        : 'max-w-3xl';
+  const radiusClass =
+    activeTheme.layout.borderRadius === 'none'
+      ? 'rounded-none'
+      : activeTheme.layout.borderRadius === 'sm'
+        ? 'rounded-md'
+        : activeTheme.layout.borderRadius === 'md'
+          ? 'rounded-lg'
+          : activeTheme.layout.borderRadius === 'xl'
+            ? 'rounded-3xl'
+            : 'rounded-2xl';
+  const shadowClass =
+    activeTheme.layout.shadow === 'none'
+      ? 'shadow-none'
+      : activeTheme.layout.shadow === 'md'
+        ? 'shadow-md'
+        : activeTheme.layout.shadow === 'lg'
+          ? 'shadow-xl'
+          : 'shadow-sm';
+  const btnShapeClass =
+    activeTheme.layout.buttonShape === 'square'
+      ? 'rounded-none'
+      : activeTheme.layout.buttonShape === 'pill'
+        ? 'rounded-full'
+        : 'rounded-lg';
+
+  const wrapperBgStyle: React.CSSProperties =
+    activeTheme.background.type === 'gradient'
+      ? {
+          backgroundImage: `linear-gradient(${activeTheme.background.gradientAngle ?? 135}deg, ${
+            activeTheme.background.gradientFrom ?? activeTheme.colors.background
+          }, ${activeTheme.background.gradientTo ?? '#E2E8F0'})`,
+        }
+      : activeTheme.background.type === 'image' && activeTheme.background.imageUrl
+        ? {
+            backgroundColor: activeTheme.colors.background,
+            backgroundImage: `url(${activeTheme.background.imageUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }
+        : { backgroundColor: activeTheme.colors.background };
+
   if (submitted) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm space-y-4">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-        <h2 className="text-2xl font-bold text-slate-900">
-          {settings.confirmationTitle || 'Thank you!'}
-        </h2>
-        <p className="text-sm text-slate-600">
-          {settings.confirmationMessage || 'Your form responses have been validated.'}
-        </p>
-        {isPreview && (
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitted(false);
-              setCurrentPageIdx(0);
-            }}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Reset Preview
-          </button>
-        )}
+      <div style={wrapperBgStyle} className="rounded-2xl p-4 sm:p-6">
+        <div
+          style={{
+            backgroundColor: activeTheme.colors.surface,
+            borderColor: activeTheme.colors.border,
+            color: activeTheme.colors.text,
+            fontFamily: fontFamilyCss(activeTheme.typography.fontFamily),
+          }}
+          className={`mx-auto max-w-2xl ${radiusClass} border p-8 text-center ${shadowClass} space-y-4`}
+        >
+          <CheckCircle2 className="mx-auto h-12 w-12" style={{ color: activeTheme.colors.success }} />
+          <h2 className="text-2xl font-bold">
+            {activeTheme.branding.successTitle || settings.confirmationTitle || 'Thank you!'}
+          </h2>
+          <p className="text-sm" style={{ color: activeTheme.colors.mutedText }}>
+            {activeTheme.branding.successMessage ||
+              settings.confirmationMessage ||
+              'Your form responses have been validated.'}
+          </p>
+          {isPreview && (
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitted(false);
+                setCurrentPageIdx(0);
+              }}
+              className={`${btnShapeClass} border px-4 py-2 text-xs font-medium`}
+              style={{ borderColor: activeTheme.colors.border, color: activeTheme.colors.text }}
+            >
+              Reset Preview
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -249,16 +317,48 @@ export function PublicFormRenderer({
   const progressPct = Math.round(((safeIdx + 1) / pages.length) * 100);
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
-      <div className="border-b border-slate-100 pb-4 space-y-1">
-        {organizationName && (
-          <div className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-            {organizationName}
-          </div>
+    <div style={wrapperBgStyle} className="rounded-2xl p-3 sm:p-6">
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          backgroundColor: activeTheme.colors.surface,
+          borderColor: activeTheme.colors.border,
+          borderWidth: `${activeTheme.layout.borderThickness}px`,
+          color: activeTheme.colors.text,
+          fontFamily: fontFamilyCss(activeTheme.typography.fontFamily),
+        }}
+        className={`${activeTheme.layout.alignment === 'left' ? '' : 'mx-auto'} ${maxWidthClass} ${radiusClass} border p-6 sm:p-8 ${shadowClass} space-y-6`}
+      >
+        {activeTheme.branding.headerImageUrl && (
+          <img
+            src={activeTheme.branding.headerImageUrl}
+            alt={`${title} header`}
+            className="w-full max-h-48 object-cover rounded-xl"
+          />
         )}
-        <h1 className="text-2xl font-bold text-slate-900">{title || 'Untitled Form'}</h1>
-        {description && <p className="text-sm text-slate-600">{description}</p>}
-      </div>
+
+        <div className="border-b pb-4 space-y-2" style={{ borderColor: activeTheme.colors.border }}>
+          {activeTheme.branding.logoUrl && (
+            <img
+              src={activeTheme.branding.logoUrl}
+              alt={`${organizationName ?? title} logo`}
+              className="h-10 w-auto object-contain"
+            />
+          )}
+          {organizationName && (
+            <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: activeTheme.colors.primary }}>
+              {organizationName}
+            </div>
+          )}
+          {activeTheme.branding.showTitle !== false && (
+            <h1 className="text-2xl font-bold">{title || 'Untitled Form'}</h1>
+          )}
+          {activeTheme.branding.showDescription !== false && description && (
+            <p className="text-sm" style={{ color: activeTheme.colors.mutedText }}>
+              {description}
+            </p>
+          )}
+        </div>
 
       {showProgress && (
         <div className="space-y-2">
@@ -422,20 +522,41 @@ export function PublicFormRenderer({
           <button
             type="button"
             onClick={handleNext}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            style={{
+              backgroundColor: activeTheme.colors.buttonBg,
+              color: activeTheme.colors.buttonText,
+            }}
+            className={`${btnShapeClass} px-5 py-2 text-sm font-semibold transition hover:opacity-90`}
           >
             {settings.nextButtonLabel || 'Next'}
           </button>
         ) : (
           <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            style={{
+              backgroundColor: activeTheme.colors.buttonBg,
+              color: activeTheme.colors.buttonText,
+            }}
+            className={`${btnShapeClass} px-5 py-2 text-sm font-semibold transition hover:opacity-90`}
           >
             {settings.submitButtonLabel || 'Submit'}
           </button>
         )}
       </div>
+
+      {(activeTheme.branding.footerText || activeTheme.branding.showPoweredBy !== false) && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs"
+          style={{ borderColor: activeTheme.colors.border, color: activeTheme.colors.mutedText }}
+        >
+          <span>{activeTheme.branding.footerText ?? ''}</span>
+          {activeTheme.branding.showPoweredBy !== false && (
+            <span className="ml-auto font-medium">Powered by AIScripto</span>
+          )}
+        </div>
+      )}
     </form>
+    </div>
   );
 }
 

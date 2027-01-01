@@ -10,6 +10,7 @@ import {
   type RenderSection,
 } from '@/components/PublicFormRenderer';
 import type { BuilderField } from '@/lib/form-registry';
+import type { FormThemeTokens } from '@/lib/form-themes';
 
 interface PublicFormPayload {
   organization: { name: string; slug: string };
@@ -27,6 +28,7 @@ interface PublicFormPayload {
       sections?: RenderSection[];
       fields?: BuilderField[];
       settings?: FormLayoutSettings;
+      theme?: FormThemeTokens;
     };
   };
 }
@@ -90,6 +92,7 @@ export default function PublicFormPage() {
             ...(payload.form.settingsJson ?? {}),
             ...(payload.version.schemaJson.settings ?? {}),
           }}
+          theme={payload.version.schemaJson.theme}
         />
       )}
     </main>
