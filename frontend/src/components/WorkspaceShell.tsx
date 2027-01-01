@@ -30,6 +30,7 @@ import { OrganizationSelector } from '@/components/OrganizationSelector';
 
 const SHELL_ROUTE_PREFIXES = [
   '/events',
+  '/forms',
   '/speakers',
   '/venues',
   '/workspace',
@@ -55,6 +56,9 @@ function resolvePageTitle(pathname: string): string {
   if (pathname.endsWith('/capacity')) return 'Capacity, Availability & Waitlists';
   if (pathname.endsWith('/public-page')) return 'Public Page Builder & Theme';
   if (pathname.startsWith('/events/')) return 'Event Overview';
+  if (pathname === '/forms') return 'Form Studio';
+  if (pathname.startsWith('/forms/') && pathname.endsWith('/builder')) return 'Visual Form Builder';
+  if (pathname.startsWith('/forms/')) return 'Form Details';
   if (pathname.startsWith('/speakers')) return 'Speakers Directory';
   if (pathname.startsWith('/venues')) return 'Venues & Rooms';
   if (pathname === '/workspace') return 'Workspace Hub';
@@ -104,7 +108,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const platformNav = [
     { href: '/', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" />, exact: true },
     { href: '/workspace', label: 'Workspace Hub', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { href: '/?section=forms', label: 'Form Studio', icon: <FileSpreadsheet className="w-4 h-4" />, exact: true },
+    { href: '/forms', label: 'Form Studio', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { href: '/?section=workflows', label: 'Workflows', icon: <GitBranch className="w-4 h-4" />, exact: true },
     { href: '/?section=crm', label: 'CRM & Ledger', icon: <Users className="w-4 h-4" />, exact: true },
     { href: '/security', label: 'Security & Sessions', icon: <Shield className="w-4 h-4" /> },
