@@ -238,36 +238,6 @@ export function OrganizationProfileView() {
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
-              href="/organizations/members"
-              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Members
-            </Link>
-            <Link
-              href="/organizations/teams"
-              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Teams
-            </Link>
-            <Link
-              href="/organizations/invitations"
-              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Invitations
-            </Link>
-            <Link
-              href="/organizations/roles"
-              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Roles
-            </Link>
-            <Link
-              href="/organizations/settings"
-              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Settings
-            </Link>
-            <Link
               href="/organizations/new"
               className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
             >
