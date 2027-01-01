@@ -86,10 +86,94 @@ export const formFieldOptionSchema = z
   })
   .strict();
 
+export const formFieldConfigSchema = z
+  .object({
+    helpText: z.string().trim().max(500).optional(),
+    placeholder: z.string().trim().max(200).optional(),
+    defaultValue: z.union([z.string().max(500), z.number(), z.boolean(), z.array(z.string().max(160))]).optional(),
+    disabled: z.boolean().optional(),
+    readOnly: z.boolean().optional(),
+    width: z.enum(['full', 'half', 'third']).optional(),
+    logicRef: z.string().trim().max(80).optional(),
+    // Text & URL
+    minLength: z.number().int().min(0).max(50_000).optional(),
+    maxLength: z.number().int().min(1).max(50_000).optional(),
+    pattern: z.string().max(256).optional(),
+    // Numeric & Currency
+    min: z.number().optional(),
+    max: z.number().optional(),
+    step: z.number().positive().optional(),
+    currencyCode: z.string().trim().length(3).toUpperCase().optional(),
+    // Rating & Scale
+    scaleMin: z.number().int().min(0).max(10).optional(),
+    scaleMax: z.number().int().min(2).max(20).optional(),
+    scaleMinLabel: z.string().trim().max(60).optional(),
+    scaleMaxLabel: z.string().trim().max(60).optional(),
+    // Date & Time
+    minDate: z.string().trim().max(32).optional(),
+    maxDate: z.string().trim().max(32).optional(),
+    disablePast: z.boolean().optional(),
+    // Choice
+    allowOther: z.boolean().optional(),
+    randomizeOptions: z.boolean().optional(),
+    minSelect: z.number().int().min(0).max(100).optional(),
+    maxSelect: z.number().int().min(1).max(100).optional(),
+    // Uploads
+    allowedMimes: z.array(z.string().trim().max(120)).max(20).optional(),
+    maxFileSizeMb: z.number().min(0.1).max(100).optional(),
+    maxFiles: z.number().int().min(1).max(20).optional(),
+    allowMultiple: z.boolean().optional(),
+    // Matrix
+    matrixRows: z.array(z.string().trim().min(1).max(120)).max(30).optional(),
+    matrixColumns: z.array(z.string().trim().min(1).max(120)).max(20).optional(),
+    matrixInputType: z.enum(['RADIO', 'CHECKBOX']).optional(),
+    // Calculation
+    formulaExpression: z.string().trim().max(500).optional(),
+    decimalPlaces: z.number().int().min(0).max(6).optional(),
+    // Spacer
+    spacerHeightPx: z.number().int().min(8).max(200).optional(),
+  })
+  .strict()
+  .superRefine((cfg, ctx) => {
+    if (cfg.minLength !== undefined && cfg.maxLength !== undefined && cfg.minLength > cfg.maxLength) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxLength'],
+        message: 'maxLength must be >= minLength.',
+      });
+    }
+    if (cfg.min !== undefined && cfg.max !== undefined && cfg.min > cfg.max) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['max'],
+        message: 'max must be >= min.',
+      });
+    }
+    if (cfg.scaleMin !== undefined && cfg.scaleMax !== undefined && cfg.scaleMin >= cfg.scaleMax) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['scaleMax'],
+        message: 'scaleMax must be > scaleMin.',
+      });
+    }
+    if (cfg.minSelect !== undefined && cfg.maxSelect !== undefined && cfg.minSelect > cfg.maxSelect) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxSelect'],
+        message: 'maxSelect must be >= minSelect.',
+      });
+    }
+  });
+
 export const formFieldInputSchema = z
   .object({
     id: z.string().uuid().optional(),
-    fieldKey: z.string().trim().min(1).max(80),
+    fieldKey: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[a-z][a-z0-9_]*$/, 'fieldKey must be lowercase snake_case starting with a letter.'),
     sectionKey: z.string().trim().min(1).max(80).nullable().optional(),
     fieldType: z.enum(FORM_FIELD_TYPES),
     label: z.string().trim().min(1).max(300),
@@ -97,7 +181,7 @@ export const formFieldInputSchema = z
     isHiddenDefault: z.boolean().default(false),
     piiClassification: z.enum(FORM_PII_CLASSIFICATIONS).default('NONE'),
     isIndexedForBi: z.boolean().default(false),
-    validation: z.record(z.string().max(64), z.unknown()).optional(),
+    validation: formFieldConfigSchema.optional(),
     options: z.array(formFieldOptionSchema).max(500).nullable().optional(),
     sortOrder: z.number().int().min(0).max(10_000).default(0),
   })

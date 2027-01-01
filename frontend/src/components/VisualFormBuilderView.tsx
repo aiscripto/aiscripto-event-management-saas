@@ -26,7 +26,12 @@ import {
   FORM_FIELD_CATEGORIES,
   FORM_FIELD_REGISTRY,
   getRegistryItem,
+  type BuilderField,
+  type BuilderFieldOption,
+  type BuilderFieldValidation,
 } from '@/lib/form-registry';
+import { FormFieldPreview } from '@/components/FormFieldPreview';
+import { FormFieldConfigPanel } from '@/components/FormFieldConfigPanel';
 
 interface BuilderSection {
   sectionKey: string;
@@ -34,24 +39,6 @@ interface BuilderSection {
   title: string;
   sectionType: 'PAGE' | 'SECTION';
   pageIndex: number;
-  sortOrder: number;
-}
-
-interface BuilderFieldOption {
-  value: string;
-  label: string;
-}
-
-interface BuilderField {
-  fieldKey: string;
-  sectionKey: string | null;
-  fieldType: string;
-  label: string;
-  isRequired: boolean;
-  isHiddenDefault: boolean;
-  piiClassification: 'NONE' | 'LOW' | 'PII' | 'SENSITIVE_PII';
-  isIndexedForBi: boolean;
-  options: BuilderFieldOption[] | null;
   sortOrder: number;
 }
 
@@ -152,6 +139,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         piiClassification: 'NONE' | 'LOW' | 'PII' | 'SENSITIVE_PII';
         isIndexedForBi: boolean;
         options: BuilderFieldOption[] | null;
+        validation?: BuilderFieldValidation | null;
         sortOrder: number;
       }>;
 
@@ -165,6 +153,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
         piiClassification: f.piiClassification,
         isIndexedForBi: f.isIndexedForBi,
         options: Array.isArray(f.options) ? f.options : null,
+        validation: f.validation ?? {},
         sortOrder: f.sortOrder,
       }));
 
@@ -405,6 +394,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
             { value: 'option_2', label: 'Option 2' },
           ]
         : null,
+      validation: {},
       sortOrder: draft.fields.length,
     };
 
@@ -667,29 +657,7 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           ) : (
             <div className="space-y-4">
               {draft.fields.map((f) => (
-                <div key={f.fieldKey} className="space-y-1">
-                  <label className="block text-sm font-medium text-slate-800">
-                    {f.label} {f.isRequired && <span className="text-rose-600">*</span>}
-                  </label>
-                  {f.fieldType === 'LONG_TEXT' ? (
-                    <textarea disabled rows={3} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm" />
-                  ) : f.fieldType === 'DROPDOWN' || f.fieldType === 'SEARCHABLE_DROPDOWN' ? (
-                    <select disabled className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm">
-                      {(f.options ?? []).map((o) => (
-                        <option key={o.value}>{o.label}</option>
-                      ))}
-                    </select>
-                  ) : f.fieldType === 'DIVIDER' ? (
-                    <hr className="border-slate-200 my-2" />
-                  ) : (
-                    <input
-                      disabled
-                      type="text"
-                      placeholder={`[${f.fieldType}]`}
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
-                    />
-                  )}
-                </div>
+                <FormFieldPreview key={f.fieldKey} field={f} />
               ))}
             </div>
           )}
@@ -935,199 +903,24 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           {/* Right: Configuration Panel */}
           <aside className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 lg:sticky lg:top-20">
             {selectedField ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <h2 className="text-sm font-semibold text-slate-900">Field Settings</h2>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedFieldKey(null)}
-                    className="text-xs text-slate-500 hover:text-slate-800"
-                  >
-                    Done
-                  </button>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Label</label>
-                  <input
-                    type="text"
-                    value={selectedField.label}
-                    onChange={(e) =>
-                      commitChange((prev) => ({
-                        ...prev,
-                        fields: prev.fields.map((f) =>
-                          f.fieldKey === selectedField.fieldKey ? { ...f, label: e.target.value } : f
-                        ),
-                      }))
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Section / Page</label>
-                  <select
-                    value={selectedField.sectionKey ?? ''}
-                    onChange={(e) =>
-                      commitChange((prev) => ({
-                        ...prev,
-                        fields: prev.fields.map((f) =>
-                          f.fieldKey === selectedField.fieldKey
-                            ? { ...f, sectionKey: e.target.value || null }
-                            : f
-                        ),
-                      }))
-                    }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
-                  >
-                    {draft.sections.map((s) => (
-                      <option key={s.sectionKey} value={s.sectionKey}>
-                        {s.title} ({s.sectionType})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={selectedField.isRequired}
-                    onChange={(e) =>
-                      commitChange((prev) => ({
-                        ...prev,
-                        fields: prev.fields.map((f) =>
-                          f.fieldKey === selectedField.fieldKey
-                            ? { ...f, isRequired: e.target.checked }
-                            : f
-                        ),
-                      }))
-                    }
-                    className="rounded border-slate-300"
-                  />
-                  Required field
-                </label>
-
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={selectedField.isHiddenDefault}
-                    onChange={(e) =>
-                      commitChange((prev) => ({
-                        ...prev,
-                        fields: prev.fields.map((f) =>
-                          f.fieldKey === selectedField.fieldKey
-                            ? { ...f, isHiddenDefault: e.target.checked }
-                            : f
-                        ),
-                      }))
-                    }
-                    className="rounded border-slate-300"
-                  />
-                  Hidden by default
-                </label>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">PII Classification</label>
-                  <select
-                    value={selectedField.piiClassification}
-                    onChange={(e) =>
-                      commitChange((prev) => ({
-                        ...prev,
-                        fields: prev.fields.map((f) =>
-                          f.fieldKey === selectedField.fieldKey
-                            ? {
-                                ...f,
-                                piiClassification: e.target.value as BuilderField['piiClassification'],
-                              }
-                            : f
-                        ),
-                      }))
-                    }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
-                  >
-                    <option value="NONE">None</option>
-                    <option value="LOW">Low</option>
-                    <option value="PII">PII</option>
-                    <option value="SENSITIVE_PII">Sensitive PII</option>
-                  </select>
-                </div>
-
-                {selectedField.options && (
-                  <div className="space-y-2 border-t border-slate-100 pt-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-800">Options</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          commitChange((prev) => ({
-                            ...prev,
-                            fields: prev.fields.map((f) =>
-                              f.fieldKey === selectedField.fieldKey
-                                ? {
-                                    ...f,
-                                    options: [
-                                      ...(f.options ?? []),
-                                      {
-                                        value: `option_${(f.options?.length ?? 0) + 1}`,
-                                        label: `Option ${(f.options?.length ?? 0) + 1}`,
-                                      },
-                                    ],
-                                  }
-                                : f
-                            ),
-                          }))
-                        }
-                        className="text-xs font-medium text-blue-600 hover:underline"
-                      >
-                        + Add Option
-                      </button>
-                    </div>
-                    {selectedField.options.map((opt, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          value={opt.label}
-                          onChange={(e) =>
-                            commitChange((prev) => ({
-                              ...prev,
-                              fields: prev.fields.map((f) =>
-                                f.fieldKey === selectedField.fieldKey
-                                  ? {
-                                      ...f,
-                                      options: (f.options ?? []).map((o, i) =>
-                                        i === idx ? { ...o, label: e.target.value } : o
-                                      ),
-                                    }
-                                  : f
-                              ),
-                            }))
-                          }
-                          className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            commitChange((prev) => ({
-                              ...prev,
-                              fields: prev.fields.map((f) =>
-                                f.fieldKey === selectedField.fieldKey
-                                  ? {
-                                      ...f,
-                                      options: (f.options ?? []).filter((_, i) => i !== idx),
-                                    }
-                                  : f
-                              ),
-                            }))
-                          }
-                          className="text-rose-600 p-1"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <FormFieldConfigPanel
+                field={selectedField}
+                sections={draft.sections}
+                onUpdate={(patch) => {
+                  const prevKey = selectedField.fieldKey;
+                  const nextKey = patch.fieldKey ?? prevKey;
+                  commitChange((prev) => ({
+                    ...prev,
+                    fields: prev.fields.map((f) =>
+                      f.fieldKey === prevKey ? { ...f, ...patch } : f
+                    ),
+                  }));
+                  if (patch.fieldKey && patch.fieldKey !== prevKey) {
+                    setSelectedFieldKey(nextKey);
+                  }
+                }}
+                onDone={() => setSelectedFieldKey(null)}
+              />
             ) : selectedSection ? (
               <div className="space-y-4">
                 <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
