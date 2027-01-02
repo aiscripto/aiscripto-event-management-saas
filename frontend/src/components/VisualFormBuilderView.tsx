@@ -249,7 +249,16 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
           maxSubmissionsPerEmail: json.data.accessRule.maxSubmissionsPerEmail ?? null,
         });
       }
-      setLogicRules((json.data.logicRules ?? []) as FormLogicRule[]);
+      setLogicRules(
+        ((json.data.logicRules ?? []) as FormLogicRule[]).map((r) => ({
+          ruleKey: r.ruleKey,
+          ...(r.ruleType !== undefined ? { ruleType: r.ruleType } : {}),
+          conditionAst: r.conditionAst,
+          action: r.action,
+          priority: r.priority ?? 0,
+          isEnabled: r.isEnabled ?? true,
+        }))
+      );
       setFormSlug(form.slug ?? '');
       setLockVersion(Number(form.lockVersion ?? 1));
 
@@ -1506,17 +1515,49 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                   setLogicSaving(true);
                   setLogicError(null);
                   try {
+                    const sanitizedRules = logicRules.map((r, idx) => ({
+                      ruleKey: r.ruleKey,
+                      ...(r.ruleType !== undefined ? { ruleType: r.ruleType } : {}),
+                      conditionAst: r.conditionAst,
+                      action: {
+                        type: r.action.type,
+                        ...(r.action.targetFieldKey !== undefined ? { targetFieldKey: r.action.targetFieldKey } : {}),
+                        ...(r.action.targetSectionKey !== undefined ? { targetSectionKey: r.action.targetSectionKey } : {}),
+                        ...(r.action.targetPageKey !== undefined ? { targetPageKey: r.action.targetPageKey } : {}),
+                        ...(r.action.contentText !== undefined ? { contentText: r.action.contentText } : {}),
+                      },
+                      priority: r.priority ?? idx,
+                      isEnabled: r.isEnabled ?? true,
+                    }));
                     const res = await tenantFetch(`/api/v1/tenants/current/forms/${formId}/logic`, {
                       method: 'PUT',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ rules: logicRules }),
+                      body: JSON.stringify({ rules: sanitizedRules }),
                     });
                     const json = await res.json();
                     if (!res.ok) {
-                      throw new Error(json?.detail || json?.errors?.[0]?.message || 'Failed to save rules.');
+                      const errMsgs = Array.isArray(json?.errors)
+                        ? json.errors
+                            .map((e: { message?: string }) => e.message)
+                            .filter(Boolean)
+                            .join(' ')
+                        : '';
+                      throw new Error(errMsgs || json?.detail || 'Failed to save rules.');
                     }
                     setLogicWarnings((json.data?.warnings ?? []) as string[]);
                     setLockVersion(Number(json.data.bundle.form.lockVersion));
+                    if (Array.isArray(json.data?.bundle?.logicRules)) {
+                      setLogicRules(
+                        (json.data.bundle.logicRules as FormLogicRule[]).map((r) => ({
+                          ruleKey: r.ruleKey,
+                          ...(r.ruleType !== undefined ? { ruleType: r.ruleType } : {}),
+                          conditionAst: r.conditionAst,
+                          action: r.action,
+                          priority: r.priority ?? 0,
+                          isEnabled: r.isEnabled ?? true,
+                        }))
+                      );
+                    }
                   } catch (err) {
                     setLogicError(err instanceof Error ? err.message : 'Failed to save rules.');
                   } finally {
