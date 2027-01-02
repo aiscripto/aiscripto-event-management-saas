@@ -1515,6 +1515,9 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                   setLogicSaving(true);
                   setLogicError(null);
                   try {
+                    if (saveStatus === 'dirty') {
+                      await saveDraftNow(draft, lockVersion);
+                    }
                     const sanitizedRules = logicRules.map((r, idx) => ({
                       ruleKey: r.ruleKey,
                       ...(r.ruleType !== undefined ? { ruleType: r.ruleType } : {}),
@@ -1536,12 +1539,15 @@ export function VisualFormBuilderView({ formId }: { readonly formId: string }) {
                     });
                     const json = await res.json();
                     if (!res.ok) {
-                      const errMsgs = Array.isArray(json?.errors)
-                        ? json.errors
-                            .map((e: { message?: string }) => e.message)
-                            .filter(Boolean)
-                            .join(' ')
-                        : '';
+                      const rawErrors = Array.isArray(json?.fieldErrors)
+                        ? json.fieldErrors
+                        : Array.isArray(json?.errors)
+                          ? json.errors
+                          : [];
+                      const errMsgs = rawErrors
+                        .map((e: { message?: string }) => e.message)
+                        .filter(Boolean)
+                        .join(' ');
                       throw new Error(errMsgs || json?.detail || 'Failed to save rules.');
                     }
                     setLogicWarnings((json.data?.warnings ?? []) as string[]);
