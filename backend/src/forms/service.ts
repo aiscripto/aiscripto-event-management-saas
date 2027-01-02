@@ -2511,6 +2511,18 @@ export function createFormService(deps: {
         }
 
         const workspaceId = await resolveWorkspaceId(tx, ctx);
+        if (input.eventId) {
+          const evRows = await tx.$queryRaw<Array<{ id: string }>>`
+            SELECT "id" FROM "events"
+            WHERE "tenant_id" = ${ctx.tenantId}::uuid
+              AND "id" = ${input.eventId}::uuid
+              AND "deleted_at" IS NULL
+            LIMIT 1
+          `;
+          if (!evRows[0]) {
+            throw new NotFoundError('Referenced event was not found in this organization.');
+          }
+        }
         const formId = generateUuidV7();
         const title = input.title?.trim() || `${tplName} (${now.toISOString().slice(0, 10)})`;
         const slug = `${normalizeFormSlug(title)}-${Date.now().toString(36)}`;

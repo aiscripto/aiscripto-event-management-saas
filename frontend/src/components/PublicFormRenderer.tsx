@@ -575,18 +575,30 @@ export function PublicFormRenderer({
                           <div style={{ height: `${fld.validation?.spacerHeightPx ?? 24}px` }} />
                         ) : (
                           <>
-                            <label className="block text-sm font-medium text-slate-800">
+                            <label
+                              htmlFor={`fld-${fld.fieldKey}`}
+                              className="block text-sm font-medium text-slate-800"
+                            >
                               {fld.label}{' '}
-                              {effReq && <span className="text-rose-600">*</span>}
+                              {effReq && <span className="text-rose-600" aria-hidden="true">*</span>}
                             </label>
-                            {renderInteractiveInput(fld, values[fld.fieldKey], (v) =>
-                              setValue(fld.fieldKey, v)
+                            {renderInteractiveInput(
+                              fld,
+                              values[fld.fieldKey],
+                              (v) => setValue(fld.fieldKey, v),
+                              Boolean(err)
                             )}
                             {fld.validation?.helpText && (
-                              <p className="text-xs text-slate-500">{fld.validation.helpText}</p>
+                              <p id={`help-${fld.fieldKey}`} className="text-xs text-slate-500">
+                                {fld.validation.helpText}
+                              </p>
                             )}
                             {err && (
-                              <p className="inline-flex items-center gap-1 text-xs text-rose-600">
+                              <p
+                                id={`err-${fld.fieldKey}`}
+                                role="alert"
+                                className="inline-flex items-center gap-1 text-xs text-rose-600"
+                              >
                                 <AlertCircle className="w-3.5 h-3.5" /> {err}
                               </p>
                             )}
@@ -667,18 +679,22 @@ export function PublicFormRenderer({
 function renderInteractiveInput(
   field: BuilderField,
   value: unknown,
-  onChange: (val: unknown) => void
+  onChange: (val: unknown) => void,
+  hasError = false
 ) {
   const cfg = field.validation ?? {};
   const disabled = Boolean(cfg.disabled);
   const readOnly = Boolean(cfg.readOnly);
+  const inputId = `fld-${field.fieldKey}`;
   const baseClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none disabled:bg-slate-100';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100';
 
   switch (field.fieldType) {
     case 'LONG_TEXT':
       return (
         <textarea
+          id={inputId}
+          aria-invalid={hasError}
           rows={3}
           disabled={disabled}
           readOnly={readOnly}
@@ -692,6 +708,8 @@ function renderInteractiveInput(
     case 'SEARCHABLE_DROPDOWN':
       return (
         <select
+          id={inputId}
+          aria-invalid={hasError}
           disabled={disabled}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
